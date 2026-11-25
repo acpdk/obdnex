@@ -1,0 +1,28 @@
+package app.obdmain.live
+
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
+import app.obdmain.R
+import app.obdmain.core.LiveRecording
+import java.io.File
+import java.util.Locale
+
+fun shareCsv(context: Context, recording: LiveRecording) = runCatching {
+    val sensors = recording.tracks.map { it.sensor }
+    val columns = recording.tracks.map { track -> track.seconds.zip(track.values).toMap() }
+    val times = columns.flatMap { it.keys }.distinct().sorted()
+    val header = (listOf(context.getString(R.string.csv_seconds)) + sensors.map { it.name + if (it.unit.isEmpty()) "" else " (${it.unit})" })
+        .joinToString(",") { "\"${it.replace("\"", "\"\"")}\"" }
+    val rows = times.map { time ->
+        (listOf("%.2f".format(Locale.ROOT, time)) + columns.map { column -> column[time]?.let { "%.3f".format(Locale.ROOT, it) }.orEmpty() }).joinToString(",")
+    }
+    val file = File(context.cacheDir, "reports/live.csv").apply { parentFile?.mkdirs() }
+    file.writeText((listOf(header) + rows).joinToString("\n"))
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("text/csv")
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.export_csv)))
+}

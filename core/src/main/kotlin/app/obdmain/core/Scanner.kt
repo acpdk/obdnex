@@ -1,0 +1,246 @@
+package app.obdmain.core
+
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+
+enum class Verdict { Good, Attention, Fault }
+
+fun verdict(status: EngineStatus?, codes: List<TroubleCode>, battery: Float?) = when {
+    status?.engineLight == true || codes.any { it.kind != CodeKind.Pending } -> Verdict.Fault
+    codes.isNotEmpty() || status?.monitors.orEmpty().any { !it.complete } -> Verdict.Attention
+    battery != null && battery < LOW_BATTERY -> Verdict.Attention
+    else -> Verdict.Good
+}
+
+private const val LOW_BATTERY = 12f
+
+@Serializable
+data class QuickScan(val status: EngineStatus?, val codes: List<TroubleCode>, val battery: Float?) {
+    val verdict get() = verdict(status, codes, battery)
+}
+
+@Serializable
+data class FullScan(
+    val status: EngineStatus?,
+    val codes: List<TroubleCode>,
+    val tests: List<MonitorTest>,
+    val battery: Float?,
+    val info: VehicleInfo,
+) {
+    val verdict get() = verdict(status, codes, battery)
+}
+
+@Serializable
+data class VehicleInfo(
+    val vin: String?,
+    val calibration: String?,
+    val calibrationCheck: String?,
+    val controlModule: String?,
+    val fuel: FuelType?,
+    val protocol: String,
+    val adapter: String,
+    val modules: List<Module>,
+)
+
+@Serializable
+data class FreezeFrame(val code: String, val readings: List<Reading>)
+
+class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyList()) {
+
+    private val elm = Elm327(transport)
+    private val mutex = Mutex()
+    private var batch = CAN_BATCH
+
+    val protocol get() = elm.protocol
+
+    suspend fun connect(lastProtocol: Char? = null): Boolean = mutex.withLock {
+        batch = CAN_BATCH
+        elm.init(lastProtocol)
+        val found = answers() || elm.search(::answers)
+        if (found) elm.detectProtocol()
+        found
+    }
+
+    suspend fun quickScan() = mutex.withLock { QuickScan(status(), codes(), voltage()) }
+
+    suspend fun fullScan() = mutex.withLock {
+        val codes = (codes() + moduleCodes()).distinctBy { it.code to it.module?.id }
+        FullScan(status(), codes, monitorTests(), voltage(), info())
+    }
+
+    suspend fun vehicleInfo() = mutex.withLock { info() }
+
+    suspend fun vin() = mutex.withLock { text("02") }
+
+    suspend fun battery() = mutex.withLock { voltage() }
+
+    suspend fun misfires(): Map<Int, Int>? = mutex.withLock {
+        if (!elm.can) return null
+        val cylinders = supported("06").filter { it in MISFIRE_CYLINDERS }
+        if (cylinders.isEmpty()) return null
+        cylinders.associate { monitor ->
+            val tests = elm.request("06%02X".format(monitor)).flatMap { it.chunked(TEST_RECORD) }.filter { it.size == TEST_RECORD }.map(::monitorTest)
+            monitor - FIRST_CYLINDER to (tests.firstOrNull { it.test == CURRENT_CYCLE }?.value?.toInt() ?: 0)
+        }
+    }
+
+    suspend fun liveSensors() = mutex.withLock { supportedPids() }
+
+    suspend fun read(pids: List<Pid>): List<Reading> = mutex.withLock {
+        pids.chunked(if (elm.can) batch else 1).flatMap { chunk ->
+            val readings = query(chunk)
+            val missing = chunk.filter { pid -> readings.none { it.sensor in pid.sensors } }
+            if (chunk.size == 1 || missing.isEmpty()) return@flatMap readings
+            readings + missing.flatMap { query(listOf(it)) }.also { if (it.isNotEmpty()) batch = 1 }
+        }
+    }
+
+    suspend fun freezeFrames(): List<FreezeFrame> = mutex.withLock {
+        val pids = supportedPids()
+        buildList {
+            for (frame in 0 until MAX_FRAMES) {
+                val number = "%02X".format(frame)
+                val code = elm.request("0202$number").firstOrNull()?.drop(2)?.takeIf { it.size >= 2 }?.let { troubleCode(it[0], it[1]) } ?: break
+                if (any { it.code == code }) break
+                val readings = pids.flatMap { pid -> elm.request("02${pid.code}$number").firstOrNull()?.let { pid.decode(it.drop(2)) }.orEmpty() }
+                add(FreezeFrame(code, readings))
+            }
+        }
+    }
+
+    suspend fun clearCodes() = mutex.withLock { elm.request("04").isNotEmpty() }
+
+    private suspend fun supportedPids() = supported("01").let { codes -> catalog.filter { it.code.toInt(16) in codes && it.code !in STATUS_PIDS } }
+
+    private suspend fun query(pids: List<Pid>): List<Reading> = elm.request("01" + pids.joinToString("") { it.code })
+        .map { readings(it, pids) }
+        .sortedByDescending { it.size }
+        .flatten()
+        .distinctBy { it.sensor }
+
+    private fun readings(data: List<Int>, pids: List<Pid>): List<Reading> {
+        val readings = mutableListOf<Reading>()
+        var index = 0
+        while (index < data.size) {
+            val pid = pids.firstOrNull { it.code.toInt(16) == data[index] }
+            if (pid == null && data.drop(index).all { it in PADDING }) break
+            val end = index + 1 + (pid?.bytes ?: 0)
+            if (pid == null || end > data.size) return emptyList()
+            readings += pid.decode(data.subList(index + 1, end))
+            index = end
+        }
+        return readings
+    }
+
+    private suspend fun answers() = elm.request("0100").isNotEmpty()
+
+    private suspend fun status() = elm.request("0101").firstOrNull { it.size >= 5 }?.drop(1)?.let(::engineStatus)
+
+    private suspend fun voltage() = elm.send("ATRV").removeSuffix("V").toFloatOrNull()
+
+    private suspend fun codes() = CodeKind.entries.flatMap { kind ->
+        if (elm.can) {
+            val reply = kind.mode.toInt(16) + Elm327.POSITIVE
+            headed { elm.frames(kind.mode) }
+                .filterValues { it.firstOrNull() == reply }
+                .flatMap { (id, data) -> troubleCodes(data.drop(1)).map { TroubleCode(it, kind, module(id)) } }
+        } else {
+            elm.request(kind.mode).flatMap(::troubleCodes).map { TroubleCode(it, kind) }
+        }
+    }.distinct()
+
+    private suspend fun moduleCodes(): List<TroubleCode> {
+        if (elm.protocol != '6' && elm.protocol != '8') return emptyList()
+        try {
+            listOf("ATH1", "ATCF700", "ATCM700", "ATAT0", "ATST10").forEach { elm.send(it) }
+            val found = MODULE_REQUESTS.mapNotNull { request ->
+                elm.send("ATSH$request")
+                val response = "%03X".format(request.toInt(16) + RESPONSE_OFFSET)
+                response.takeIf { elm.frames("3E00")[it]?.firstOrNull() in PRESENT }?.let { request to it }
+            }
+            return found.flatMap { (request, response) ->
+                elm.send("ATSH$request")
+                val reply = elm.frames("19020D")[response].orEmpty()
+                if (reply.take(2) == listOf(0x59, 0x02)) moduleCodes(reply, module(response)) else emptyList()
+            }
+        } finally {
+            withContext(NonCancellable) { runCatching { elm.init(elm.protocol) } }
+        }
+    }
+
+    private suspend fun monitorTests(): List<MonitorTest> {
+        if (!elm.can) return emptyList()
+        return supported("06").flatMap { monitor ->
+            elm.request("06%02X".format(monitor)).flatMap { reply ->
+                reply.chunked(TEST_RECORD).filter { it.size == TEST_RECORD }.map(::monitorTest)
+            }
+        }
+    }
+
+    private suspend fun info() = VehicleInfo(
+        vin = text("02"),
+        calibration = text("04"),
+        calibrationCheck = elm.request("0906").firstOrNull()?.drop(2)?.takeIf { it.isNotEmpty() }?.joinToString("") { "%02X".format(it) },
+        controlModule = text("0A"),
+        fuel = elm.request("0151").firstOrNull()?.getOrNull(1)?.let(::fuelType),
+        protocol = elm.send("ATDP").removePrefix("AUTO, "),
+        adapter = elm.chip ?: elm.send("ATI"),
+        modules = if (elm.can) headed { elm.frames("0100") }.keys.sorted().map(::module) else emptyList(),
+    )
+
+    private suspend fun text(id: String): String? {
+        val messages = elm.request("09$id").map { it.drop(2) }
+        val parts = if (elm.can) messages else listOf(messages.flatten())
+        val size = if (id == CALIBRATION_INFO) CALIBRATION_LENGTH else Int.MAX_VALUE
+        return parts.map { bytes -> bytes.chunked(size).map(::printable).filter { it.isNotEmpty() }.joinToString(", ") }
+            .filter { it.isNotEmpty() }
+            .maxByOrNull { if (id == VIN_INFO) (if (it.length == VIN_LENGTH) 1 else 0) else 0 }
+    }
+
+    private fun printable(bytes: List<Int>) = bytes.filter { it in PRINTABLE }.joinToString("") { it.toChar().toString() }.trim()
+
+    private suspend fun supported(mode: String): Set<Int> {
+        val codes = mutableSetOf<Int>()
+        for (range in 0..LAST_RANGE step RANGE) {
+            val mask = elm.request(mode + "%02X".format(range)).fold(0L) { all, message ->
+                all or message.drop(1).take(4).fold(0L) { bits, byte -> (bits shl 8) or byte.toLong() }
+            }
+            (1..RANGE).filter { (mask shr (RANGE - it)) and 1L == 1L }.mapTo(codes) { range + it }
+            if (range + RANGE !in codes) break
+        }
+        return codes.filterTo(mutableSetOf()) { it % RANGE != 0 }
+    }
+
+    private suspend fun <T> headed(block: suspend () -> T): T {
+        elm.send("ATH1")
+        try {
+            return block()
+        } finally {
+            withContext(NonCancellable) { runCatching { elm.send("ATH0") } }
+        }
+    }
+
+    private companion object {
+        const val MAX_FRAMES = 4
+        const val RESPONSE_OFFSET = 8
+        const val VIN_INFO = "02"
+        const val VIN_LENGTH = 17
+        const val CALIBRATION_INFO = "04"
+        const val CALIBRATION_LENGTH = 16
+        const val CAN_BATCH = 6
+        val PADDING = setOf(0x00, 0x55, 0xAA, 0xCC)
+        const val RANGE = 0x20
+        const val LAST_RANGE = 0xE0
+        const val TEST_RECORD = 9
+        const val FIRST_CYLINDER = 0xA1
+        const val CURRENT_CYCLE = 0x0C
+        val MISFIRE_CYLINDERS = 0xA2..0xAD
+        val PRINTABLE = 32..126
+        val STATUS_PIDS = setOf("01", "02")
+        val PRESENT = setOf(0x7E, 0x7F)
+        val MODULE_REQUESTS = (0x700..0x7FF).filter { it != 0x7DF && it !in 0x7E8..0x7EF }.map { "%03X".format(it) }
+    }
+}

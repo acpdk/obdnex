@@ -1,0 +1,89 @@
+package app.obdmain
+
+import android.app.Application
+import androidx.core.content.edit
+import app.obdmain.connection.Connection
+import app.obdmain.connection.ConnectionState
+import app.obdmain.core.FaultCatalog
+import app.obdmain.core.VinDecoder
+import app.obdmain.core.liveReport
+import app.obdmain.core.pids
+import app.obdmain.core.scanReport
+import app.obdmain.core.testReport
+import app.obdmain.data.Analysis
+import app.obdmain.data.History
+import app.obdmain.sharing.Sharing
+import app.obdmain.transport.Transports
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+
+class ObdApplication : Application() {
+    val scope = MainScope()
+    val catalog by lazy { pids(asset("sensors.json")) }
+    val connection by lazy { Connection(Transports(this), catalog, scope) }
+    val history by lazy { History(this) }
+    val sharing by lazy { Sharing(this, history) }
+    val settings by lazy { AppSettings(this) }
+    val vins by lazy { VinDecoder(asset("vin.json")) }
+    val faults = FaultCatalog { assets.open("faults.jsonl") }
+
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch(Dispatchers.IO) { cacheDir.resolve(EXPORTS).deleteRecursively() }
+        scope.launch { sharing.load() }
+        sharing.schedule()
+        scope.launch {
+            connection.state.collect { state ->
+                if (state !is ConnectionState.Connected) return@collect
+                sharing.healthy = null
+                sharing.fuel = null
+                runCatching { history.connected(connection.read { vin() }) }
+            }
+        }
+    }
+
+    suspend fun record(analysis: Analysis): Long {
+        val id = history.record(analysis)
+        share(analysis)
+        return id
+    }
+
+    suspend fun share(analysis: Analysis) {
+        when (analysis) {
+            is Analysis.Quick -> {
+                sharing.healthy = analysis.scan.codes.isEmpty()
+                sharing.lastCodes = analysis.scan.codes.map { it.code }.distinct()
+                sharing.scanned()
+            }
+            is Analysis.Full -> {
+                sharing.healthy = analysis.scan.codes.isEmpty()
+                sharing.lastCodes = analysis.scan.codes.map { it.code }.distinct()
+                sharing.fuel = analysis.scan.info.fuel
+                sharing.scanned()
+            }
+            else -> Unit
+        }
+        val vehicle = sharing.vehicle()
+        sharing.offer(
+            when (analysis) {
+                is Analysis.Quick -> scanReport(vehicle, analysis.scan.codes, status = analysis.scan.status)
+                is Analysis.Full -> scanReport(vehicle, analysis.scan.codes, status = analysis.scan.status)
+                is Analysis.Live -> analysis.recording.takeIf { sharing.healthy == true }?.let { liveReport(vehicle, it) }
+                is Analysis.Drive -> testReport(vehicle, analysis.result)
+                is Analysis.Freeze -> null
+            },
+        )
+    }
+
+    suspend fun forget() {
+        history.deleteAll()
+        sharing.forget()
+        PREFERENCES.forEach { getSharedPreferences(it, MODE_PRIVATE).edit { clear() } }
+    }
+
+    private fun asset(name: String) = assets.open(name).bufferedReader().use { it.readText() }
+}
+
+private const val EXPORTS = "reports"
+private val PREFERENCES = listOf("adapter", "live")

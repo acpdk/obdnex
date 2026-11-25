@@ -1,0 +1,118 @@
+package app.obdmain.live
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.obdmain.R
+import app.obdmain.ui.LocalToast
+import app.obdmain.ui.app
+import app.obdmain.ui.dragToReorder
+import app.obdmain.ui.kit.Banner
+import app.obdmain.ui.kit.DkIcons
+import app.obdmain.ui.kit.DkSpace
+import app.obdmain.ui.kit.Empty
+import app.obdmain.ui.kit.IconBtn
+import app.obdmain.ui.kit.Loading
+import app.obdmain.ui.kit.MAX_WIDTH
+import app.obdmain.ui.kit.PageScaffold
+import app.obdmain.ui.kit.Seg
+import app.obdmain.ui.kit.Tone
+import app.obdmain.ui.kit.pagePadding
+import app.obdmain.ui.rememberDragState
+
+enum class LiveView(@StringRes val label: Int) { Cards(R.string.cards), Charts(R.string.charts) }
+
+@Composable
+fun LiveScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val toast = LocalToast.current
+    val failed = stringResource(R.string.export_failed)
+    val application = app()
+    val model = viewModel { LiveViewModel(application.connection, application.getSharedPreferences("live", 0), application.history, application.scope) { application.share(it) } }
+    val state by model.state.collectAsStateWithLifecycle()
+    var view by rememberSaveable { mutableStateOf(LiveView.Cards) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var pausedAt by rememberSaveable { mutableStateOf<Double?>(null) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val resources = LocalResources.current
+    val grid = rememberLazyGridState()
+    val drag = rememberDragState(grid, movable = { it is String && it.startsWith(SENSOR) }) { from, to ->
+        model.move((from as String).removePrefix(SENSOR), (to as String).removePrefix(SENSOR))
+    }
+    LaunchedEffect(model) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.poll() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.save() }
+    PageScaffold(
+        stringResource(R.string.live_data),
+        onBack,
+        actions = {
+            IconBtn(DkIcons.Download, stringResource(R.string.export_csv), { shareCsv(context, state.recording).onFailure { toast.show(failed, error = true) } }, enabled = state.tracks.isNotEmpty())
+            IconBtn(DkIcons.Edit, stringResource(R.string.choose_sensors), { choosing = true }, enabled = state.available != null)
+        },
+    ) {
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            val columns = if (maxWidth >= WIDE.dp) WIDE_COLUMNS else COLUMNS
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                modifier = Modifier.widthIn(max = MAX_WIDTH.dp).dragToReorder(drag),
+                state = grid,
+                userScrollEnabled = drag.key == null,
+                contentPadding = pagePadding(),
+                horizontalArrangement = Arrangement.spacedBy(DkSpace.s2),
+                verticalArrangement = Arrangement.spacedBy(DkSpace.s2),
+            ) {
+                when {
+                    state.available == null && state.failed -> item(span = { GridItemSpan(maxLineSpan) }) {
+                        Empty(stringResource(R.string.read_failed), stringResource(R.string.read_failed_hint), icon = DkIcons.Alert)
+                    }
+                    state.available == null -> item(span = { GridItemSpan(maxLineSpan) }) { Loading(stringResource(R.string.reading_vehicle)) }
+                    else -> {
+                        if (state.failed) {
+                            item(key = "failed", span = { GridItemSpan(maxLineSpan) }) {
+                                Banner(stringResource(R.string.read_failed_hint), tone = Tone.Danger, title = stringResource(R.string.read_failed))
+                            }
+                        }
+                        item(key = "view", span = { GridItemSpan(maxLineSpan) }) {
+                            Seg(LiveView.entries.map { it to resources.getString(it.label) }, view, { view = it })
+                        }
+                        when (view) {
+                            LiveView.Cards -> liveCards(state, drag, model::resize)
+                            LiveView.Charts -> liveCharts(state, drag, pausedAt) { pausedAt = it }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    val sensors = remember(state.available) { state.sensors }
+    if (choosing) SensorSheet(sensors, state.selected, model::select) { choosing = false }
+}
+
+const val SENSOR = "sensor:"
+private const val COLUMNS = 2
+private const val WIDE_COLUMNS = 4
+private const val WIDE = 600

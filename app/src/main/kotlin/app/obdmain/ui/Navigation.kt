@@ -1,0 +1,141 @@
+package app.obdmain.ui
+
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import app.obdmain.core.DriveTestKind
+import app.obdmain.drive.DriveTestScreen
+import app.obdmain.drive.DriveTestsScreen
+import app.obdmain.live.LiveScreen
+import app.obdmain.ui.kit.DkMotion
+import app.obdmain.ui.kit.DkTheme
+import app.obdmain.ui.kit.ToastHost
+import app.obdmain.ui.kit.ToastState
+import app.obdmain.ui.kit.rememberToastState
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object Home : NavKey
+
+@Serializable
+data object QuickScanRoute : NavKey
+
+@Serializable
+data object FullScanRoute : NavKey
+
+@Serializable
+data object FreezeFrameRoute : NavKey
+
+@Serializable
+data object LiveRoute : NavKey
+
+@Serializable
+data object DriveTestsRoute : NavKey
+
+@Serializable
+data class DriveTestRoute(val kind: DriveTestKind) : NavKey
+
+@Serializable
+data object VehicleInfoRoute : NavKey
+
+@Serializable
+data object CodeLookupRoute : NavKey
+
+@Serializable
+data class FaultRoute(val code: String) : NavKey
+
+@Serializable
+data object ProfilesRoute : NavKey
+
+@Serializable
+data class ProfileEditRoute(val id: Long?) : NavKey
+
+@Serializable
+data object HistoryRoute : NavKey
+
+@Serializable
+data class SessionRoute(val id: Long) : NavKey
+
+@Serializable
+data class CompareRoute(val id: Long) : NavKey
+
+@Serializable
+data object SettingsRoute : NavKey
+
+@Serializable
+data object SharedDataRoute : NavKey
+
+val LocalToast = staticCompositionLocalOf<ToastState> { error("Toast host is missing") }
+
+val LocalNavigate = staticCompositionLocalOf<(NavKey) -> Unit> { error("Navigation is missing") }
+
+@Composable
+fun App() {
+    val backStack = rememberNavBackStack(Home)
+    val back: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
+    fun close(key: NavKey): () -> Unit = { if (backStack.size > 1 && backStack.lastOrNull() == key) backStack.removeLastOrNull() }
+    val openCode: (String) -> Unit = { backStack.add(FaultRoute(it)) }
+    val toast = rememberToastState()
+    val shift = with(LocalDensity.current) { SHIFT.dp.roundToPx() }
+    val push = ContentTransform(
+        slideInHorizontally(tween(DkMotion.SLOW, easing = DkMotion.easeOut)) { shift } + fadeIn(tween(DkMotion.SLOW, easing = DkMotion.easeOut)),
+        fadeOut(tween(DkMotion.BASE, easing = DkMotion.easeIn)),
+    )
+    val pop = fadeIn(tween(DkMotion.SLOW, easing = DkMotion.easeOut)) togetherWith
+        (slideOutHorizontally(tween(DkMotion.BASE, easing = DkMotion.easeIn)) { shift } + fadeOut(tween(DkMotion.BASE, easing = DkMotion.easeIn)))
+    CompositionLocalProvider(LocalToast provides toast, LocalNavigate provides { key: NavKey -> backStack.add(key) }) {
+        Box(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
+            NavDisplay(
+                backStack = backStack,
+                onBack = back,
+                entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+                transitionSpec = { push },
+                popTransitionSpec = { pop },
+                predictivePopTransitionSpec = { pop },
+                entryProvider = entryProvider {
+                    entry<Home> { HomeScreen(onOpen = { backStack.add(it) }) }
+                    entry<QuickScanRoute> { key -> QuickScanScreen(close(key), openCode) }
+                    entry<FullScanRoute> { key -> FullScanScreen(close(key), openCode) }
+                    entry<FreezeFrameRoute> { key -> FreezeFrameScreen(close(key), openCode) }
+                    entry<LiveRoute> { key -> LiveScreen(close(key)) }
+                    entry<DriveTestsRoute> { key -> DriveTestsScreen(close(key)) { kind -> backStack.add(DriveTestRoute(kind)) } }
+                    entry<DriveTestRoute> { key -> DriveTestScreen(key.kind, close(key)) }
+                    entry<VehicleInfoRoute> { key -> VehicleInfoScreen(close(key)) }
+                    entry<CodeLookupRoute> { key -> CodeLookupScreen(close(key), openCode) }
+                    entry<FaultRoute> { key -> FaultScreen(key.code, close(key), openCode) }
+                    entry<ProfilesRoute> { key -> ProfilesScreen(close(key)) { id -> backStack.add(ProfileEditRoute(id)) } }
+                    entry<ProfileEditRoute> { key -> ProfileEditScreen(key.id, close(key)) }
+                    entry<HistoryRoute> { key -> HistoryScreen(close(key)) { id -> backStack.add(SessionRoute(id)) } }
+                    entry<SessionRoute> { key -> SessionScreen(key.id, close(key), openCode) { id -> backStack.add(CompareRoute(id)) } }
+                    entry<CompareRoute> { key -> CompareScreen(key.id, close(key), openCode) }
+                    entry<SettingsRoute> { key -> SettingsScreen(close(key)) { backStack.add(SharedDataRoute) } }
+                    entry<SharedDataRoute> { key -> SharedDataScreen(close(key)) }
+                },
+            )
+            ToastHost(toast, Modifier.align(Alignment.BottomStart).navigationBarsPadding())
+        }
+    }
+}
+
+private const val SHIFT = 24

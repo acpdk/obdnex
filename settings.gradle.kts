@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io") { content { includeGroup("com.github.mik3y") } }
+    }
+}
+
+rootProject.name = "obdmain"
+include(":core", ":transport", ":data", ":app")

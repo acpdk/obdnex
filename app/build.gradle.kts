@@ -1,0 +1,96 @@
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+android {
+    namespace = "app.obdmain"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "app.obdmain"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+        buildConfigField("String", "CONTACT", "\"${providers.gradleProperty("obdmain.contact").getOrElse("")}\"")
+        buildConfigField("String", "PRIVACY", "\"${providers.gradleProperty("obdmain.privacy").getOrElse("")}\"")
+        check(providers.gradleProperty("obdmain.server").getOrElse("").isBlank() || providers.gradleProperty("obdmain.contact").getOrElse("").isNotBlank()) {
+            "Set obdmain.contact, who answers for the shared data, when obdmain.server is set"
+        }
+    }
+
+    val keys = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file -> Properties().apply { file.inputStream().use(::load) } }
+
+    signingConfigs {
+        keys?.let { props ->
+            create("release") {
+                storeFile = rootProject.file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField("String", "SERVER", "\"${providers.gradleProperty("obdmain.server").getOrElse("http://10.0.2.2:8080")}\"")
+        }
+        release {
+            buildConfigField("String", "SERVER", "\"${providers.gradleProperty("obdmain.server").getOrElse("")}\"")
+            signingConfig = signingConfigs.findByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    lint {
+        error += "HardcodedText"
+        disable += "ObsoleteLintCustomCheck"
+        warningsAsErrors = true
+        abortOnError = true
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    implementation(project(":transport"))
+    implementation(project(":data"))
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.icons)
+    implementation(libs.core)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.navigation3)
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.coroutines.core)
+    implementation(libs.serialization.json)
+    implementation(libs.work)
+    debugImplementation(libs.compose.ui.tooling)
+}

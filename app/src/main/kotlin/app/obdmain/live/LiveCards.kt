@@ -1,0 +1,126 @@
+package app.obdmain.live
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import app.obdmain.R
+import app.obdmain.core.Sensor
+import app.obdmain.ui.DragState
+import app.obdmain.ui.MutedText
+import app.obdmain.ui.kit.DkIcons
+import app.obdmain.ui.kit.DkSpace
+import app.obdmain.ui.kit.DkTheme
+import app.obdmain.ui.kit.IconBtn
+import app.obdmain.ui.kit.Panel
+
+fun LazyGridScope.liveCards(state: LiveState, drag: DragState, onResize: (String) -> Unit) {
+    item(key = "cards-hint", span = { GridItemSpan(maxLineSpan) }) { MutedText(stringResource(R.string.cards_hint)) }
+    state.selected.forEach { sensor ->
+        val large = sensor.id in state.large
+        item(key = SENSOR + sensor.id, span = { GridItemSpan(if (large) minOf(LARGE_SPAN, maxLineSpan) else 1) }) {
+            Box(Modifier.lifted(this, drag, SENSOR + sensor.id).aspectRatio(1f)) {
+                SensorCard(sensor, state.tracks[sensor], large)
+                IconBtn(
+                    DkIcons.Resize,
+                    stringResource(if (large) R.string.make_smaller else R.string.make_larger),
+                    { onResize(sensor.id) },
+                    Modifier.align(Alignment.TopEnd),
+                    small = true,
+                )
+            }
+        }
+    }
+}
+
+fun Modifier.lifted(item: LazyGridItemScope, drag: DragState, key: String): Modifier =
+    if (drag.key == key) {
+        zIndex(1f).graphicsLayer {
+            translationX = drag.translation.x
+            translationY = drag.translation.y
+            scaleX = LIFT
+            scaleY = LIFT
+        }
+    } else {
+        with(item) { animateItem() }
+    }
+
+@Composable
+private fun SensorCard(sensor: Sensor, track: Track?, large: Boolean) {
+    val c = DkTheme.colors
+    val typography = MaterialTheme.typography
+    Panel(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(DkSpace.s4), verticalArrangement = Arrangement.spacedBy(DkSpace.s1)) {
+            Text(
+                sensor.name,
+                Modifier.padding(end = DkSpace.s6),
+                style = typography.titleSmall,
+                color = c.textMuted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    track?.let { sensor.number(it.latest) } ?: stringResource(R.string.no_value),
+                    Modifier.alignByBaseline(),
+                    style = (if (large) typography.displayMedium else typography.headlineLarge).copy(fontFeatureSettings = "tnum"),
+                    color = c.text,
+                    maxLines = 1,
+                )
+                if (sensor.unit.isNotEmpty()) {
+                    Text(sensor.unit, Modifier.alignByBaseline().padding(start = DkSpace.s1), style = typography.bodyMedium, color = c.textMuted)
+                }
+            }
+            track?.let { MutedText(stringResource(R.string.min_max, sensor.number(it.min), sensor.number(it.max))) }
+            if (track != null) Sparkline(track.samples, Modifier.fillMaxWidth().weight(1f).padding(top = if (large) DkSpace.s3 else DkSpace.s1))
+        }
+    }
+}
+
+@Composable
+private fun Sparkline(samples: List<Sample>, modifier: Modifier) {
+    val line = DkTheme.colors.accent
+    val recent = samples.takeLastWhile { it.seconds >= samples.last().seconds - WINDOW }
+    val low = recent.minOf { it.value }
+    val span = (recent.maxOf { it.value } - low).takeIf { it > 0f } ?: 1f
+    val first = recent.first().seconds
+    Canvas(modifier) {
+        if (recent.size < 2) return@Canvas
+        fun point(sample: Sample) = Offset(
+            ((sample.seconds - first) / WINDOW * size.width).toFloat(),
+            size.height - (sample.value - low) / span * size.height,
+        )
+        val path = Path().apply {
+            point(recent.first()).let { moveTo(it.x, it.y) }
+            recent.drop(1).forEach { point(it).let { at -> lineTo(at.x, at.y) } }
+        }
+        drawPath(path, line, style = Stroke(width = 2.dp.toPx()))
+    }
+}
+
+fun Sensor.number(value: Float) = "%.${decimals}f".format(value)
+
+private const val LARGE_SPAN = 2
+private const val LIFT = 1.04f
+private const val WINDOW = 60.0

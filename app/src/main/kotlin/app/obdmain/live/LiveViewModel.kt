@@ -1,0 +1,136 @@
+package app.obdmain.live
+
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.obdmain.connection.Connection
+import app.obdmain.core.LiveRecording
+import app.obdmain.core.Pid
+import app.obdmain.core.Reading
+import app.obdmain.core.Sensor
+import app.obdmain.core.SensorTrack
+import app.obdmain.core.SpikeFilter
+import app.obdmain.data.Analysis
+import app.obdmain.data.History
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+data class Sample(val seconds: Double, val value: Float)
+
+data class Track(val samples: List<Sample>, val min: Float, val max: Float) {
+    val latest get() = samples.last().value
+
+    fun add(sample: Sample) = Track((samples + sample).takeLast(MAX_SAMPLES), minOf(min, sample.value), maxOf(max, sample.value))
+}
+
+data class LiveState(
+    val available: List<Pid>? = null,
+    val selected: List<Sensor> = emptyList(),
+    val large: Set<String> = emptySet(),
+    val tracks: Map<Sensor, Track> = emptyMap(),
+    val failed: Boolean = false,
+) {
+    val sensors get() = available.orEmpty().flatMap { it.sensors }
+
+    val recording
+        get() = LiveRecording(
+            selected.mapNotNull { sensor ->
+                tracks[sensor]?.let { track -> SensorTrack(sensor, track.samples.map { it.seconds }, track.samples.map { it.value }) }
+            },
+        )
+
+    fun record(readings: List<Reading>, seconds: Double) = copy(
+        tracks = tracks + readings.filter { it.sensor in selected }.associate { (sensor, value) ->
+            val sample = Sample(seconds, value)
+            sensor to (tracks[sensor]?.add(sample) ?: Track(listOf(sample), value, value))
+        },
+    )
+}
+
+class LiveViewModel(
+    private val connection: Connection,
+    private val store: SharedPreferences,
+    private val history: History,
+    private val scope: CoroutineScope,
+    private val share: suspend (Analysis) -> Unit,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(LiveState(large = store.getStringSet(LARGE, null).orEmpty()))
+    val state = _state.asStateFlow()
+    private val filter = SpikeFilter()
+    private val saving = Mutex()
+    private var saved: Long? = null
+    private val start = System.nanoTime()
+
+    init {
+        viewModelScope.launch {
+            val available = connection.read { liveSensors() }
+            if (available == null) return@launch _state.update { it.copy(failed = true) }
+            val sensors = available.flatMap { it.sensors }
+            val saved = store.getString(SELECTED, null)?.split(',')?.mapNotNull { id -> sensors.firstOrNull { it.id == id } }?.takeIf { it.isNotEmpty() }
+            _state.update { it.copy(available = available, selected = saved ?: sensors.filter { sensor -> sensor.id in DEFAULTS }) }
+        }
+    }
+
+    suspend fun poll() {
+        while (true) {
+            val begun = System.nanoTime()
+            val state = _state.value
+            val pids = state.available.orEmpty().filter { pid -> pid.sensors.any { it in state.selected } }
+            if (pids.isNotEmpty()) {
+                val readings = connection.read { read(pids) } ?: return _state.update { it.copy(failed = true) }
+                val seconds = (System.nanoTime() - start) / NANOS
+                _state.update { it.record(filter.pass(readings, seconds), seconds).copy(failed = false) }
+            }
+            delay((PERIOD - (System.nanoTime() - begun) / MILLIS).coerceAtLeast(0))
+        }
+    }
+
+    fun select(sensors: List<Sensor>) {
+        _state.update { it.copy(selected = sensors) }
+        store.edit { putString(SELECTED, sensors.joinToString(",") { it.id }) }
+    }
+
+    fun move(from: String, to: String) {
+        val selected = _state.value.selected
+        val moving = selected.firstOrNull { it.id == from } ?: return
+        val target = selected.indexOfFirst { it.id == to }.takeIf { it >= 0 } ?: return
+        select((selected - moving).toMutableList().apply { add(target, moving) })
+    }
+
+    fun resize(id: String) {
+        val large = _state.value.large.let { if (id in it) it - id else it + id }
+        _state.update { it.copy(large = large) }
+        store.edit { putStringSet(LARGE, large) }
+    }
+
+    fun save() {
+        val recording = _state.value.recording
+        if (recording.tracks.isEmpty()) return
+        scope.launch { saving.withLock { saved = history.keep(saved, Analysis.Live(recording)) } }
+    }
+
+    override fun onCleared() {
+        save()
+        val recording = _state.value.recording
+        if (recording.tracks.isNotEmpty()) scope.launch { share(Analysis.Live(recording)) }
+    }
+
+    private companion object {
+        const val SELECTED = "selected"
+        const val LARGE = "large"
+        const val PERIOD = 100L
+        const val NANOS = 1e9
+        const val MILLIS = 1_000_000L
+        val DEFAULTS = setOf("RPM", "VSS", "ECT", "LOAD_PCT", "SHRTFT1", "LONGFT1", "MAF", "IAT", "TP", "VPWR")
+    }
+}
+
+const val MAX_SAMPLES = 3000
