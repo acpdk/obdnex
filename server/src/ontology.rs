@@ -101,7 +101,9 @@ fn accept(batch: &[Fault], answer: Answer, known: &HashSet<String>) -> Accepted 
     let added: Vec<Component> = answer
         .components
         .into_iter()
-        .filter(|component| is_id(&component.id) && !known.contains(&component.id) && SYSTEMS.contains(&component.system.as_str()) && !component.name.is_empty())
+        .filter(|component| {
+            is_id(&component.id) && !known.contains(&component.id) && SYSTEMS.contains(&component.system.as_str()) && !component.name.is_empty()
+        })
         .collect();
     let allowed: HashSet<&str> = known.iter().map(String::as_str).chain(added.iter().map(|component| component.id.as_str())).collect();
     let mut links = answer.codes;

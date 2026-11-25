@@ -51,11 +51,7 @@ fn network(address: IpAddr) -> u128 {
 }
 
 pub async fn limit(State(limiter): State<Arc<Limiter>>, ConnectInfo(peer): ConnectInfo<SocketAddr>, request: Request, next: Next) -> Response {
-    let address = limiter
-        .caller
-        .as_ref()
-        .and_then(|name| request.headers().get(name)?.to_str().ok()?.trim().parse().ok())
-        .unwrap_or(peer.ip());
+    let address = limiter.caller.as_ref().and_then(|name| request.headers().get(name)?.to_str().ok()?.trim().parse().ok()).unwrap_or(peer.ip());
     if limiter.allows(address) {
         next.run(request).await
     } else {

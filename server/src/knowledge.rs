@@ -28,11 +28,7 @@ async fn respond(db: &PgPool, headers: &HeaderMap) -> sqlx::Result<Response> {
         return Ok((StatusCode::NOT_MODIFIED, [(header::ETAG, etag)], [(header::CACHE_CONTROL, CACHE)]).into_response());
     }
     let bundle: Vec<u8> = sqlx::query_scalar(BUNDLE).bind(version).fetch_one(db).await?;
-    Ok((
-        [(header::ETAG, etag)],
-        [(header::CACHE_CONTROL, CACHE), (header::CONTENT_TYPE, "application/json"), (header::CONTENT_ENCODING, "gzip")],
-        bundle,
-    )
+    Ok(([(header::ETAG, etag)], [(header::CACHE_CONTROL, CACHE), (header::CONTENT_TYPE, "application/json"), (header::CONTENT_ENCODING, "gzip")], bundle)
         .into_response())
 }
 

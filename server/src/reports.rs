@@ -153,9 +153,9 @@ fn fits_contract(body: &Value) -> bool {
 
 fn codes_fit(codes: &Value) -> bool {
     let mut seen = HashSet::new();
-    codes.as_array().is_some_and(|codes| {
-        codes.len() <= MAX_CODES && codes.iter().all(|code| code.as_str().is_some_and(|code| is_code(code) && seen.insert(code)))
-    })
+    codes
+        .as_array()
+        .is_some_and(|codes| codes.len() <= MAX_CODES && codes.iter().all(|code| code.as_str().is_some_and(|code| is_code(code) && seen.insert(code))))
 }
 
 fn readings_fit(readings: &Value) -> bool {
@@ -163,7 +163,10 @@ fn readings_fit(readings: &Value) -> bool {
     readings.as_array().is_some_and(|readings| {
         readings.len() <= MAX_READINGS
             && readings.iter().all(|reading| {
-                reading["sensor"].as_str().is_some_and(is_sensor) && reading["value"].is_number() && within(&reading["rpm"], &RPM) && within(&reading["load"], &LOAD)
+                reading["sensor"].as_str().is_some_and(is_sensor)
+                    && reading["value"].is_number()
+                    && within(&reading["rpm"], &RPM)
+                    && within(&reading["load"], &LOAD)
             })
     })
 }
