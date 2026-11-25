@@ -7,8 +7,20 @@ import app.obdmain.R
 import app.obdmain.core.LiveRecording
 import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-fun shareCsv(context: Context, recording: LiveRecording) = runCatching {
+suspend fun shareCsv(context: Context, recording: LiveRecording) = runCatching {
+    val file = withContext(Dispatchers.IO) { writeCsv(context, recording) }
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("text/csv")
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.export_csv)))
+}
+
+private fun writeCsv(context: Context, recording: LiveRecording): File {
     val sensors = recording.tracks.map { it.sensor }
     val columns = recording.tracks.map { track -> track.seconds.zip(track.values).toMap() }
     val times = columns.flatMap { it.keys }.distinct().sorted()
@@ -19,10 +31,5 @@ fun shareCsv(context: Context, recording: LiveRecording) = runCatching {
     }
     val file = File(context.cacheDir, "reports/live.csv").apply { parentFile?.mkdirs() }
     file.writeText((listOf(header) + rows).joinToString("\n"))
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-    val send = Intent(Intent.ACTION_SEND)
-        .setType("text/csv")
-        .putExtra(Intent.EXTRA_STREAM, uri)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(send, context.getString(R.string.export_csv)))
+    return file
 }

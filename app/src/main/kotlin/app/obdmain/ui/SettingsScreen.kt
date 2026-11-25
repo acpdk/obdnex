@@ -75,7 +75,7 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit) {
                 val shareHint = stringResource(R.string.share_anonymous_hint)
                 val shared = stringResource(R.string.shared_data)
                 Group(stringResource(R.string.improve), hint = stringResource(R.string.improve_hint)) {
-                    switchRow(share, sharing, { app.sharing.enable(it); if (!it) scope.launch { app.sharing.forget() } }, shareHint)
+                    switchRow(share, sharing, app.sharing::enable, shareHint)
                     linkRow(shared, onClick = onShared)
                 }
             }

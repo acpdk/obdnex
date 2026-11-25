@@ -73,7 +73,7 @@ private fun SessionActions(saved: SavedAnalysis, onBack: () -> Unit, onCompare: 
             listOfNotNull(
                 MenuItem(compare, DkIcons.History) { onCompare(session.id) }.takeIf { analysis is Analysis.Quick || analysis is Analysis.Full },
                 MenuItem(share, DkIcons.Upload) { sharing = true }.takeIf { analysis is Analysis.Full },
-                (analysis as? Analysis.Live)?.let { live -> MenuItem(export, DkIcons.Download) { shareCsv(context, live.recording).onFailure { toast.show(failed, error = true) } } },
+                (analysis as? Analysis.Live)?.let { live -> MenuItem(export, DkIcons.Download) { scope.launch { shareCsv(context, live.recording).onFailure { toast.show(failed, error = true) } } } },
                 MenuItem(move, DkIcons.Folder, separatorBefore = true) { moving = true }.takeIf { profiles.isNotEmpty() },
                 MenuItem(delete, DkIcons.Trash, danger = true, separatorBefore = true) { deleting = true },
             ),

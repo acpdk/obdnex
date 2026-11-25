@@ -38,10 +38,11 @@ class BleTransport(private val context: Context, private val adapter: BluetoothA
     private val callback = object : BluetoothGattCallback() {
 
         override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
-            if (newState == BluetoothProfile.STATE_CONNECTED) gatt.discoverServices() else fail()
+            if (status != BluetoothGatt.GATT_SUCCESS || newState != BluetoothProfile.STATE_CONNECTED || !gatt.discoverServices()) fail()
         }
 
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
+            if (status != BluetoothGatt.GATT_SUCCESS) return fail()
             val serial = gatt.services
                 .filter { it.uuid.toString().take(PREFIX) !in GENERIC_SERVICES }
                 .sortedByDescending { it.uuid.toString().take(PREFIX) in SERIAL_SERVICES }
@@ -65,6 +66,7 @@ class BleTransport(private val context: Context, private val adapter: BluetoothA
         }
 
         override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
+            if (status != BluetoothGatt.GATT_SUCCESS) return fail()
             writer?.let(ready::complete)
         }
 

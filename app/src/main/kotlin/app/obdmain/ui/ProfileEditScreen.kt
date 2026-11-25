@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -42,7 +41,7 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
     var vin by rememberSaveable { mutableStateOf("") }
     var deleting by rememberSaveable { mutableStateOf(false) }
     var choosing by rememberSaveable { mutableStateOf<Choice?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    var saving by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(id) {
         if (loaded || id == null) return@LaunchedEffect
         history.profile(id)?.let {

@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,6 +45,7 @@ import app.obdmain.ui.kit.Seg
 import app.obdmain.ui.kit.Tone
 import app.obdmain.ui.kit.pagePadding
 import app.obdmain.ui.rememberDragState
+import kotlinx.coroutines.launch
 
 enum class LiveView(@StringRes val label: Int) { Cards(R.string.cards), Charts(R.string.charts) }
 
@@ -54,6 +56,7 @@ fun LiveScreen(onBack: () -> Unit) {
     val failed = stringResource(R.string.export_failed)
     val application = app()
     val model = viewModel { LiveViewModel(application.connection, application.getSharedPreferences("live", 0), application.history, application.scope) { application.share(it) } }
+    val scope = rememberCoroutineScope()
     val state by model.state.collectAsStateWithLifecycle()
     var view by rememberSaveable { mutableStateOf(LiveView.Cards) }
     var choosing by rememberSaveable { mutableStateOf(false) }
@@ -70,7 +73,7 @@ fun LiveScreen(onBack: () -> Unit) {
         stringResource(R.string.live_data),
         onBack,
         actions = {
-            IconBtn(DkIcons.Download, stringResource(R.string.export_csv), { shareCsv(context, state.recording).onFailure { toast.show(failed, error = true) } }, enabled = state.tracks.isNotEmpty())
+            IconBtn(DkIcons.Download, stringResource(R.string.export_csv), { scope.launch { shareCsv(context, state.recording).onFailure { toast.show(failed, error = true) } } }, enabled = state.tracks.isNotEmpty())
             IconBtn(DkIcons.Edit, stringResource(R.string.choose_sensors), { choosing = true }, enabled = state.available != null)
         },
     ) {

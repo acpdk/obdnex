@@ -177,12 +177,12 @@ pub async fn every_day(db: PgPool, llm: Option<Llm>) {
 }
 
 async fn run(db: &PgPool) -> sqlx::Result<Option<(i64, Value)>> {
+    sqlx::query(RETENTION).execute(db).await?;
     let mut transaction = db.begin().await?;
     let leader: bool = sqlx::query_scalar("SELECT pg_try_advisory_xact_lock(1)").fetch_one(&mut *transaction).await?;
     if !leader {
         return Ok(None);
     }
-    sqlx::query(RETENTION).execute(&mut *transaction).await?;
     let knowledge = Knowledge {
         schema: SCHEMA,
         min_reports: MIN_REPORTS,

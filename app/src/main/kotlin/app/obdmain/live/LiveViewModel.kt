@@ -27,7 +27,10 @@ data class Sample(val seconds: Double, val value: Float)
 data class Track(val samples: List<Sample>, val min: Float, val max: Float) {
     val latest get() = samples.last().value
 
-    fun add(sample: Sample) = Track((samples + sample).takeLast(MAX_SAMPLES), minOf(min, sample.value), maxOf(max, sample.value))
+    fun add(sample: Sample): Track {
+        val kept = if (samples.size < MAX_SAMPLES) samples else samples.subList(samples.size - MAX_SAMPLES + 1, samples.size)
+        return Track(ArrayList<Sample>(kept.size + 1).apply { addAll(kept); add(sample) }, minOf(min, sample.value), maxOf(max, sample.value))
+    }
 }
 
 data class LiveState(

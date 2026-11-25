@@ -92,12 +92,11 @@ fun WhatFixedIt(key: String, code: String) {
             repairs.map { it to repairLabel(resources, knowledge, it) } + (UNKNOWN to stringResource(R.string.dont_know)),
             null,
             { repair ->
-                answered = true
-                sharing.answer(key)
-                if (repair != UNKNOWN) {
-                    scope.launch {
-                        sharing.offer(caseReport(sharing.vehicle(), code, repair, Outcome.Fixed))
-                        toast.show(thanks)
+                scope.launch {
+                    if (repair == UNKNOWN || sharing.offer(caseReport(sharing.vehicle(), code, repair, Outcome.Fixed))) {
+                        answered = true
+                        sharing.answer(key)
+                        if (repair != UNKNOWN) toast.show(thanks)
                     }
                 }
             },

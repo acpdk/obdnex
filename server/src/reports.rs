@@ -23,8 +23,9 @@ const MAX_CODES: usize = 64;
 const MAX_READINGS: usize = 256;
 const MAX_SENSOR: usize = 16;
 const DECIMALS: f64 = 100.0;
-const YEARS: RangeInclusive<i16> = 1980..=2100;
-const LITRES: RangeInclusive<f32> = 0.5..=10.0;
+const YEARS: RangeInclusive<i64> = 1980..=2100;
+const LITRES: RangeInclusive<f64> = 0.5..=10.0;
+const VALUES: RangeInclusive<f64> = -1_000_000.0..=1_000_000.0;
 const RPM: RangeInclusive<f64> = 0.0..=10_000.0;
 const LOAD: RangeInclusive<f64> = 0.0..=100.0;
 const OUTCOMES: [&str; 3] = ["fixed", "returned", "unknown"];
@@ -59,9 +60,9 @@ enum Kind {
 struct Vehicle {
     make: Option<String>,
     model: Option<String>,
-    year: Option<i16>,
+    year: Option<i64>,
     fuel: Option<String>,
-    displacement: Option<f32>,
+    displacement: Option<f64>,
 }
 
 pub async fn receive(State(db): State<PgPool>, headers: HeaderMap, body: Bytes) -> StatusCode {
@@ -105,9 +106,9 @@ async fn store(db: &PgPool, reports: &[Report]) -> sqlx::Result<()> {
             .push_bind(SCHEMA)
             .push_bind(&vehicle.make)
             .push_bind(&vehicle.model)
-            .push_bind(vehicle.year)
+            .push_bind(vehicle.year.map(|year| year as i16))
             .push_bind(&vehicle.fuel)
-            .push_bind(vehicle.displacement)
+            .push_bind(vehicle.displacement.map(|litres| litres as f32))
             .push_bind(Json(&report.body));
     });
     insert.push(" ON CONFLICT (id) DO NOTHING").build().execute(db).await.map(drop)
@@ -136,7 +137,7 @@ impl Vehicle {
             *name = name.trim().to_string();
         }
         self.displacement = self.displacement.map(|litres| (litres * 10.0).round() / 10.0);
-        [&self.make, &self.model].into_iter().flatten().all(|name| is_name(name) && !name.contains('/'))
+        [&self.make, &self.model].into_iter().flatten().all(|name| is_name(name) && name.chars().all(|c| c.is_alphanumeric() || " .-&+'".contains(c)))
             && self.year.is_none_or(|year| YEARS.contains(&year))
             && self.fuel.as_deref().is_none_or(|fuel| FUELS.contains(&fuel))
             && self.displacement.is_none_or(|litres| LITRES.contains(&litres))
@@ -164,7 +165,7 @@ fn readings_fit(readings: &Value) -> bool {
         readings.len() <= MAX_READINGS
             && readings.iter().all(|reading| {
                 reading["sensor"].as_str().is_some_and(is_sensor)
-                    && reading["value"].is_number()
+                    && within(&reading["value"], &VALUES)
                     && within(&reading["rpm"], &RPM)
                     && within(&reading["load"], &LOAD)
             })

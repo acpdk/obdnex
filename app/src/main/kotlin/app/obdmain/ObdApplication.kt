@@ -23,7 +23,7 @@ class ObdApplication : Application() {
     val catalog by lazy { pids(asset("sensors.json")) }
     val connection by lazy { Connection(Transports(this), catalog, scope) }
     val history by lazy { History(this) }
-    val sharing by lazy { Sharing(this, history) }
+    val sharing by lazy { Sharing(this, history, scope) }
     val settings by lazy { AppSettings(this) }
     val vins by lazy { VinDecoder(asset("vin.json")) }
     val faults = FaultCatalog { assets.open("faults.jsonl") }
@@ -31,8 +31,10 @@ class ObdApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         scope.launch(Dispatchers.IO) { cacheDir.resolve(EXPORTS).deleteRecursively() }
-        scope.launch { sharing.load() }
-        sharing.schedule()
+        scope.launch(Dispatchers.IO) {
+            sharing.load()
+            sharing.schedule()
+        }
         scope.launch {
             connection.state.collect { state ->
                 if (state !is ConnectionState.Connected) return@collect

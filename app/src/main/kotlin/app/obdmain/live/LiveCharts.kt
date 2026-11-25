@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -64,7 +65,11 @@ private fun Chart(sensor: Sensor, all: List<Sample>, end: Double, paused: Boolea
     var shift by rememberSaveable(paused) { mutableDoubleStateOf(0.0) }
     val history by rememberUpdatedState(all)
     val until = end - shift
-    val samples = all.filter { it.seconds in until - WINDOW..until }
+    val samples = remember(all, until) {
+        val from = all.binarySearch { it.seconds.compareTo(until - WINDOW) }.let { if (it < 0) -it - 1 else it }
+        val to = all.binarySearch(fromIndex = from) { it.seconds.compareTo(until) }.let { if (it < 0) -it - 1 else it + 1 }
+        all.subList(from, to.coerceAtLeast(from))
+    }
     val line = DkTheme.colors.accent
     val grid = DkTheme.colors.line
     val low = samples.minOfOrNull { it.value } ?: 0f

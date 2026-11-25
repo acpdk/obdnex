@@ -26,12 +26,16 @@ import java.net.URL
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-class Sharing(private val context: Context, private val history: History) {
+class Sharing(private val context: Context, private val history: History, private val scope: CoroutineScope) {
 
     private val preferences = context.getSharedPreferences("sharing", Context.MODE_PRIVATE)
     private val outbox = HistoryDatabase.get(context).outbox()
@@ -40,6 +44,7 @@ class Sharing(private val context: Context, private val history: History) {
     private val _enabled = MutableStateFlow(preferences.getBoolean(ENABLED, false))
     private val _knowledge = MutableStateFlow<Knowledge?>(null)
     private val _invite = MutableStateFlow(false)
+    private val lock = Mutex()
 
     val available = BuildConfig.SERVER.isNotBlank()
     val enabled = _enabled.asStateFlow()
@@ -52,6 +57,7 @@ class Sharing(private val context: Context, private val history: History) {
 
     init {
         updateInvite()
+        if (!_enabled.value) scope.launch { lock.withLock { outbox.clear() } }
     }
 
     fun enable(on: Boolean) {
@@ -62,7 +68,12 @@ class Sharing(private val context: Context, private val history: History) {
             if (wasOn && !on) putInt(DECLINES, MAX_DECLINES)
         }
         updateInvite()
-        schedule()
+        if (on) {
+            schedule()
+        } else {
+            WorkManager.getInstance(context).cancelUniqueWork(SOON)
+            scope.launch { forget() }
+        }
     }
 
     fun scanned() {
@@ -91,18 +102,22 @@ class Sharing(private val context: Context, private val history: History) {
         work.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
-    suspend fun offer(report: Report?) {
-        if (report == null || !available || !_enabled.value) return
-        outbox.add(Pending(report.id, System.currentTimeMillis(), SHARE_JSON.encodeToString(Report.serializer(), report)))
+    suspend fun offer(report: Report?): Boolean {
+        if (report == null || !available) return false
+        lock.withLock {
+            if (!_enabled.value) return false
+            outbox.add(Pending(report.id, System.currentTimeMillis(), SHARE_JSON.encodeToString(Report.serializer(), report)))
+        }
         val request = OneTimeWorkRequestBuilder<SyncWorker>().setConstraints(NETWORK).build()
         WorkManager.getInstance(context).enqueueUniqueWork(SOON, ExistingWorkPolicy.KEEP, request)
+        return true
     }
 
     fun answered(key: String) = key in preferences.getStringSet(ANSWERED, emptySet()).orEmpty()
 
     fun answer(key: String) = preferences.edit { putStringSet(ANSWERED, preferences.getStringSet(ANSWERED, emptySet()).orEmpty() + key) }
 
-    suspend fun forget() {
+    suspend fun forget() = lock.withLock {
         preferences.edit { remove(ANSWERED) }
         outbox.clear()
         withContext(Dispatchers.IO) { lastFile.delete() }
@@ -128,24 +143,29 @@ class Sharing(private val context: Context, private val history: History) {
 
     suspend fun sync(): Boolean = withContext(Dispatchers.IO) {
         if (!available) return@withContext true
-        val uploaded = !_enabled.value || upload()
+        val uploaded = upload()
         val refreshed = refresh()
         uploaded && refreshed
     }
 
     private suspend fun upload(): Boolean {
         while (true) {
-            val chunk = outbox.oldest(MAX_BATCH)
-            if (chunk.isEmpty()) return true
-            val reports = chunk.mapNotNull { runCatching { SHARE_JSON.decodeFromString(Report.serializer(), it.report) }.getOrNull() }
-            val json = batch(reports)
-            val status = post("$SERVER/v1/reports", json) ?: return false
-            when {
-                status == ACCEPTED -> lastFile.writeText(json)
-                status in REJECTED -> Unit
-                else -> return false
+            val sent = lock.withLock {
+                if (!_enabled.value) return true
+                val chunk = outbox.oldest(MAX_BATCH)
+                if (chunk.isEmpty()) return true
+                val reports = chunk.mapNotNull { runCatching { SHARE_JSON.decodeFromString(Report.serializer(), it.report) }.getOrNull() }
+                val json = batch(reports)
+                val status = post("$SERVER/v1/reports", json)
+                when {
+                    status == ACCEPTED -> lastFile.writeText(json)
+                    status in REJECTED -> Unit
+                    else -> return@withLock false
+                }
+                outbox.remove(chunk.map { it.id })
+                true
             }
-            outbox.remove(chunk.map { it.id })
+            if (!sent) return false
         }
     }
 

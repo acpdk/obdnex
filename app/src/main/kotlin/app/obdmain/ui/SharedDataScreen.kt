@@ -41,7 +41,6 @@ fun SharedDataScreen(onBack: () -> Unit) {
             Group(stringResource(R.string.sharing)) {
                 switchRow(share, enabled, {
                     sharing.enable(it)
-                    if (!it) scope.launch { sharing.forget() }
                 }, hint)
             }
         }

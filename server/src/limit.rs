@@ -35,7 +35,7 @@ impl Limiter {
             *counts = (window, HashMap::new());
         }
         if counts.1.len() >= MAX_ADDRESSES && !counts.1.contains_key(&key) {
-            return true;
+            return false;
         }
         let count = counts.1.entry(key).or_default();
         *count += 1;
@@ -51,7 +51,8 @@ fn network(address: IpAddr) -> u128 {
 }
 
 pub async fn limit(State(limiter): State<Arc<Limiter>>, ConnectInfo(peer): ConnectInfo<SocketAddr>, request: Request, next: Next) -> Response {
-    let address = limiter.caller.as_ref().and_then(|name| request.headers().get(name)?.to_str().ok()?.trim().parse().ok()).unwrap_or(peer.ip());
+    let address =
+        limiter.caller.as_ref().and_then(|name| request.headers().get(name)?.to_str().ok()?.rsplit(',').next()?.trim().parse().ok()).unwrap_or(peer.ip());
     if limiter.allows(address) {
         next.run(request).await
     } else {
