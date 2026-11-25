@@ -6,7 +6,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -23,12 +22,10 @@ import app.obdmain.ui.kit.Tone
 import app.obdmain.ui.kit.linkRow
 import app.obdmain.ui.kit.switchRow
 import app.obdmain.ui.kit.valueRow
-import kotlinx.coroutines.launch
 
 @Composable
 fun SharedDataScreen(onBack: () -> Unit) {
     val sharing = app().sharing
-    val scope = rememberCoroutineScope()
     val uri = LocalUriHandler.current
     val enabled by sharing.enabled.collectAsStateWithLifecycle()
     val pending by sharing.pending.collectAsStateWithLifecycle(0)
