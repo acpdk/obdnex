@@ -79,12 +79,12 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         QuickScan(status, codes, voltage()).also { onProgress(Progress(ScanStep.Vehicle, 1f)) }
     }
 
-    suspend fun fullScan(onProgress: OnProgress = {}) = mutex.withLock {
+    suspend fun fullScan(known: List<String> = emptyList(), onProgress: OnProgress = {}) = mutex.withLock {
         functional()
         onProgress(Progress(ScanStep.Status, 0f))
         val status = status()
         val obd = codes(onProgress.within(ScanStep.Codes, FULL_CODES))
-        val codes = (obd + moduleCodes(onProgress.within(ScanStep.Modules, FULL_MODULES))).distinctBy { it.code to it.module?.id }
+        val codes = (obd + moduleCodes(known, onProgress.within(ScanStep.Modules, FULL_MODULES))).distinctBy { it.code to it.module?.id }
         val tests = monitorTests(onProgress.within(ScanStep.Tests, FULL_TESTS))
         onProgress(Progress(ScanStep.Vehicle, FULL_TESTS.endInclusive))
         FullScan(status, codes, tests, voltage(), info()).also { onProgress(Progress(ScanStep.Vehicle, 1f)) }
@@ -225,19 +225,27 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         }
     }.distinct()
 
-    private suspend fun moduleCodes(onStep: (Float) -> Unit): List<TroubleCode> {
-        if (elm.protocol != '6' && elm.protocol != '8') return emptyList()
+    private suspend fun moduleCodes(known: List<String>, onStep: (Float) -> Unit): List<TroubleCode> {
+        val extended = elm.protocol == '7' || elm.protocol == '9'
+        if (!extended && elm.protocol != '6' && elm.protocol != '8') return emptyList()
         try {
-            listOf("ATH1", "ATCF700", "ATCM700", "ATAT0", "ATST10").forEach { elm.send(it) }
-            val found = MODULE_REQUESTS.mapIndexedNotNull { index, request ->
-                onStep(index.toFloat() / MODULE_REQUESTS.size)
-                elm.send("ATSH$request")
-                val response = "%03X".format(request.toInt(16) + RESPONSE_OFFSET)
-                response.takeIf { elm.frames("3E00")[it]?.firstOrNull() in PRESENT }?.let { request to it }
+            (if (extended) EXTENDED_SETUP else STANDARD_SETUP).forEach { elm.send(it) }
+            val requests = when {
+                extended -> EXTENDED_REQUESTS
+                known.isEmpty() -> MODULE_REQUESTS
+                else -> (known + ENGINE_REQUESTS).distinct()
             }
+            val found = requests.mapIndexedNotNull { index, request ->
+                onStep(index.toFloat() / requests.size)
+                elm.send("ATSH$request")
+                elm.frames("3E00").entries.firstOrNull { it.value.firstOrNull() in PRESENT }?.let { request to it.key }
+            }.distinctBy { it.second }
             return found.flatMap { (request, response) ->
                 elm.send("ATSH$request")
+                val paired = extended || response == "%03X".format(request.toInt(16) + RESPONSE_OFFSET)
+                if (!paired) listOf("ATFCSH$request", "ATFCSD300000", "ATFCSM1").forEach { elm.send(it) }
                 val reply = elm.frames("19020D")[response].orEmpty()
+                if (!paired) elm.send("ATFCSM0")
                 if (reply.take(2) == listOf(0x59, 0x02)) moduleCodes(reply, module(response)) else emptyList()
             }
         } finally {
@@ -324,6 +332,11 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         val PRINTABLE = 32..126
         val STATUS_PIDS = setOf("01", "02")
         val PRESENT = setOf(0x7E, 0x7F)
+        val STANDARD_SETUP = listOf("ATH1", "ATCF700", "ATCM700", "ATAT0", "ATST10")
+        val EXTENDED_SETUP = listOf("ATH1", "ATCP18", "ATCF18DAF100", "ATCM1FFFFF00", "ATAT0", "ATST10")
+        val ENGINE_REQUESTS = (0x7E0..0x7E7).map { "%03X".format(it) }
+        val EXTENDED_REQUESTS = (0x00..0xFF).filter { it != TESTER }.map { "DA%02XF1".format(it) }
+        const val TESTER = 0xF1
         val MODULE_REQUESTS = (0x700..0x7FF).filter { it != 0x7DF && it !in 0x7E8..0x7EF }.map { "%03X".format(it) }
     }
 }

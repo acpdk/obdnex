@@ -66,6 +66,23 @@ class ScannerTest {
     }
 
     @Test
+    fun findsModulesThatAnswerOnTheirOwnIdAndAsksOnlyKnownOnes() {
+        val replies = CAN_CAR + mapOf("H3E00" to "77A027E00", "H19020D" to "77A075902FF04200D08")
+        val sent = mutableListOf<String>()
+        val adapter = FakeAdapter(replies)
+        val scanner = Scanner(object : ObdTransport by adapter {
+            override suspend fun send(command: String) = adapter.send(command).also { sent += command }
+        }, catalog)
+        val scan = runBlocking {
+            scanner.connect()
+            scanner.fullScan(listOf("710"))
+        }
+        assertTrue("77A" in scan.codes.mapNotNull { it.module?.id })
+        assertTrue("ATFCSH710" in sent)
+        assertTrue(sent.count { it.startsWith("ATSH7") } < 20)
+    }
+
+    @Test
     fun freezeFrameDecodesSensors() {
         val frames = runBlocking { connected().freezeFrames() }
         val frame = frames.single()

@@ -25,4 +25,9 @@ class ManufacturerTest {
         assertEquals(50f, readings.getValue("M_GOLF_BAT_T"))
         assertEquals(-0.2f, readings.getValue("M_GOLF_BAT_I"), 0.001f)
     }
+
+    @Test
+    fun listsModuleHeadersOfTheMake() {
+        assertEquals(listOf("710", "7E0"), moduleHeaders(lines, "Volkswagen"))
+    }
 }

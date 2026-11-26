@@ -32,6 +32,18 @@ fun manufacturerCommands(lines: Sequence<String>, make: String?, model: String?,
     return found.filter { year == null || year in it.years }.distinctBy { it.header + it.request }
 }
 
+fun moduleHeaders(lines: Sequence<String>, make: String?): List<String> {
+    val brand = normal(make ?: return emptyList())
+    return lines.filter { normal(key(it)).startsWith(brand) }
+        .flatMap { line -> HEADER.findAll(line).map { it.groupValues[1] } }
+        .filter { it.startsWith('7') }
+        .distinct()
+        .sorted()
+        .toList()
+}
+
+private val HEADER = Regex("\\[\"([0-9A-F]{3})\",\"[0-9A-F]{3}\"")
+
 private fun command(row: JsonArray): Command {
     val text = { index: Int -> row[index].jsonPrimitive.content }
     val years = row[5].jsonArray.map { it.jsonPrimitive.int }

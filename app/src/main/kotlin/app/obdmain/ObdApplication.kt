@@ -13,6 +13,7 @@ import app.obdmain.core.VehicleGroup
 import app.obdmain.core.liveReport
 import app.obdmain.core.typeReport
 import app.obdmain.core.manufacturerCommands
+import app.obdmain.core.moduleHeaders
 import app.obdmain.core.pids
 import app.obdmain.core.scanReport
 import app.obdmain.core.testReport
@@ -119,6 +120,11 @@ class ObdApplication : Application() {
         val key = "type:${vin.take(TYPE_KEY)}:${profile.make}:${profile.model}"
         if (sharing.answered(key)) return
         if (sharing.offer(typeReport(VehicleGroup(profile.make, profile.model, profile.year, null, null), vin))) sharing.answer(key)
+    }
+
+    suspend fun knownModules(): List<String> = withContext(Dispatchers.IO) {
+        val profile = history.active.value?.let { history.profile(it) } ?: return@withContext emptyList()
+        assets.open(VEHICLES).bufferedReader().useLines { moduleHeaders(it, profile.make.ifBlank { null }) }
     }
 
     suspend fun manufacturer(): List<Command> = withContext(Dispatchers.IO) {
