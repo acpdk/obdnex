@@ -8,7 +8,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
+import app.obdmain.R
 import app.obdmain.core.BuiltIn
+import app.obdmain.core.FuelType
+import app.obdmain.core.derived
+import app.obdmain.core.models
+import app.obdmain.data.Profile
+import app.obdmain.ui.ProfileEditScreen
+import app.obdmain.ui.SharedDataScreen
+import app.obdmain.ui.kit.ChooseSheet
+import kotlinx.coroutines.runBlocking
 import app.obdmain.core.CodeKind
 import app.obdmain.core.EngineStatus
 import app.obdmain.core.FullScan
@@ -119,6 +128,29 @@ class Screenshots {
     fun liveCharts() = shot("08-live-charts") { Live(LiveView.Charts) }
 
     @Test
+    fun liveWorkshop() = shot("12-live-workshop") { Live(LiveView.Cards, BuiltIn.Workshop) }
+
+    @Test
+    fun liveEconomy() = shot("13-live-economy-charts") { Live(LiveView.Charts, BuiltIn.Economy) }
+
+    @Test
+    fun profileEdit() {
+        val app = ApplicationProvider.getApplicationContext<ObdApplication>()
+        val id = runBlocking { app.history.save(Profile(name = "Family car", make = "Volkswagen", model = "Golf", year = 2017, engine = "1.6 TDI", vin = "WVWZZZAUZHW123456")) }
+        shot("14-profile-edit") { ProfileEditScreen(id) {} }
+    }
+
+    @Test
+    fun modelPicker() = shot("15-model-picker", screen = true) {
+        val application = ApplicationProvider.getApplicationContext<ObdApplication>()
+        ProfileEditScreen(null) {}
+        ChooseSheet(stringResource(R.string.model), models(application.models, "Volkswagen").map { it to it }, "Golf", {}, {}, onCustom = {})
+    }
+
+    @Test
+    fun sharedData() = shot("16-shared-data") { SharedDataScreen {} }
+
+    @Test
     fun sensorPicker() = shot("09-sensor-picker", screen = true) {
         Live(LiveView.Cards)
         val state = remember { liveState() }
@@ -138,15 +170,16 @@ class Screenshots {
     }
 
     @Composable
-    private fun Live(view: LiveView) {
-        val state = remember { liveState() }
+    private fun Live(view: LiveView, template: BuiltIn = BuiltIn.Standard) {
+        val state = remember { liveState(template) }
         PageScaffold(stringResource(app.obdmain.R.string.live_data), {}) {
             LiveGrid(state, view, {}, null, {}, {}) { _, _ -> }
         }
     }
 
-    private fun liveState(): LiveState {
-        val selected = BuiltIn.Standard.template.pick(sensors)
+    private fun liveState(template: BuiltIn = BuiltIn.Standard): LiveState {
+        val derived = derived(sensors.mapTo(mutableSetOf()) { it.id }, FuelType.Petrol, 1.6f)
+        val selected = template.template.pick(sensors + derived.keys.map { it.sensor })
         val tracks = selected.associateWith { sensor ->
             val samples = (0 until SAMPLES).map { index ->
                 val seconds = index / RATE
@@ -154,7 +187,7 @@ class Screenshots {
             }
             Track(samples, samples.minOf { it.value }, samples.maxOf { it.value })
         }
-        return LiveState(available = null, selected = selected, large = setOf("RPM"), tracks = tracks).copy(available = pids(json()))
+        return LiveState(available = pids(json()), selected = selected, large = setOf("RPM", "C_ECONOMY"), tracks = tracks, derived = derived)
     }
 
     private fun json() = ApplicationProvider.getApplicationContext<ObdApplication>().assets.open("sensors.json").bufferedReader().use { it.readText() }
@@ -172,6 +205,16 @@ class Screenshots {
             "IAT" -> 31f + s
             "TP" -> 18f + 9f * s
             "VPWR" -> 14.1f + 0.1f * s
+            "C_ECONOMY" -> 6.4f + 1.5f * s
+            "C_FUEL" -> 4.6f + 1.2f * s
+            "C_TRIM1" -> 8.6f + 3f * sin(t * 1.7).toFloat()
+            "C_TRIM2" -> -2.1f + 2f * s
+            "C_VE" -> 84f + 6f * s
+            "C_BOOST" -> 45f + 30f * s
+            "C_IAT_RISE" -> 12f + 4f * s
+            "C_GEARING" -> 34.2f
+            "C_AFR" -> 14.7f + 0.3f * s
+            "SPARKADV" -> 18f + 6f * s
             else -> s
         }
     }
