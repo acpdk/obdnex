@@ -61,7 +61,7 @@ private val NOTICES = listOf(
 )
 
 @Composable
-fun AboutScreen(onBack: () -> Unit, onShared: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onShared: () -> Unit, onSupporters: () -> Unit) {
     val uri = LocalUriHandler.current
     val resources = LocalResources.current
     val sharing = app().sharing
@@ -86,7 +86,7 @@ fun AboutScreen(onBack: () -> Unit, onShared: () -> Unit) {
         }
         item {
             Group(stringResource(R.string.maker), hint = stringResource(R.string.maker_hint)) {
-                linkRow(resources.getString(R.string.newsletter), small = resources.getString(R.string.newsletter_text)) { uri.openUri(NEWSLETTER) }
+                linkRow(resources.getString(R.string.supporters), small = resources.getString(R.string.supporters_row)) { onSupporters() }
                 linkRow(resources.getString(R.string.website), value = WEBSITE_NAME) { uri.openUri(WEBSITE) }
             }
         }
@@ -128,4 +128,3 @@ private fun Header() = Panel {
 private const val MIT = "https://opensource.org/license/mit"
 private const val WEBSITE_NAME = "acpdk.com"
 const val WEBSITE = "https://acpdk.com/?utm_source=obdmain"
-const val NEWSLETTER = "https://acpdk.com/?utm_source=obdmain#newsletter"

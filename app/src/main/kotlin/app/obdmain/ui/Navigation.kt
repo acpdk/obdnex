@@ -89,6 +89,9 @@ data object SharedDataRoute : NavKey
 @Serializable
 data object AboutRoute : NavKey
 
+@Serializable
+data object SupportersRoute : NavKey
+
 val LocalToast = staticCompositionLocalOf<ToastState> { error("Toast host is missing") }
 
 val LocalNavigate = staticCompositionLocalOf<(NavKey) -> Unit> { error("Navigation is missing") }
@@ -133,7 +136,8 @@ fun App() {
                     entry<SessionRoute> { key -> SessionScreen(key.id, close(key), openCode) { id -> backStack.add(CompareRoute(id)) } }
                     entry<CompareRoute> { key -> CompareScreen(key.id, close(key), openCode) }
                     entry<SettingsRoute> { key -> SettingsScreen(close(key), { backStack.add(SharedDataRoute) }) { backStack.add(AboutRoute) } }
-                    entry<AboutRoute> { key -> AboutScreen(close(key)) { backStack.add(SharedDataRoute) } }
+                    entry<AboutRoute> { key -> AboutScreen(close(key), { backStack.add(SharedDataRoute) }) { backStack.add(SupportersRoute) } }
+                    entry<SupportersRoute> { key -> SupportersScreen(close(key)) }
                     entry<SharedDataRoute> { key -> SharedDataScreen(close(key)) }
                 },
             )

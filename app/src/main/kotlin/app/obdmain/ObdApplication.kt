@@ -21,7 +21,6 @@ import app.obdmain.data.Analysis
 import app.obdmain.data.History
 import app.obdmain.data.Profile
 import app.obdmain.sharing.Sharing
-import app.obdmain.ui.NEWSLETTER_PREFERENCES
 import app.obdmain.transport.Transports
 import java.time.Year
 import kotlinx.coroutines.Dispatchers
@@ -145,4 +144,4 @@ class ObdApplication : Application() {
 private const val EXPORTS = "reports"
 private const val VEHICLES = "vehicles.jsonl"
 private const val TYPE_KEY = 8
-private val PREFERENCES = listOf("adapter", "live", NEWSLETTER_PREFERENCES)
+private val PREFERENCES = listOf("adapter", "live")

@@ -1,11 +1,5 @@
 package app.obdmain.ui
 
-import android.content.Context
-import android.content.SharedPreferences
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.core.content.edit
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.annotation.StringRes
@@ -71,7 +65,6 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
     val profile by produceState<String?>(null, active) { value = active?.let { app.history.profile(it)?.name } }
     val invite by app.sharing.invite.collectAsStateWithLifecycle()
     var asking by rememberSaveable { mutableStateOf(false) }
-    val newsletter = rememberNewsletter()
     if (asking) ShareSheet({ asking = false })
     Column(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
         Bar(stringResource(R.string.app_name)) {
@@ -103,7 +96,7 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
                     }
                 }
             }
-            if (invite) item { ShareInvite { asking = true } } else if (newsletter.shown) item { NewsletterInvite(newsletter) }
+            if (invite) item { ShareInvite { asking = true } }
             item {
                 GridGroup(stringResource(R.string.diagnosis), Feature.entries, hint = stringResource(R.string.connect_first).takeIf { !connected }) { feature, modifier ->
                     Tile(stringResource(feature.title), feature.icon, modifier, sub = stringResource(feature.summary), enabled = connected) { onOpen(feature.route) }
@@ -152,44 +145,3 @@ private fun ShareInvite(onMore: () -> Unit) {
     }
 }
 
-class Newsletter(private val preferences: SharedPreferences, analyses: Int) {
-    var shown by mutableStateOf(analyses >= NEWSLETTER_AFTER && !preferences.getBoolean(DISMISSED, false))
-        private set
-
-    fun dismiss() {
-        preferences.edit { putBoolean(DISMISSED, true) }
-        shown = false
-    }
-
-    private companion object {
-        const val DISMISSED = "dismissed"
-    }
-}
-
-@Composable
-private fun rememberNewsletter(): Newsletter {
-    val context = LocalContext.current
-    val sessions by app().history.sessions.collectAsStateWithLifecycle(emptyList())
-    return remember(sessions.size >= NEWSLETTER_AFTER) { Newsletter(context.getSharedPreferences(NEWSLETTER_PREFERENCES, Context.MODE_PRIVATE), sessions.size) }
-}
-
-@Composable
-private fun NewsletterInvite(newsletter: Newsletter) {
-    val uri = LocalUriHandler.current
-    Panel {
-        Column(Modifier.padding(DkSpace.s4), verticalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
-            Text(stringResource(R.string.newsletter_title), style = MaterialTheme.typography.titleMedium, color = DkTheme.colors.text)
-            Text(stringResource(R.string.newsletter_invite), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted)
-            Row(horizontalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
-                DkButton(stringResource(R.string.subscribe), {
-                    newsletter.dismiss()
-                    uri.openUri(NEWSLETTER)
-                }, kind = BtnKind.Secondary, size = BtnSize.Md)
-                DkButton(stringResource(R.string.not_now), newsletter::dismiss, kind = BtnKind.Ghost, size = BtnSize.Md)
-            }
-        }
-    }
-}
-
-const val NEWSLETTER_PREFERENCES = "newsletter"
-private const val NEWSLETTER_AFTER = 3

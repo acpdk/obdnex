@@ -13,6 +13,8 @@ import app.obdmain.core.BuiltIn
 import app.obdmain.core.Units
 import app.obdmain.ui.Display
 import app.obdmain.ui.SettingsScreen
+import app.obdmain.ui.Supporter
+import app.obdmain.ui.SupportersContent
 import app.obdmain.core.FuelType
 import app.obdmain.core.derived
 import app.obdmain.core.models
@@ -101,7 +103,7 @@ class Screenshots {
     fun home() = shot("01-home") { HomeScreen {} }
 
     @Test
-    fun about() = shot("11-about") { AboutScreen({}) {} }
+    fun about() = shot("11-about") { AboutScreen({}, {}) {} }
 
     @Test
     fun scanProgress() = shot("02-scan-progress") {
@@ -170,6 +172,16 @@ class Screenshots {
         ReadScreen(R.string.quick_scan, Load.Ready(Report(quick, TITLES)), {}) { (scan, titles) ->
             quickScanReport(scan, titles, {}, ScanTab.Faults, {}, onClear = {})
         }
+    }
+
+    @Test
+    fun supporters() = shot("20-supporters") {
+        SupportersContent(
+            listOf(
+                Supporter("Marta G.", 3), Supporter("Taller Hermanos Ruiz", 3), Supporter("Jonas", 2), Supporter("Priya S.", 2),
+                Supporter("Luca", 1), Supporter("Ana Torres", 1), Supporter("Kenji", 1), Supporter("Olivier", 1),
+            ),
+        ) {}
     }
 
     @Test

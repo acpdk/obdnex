@@ -17,6 +17,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "CONTACT", "\"${providers.gradleProperty("obdmain.contact").getOrElse("")}\"")
+        buildConfigField("String", "PATREON", "\"${providers.gradleProperty("obdmain.patreon").getOrElse("")}\"")
         buildConfigField("String", "PRIVACY", "\"${providers.gradleProperty("obdmain.privacy").getOrElse("")}\"")
         check(providers.gradleProperty("obdmain.server").getOrElse("").isBlank() || providers.gradleProperty("obdmain.contact").getOrElse("").isNotBlank()) {
             "Set obdmain.contact, who answers for the shared data, when obdmain.server is set"
