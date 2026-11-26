@@ -26,6 +26,7 @@ import app.obdmain.ui.kit.Panel
 import app.obdmain.ui.kit.RowItem
 import app.obdmain.ui.kit.Sheet
 import app.obdmain.ui.kit.SheetHead
+import app.obdmain.ui.shownUnit
 
 @Composable
 fun SensorSheet(sensors: List<Sensor>, selected: List<Sensor>, onSelect: (List<Sensor>) -> Unit, onDismiss: () -> Unit) = Sheet(onDismiss, scrolls = false) {
@@ -72,7 +73,7 @@ fun SensorSheet(sensors: List<Sensor>, selected: List<Sensor>, onSelect: (List<S
             Panel {
                 RowItem(
                     sensor.name,
-                    sub = sensor.unit.ifEmpty { null },
+                    sub = sensor.shownUnit.ifEmpty { null },
                     trailing = { IconBtn(DkIcons.Plus, stringResource(R.string.add), { onSelect(selected + sensor) }, small = true) },
                     onClick = { onSelect(selected + sensor) },
                 )

@@ -42,9 +42,11 @@ import app.obdmain.ui.kit.Group
 import app.obdmain.ui.kit.Loading
 import app.obdmain.ui.kit.Page
 import app.obdmain.ui.kit.SettingRow
-import app.obdmain.ui.kit.valueRow
 import app.obdmain.ui.kit.Tone
+import app.obdmain.ui.kit.valueRow
 import app.obdmain.ui.liveReport
+import app.obdmain.ui.shownUnit
+import app.obdmain.ui.speed
 import app.obdmain.ui.tone
 
 @Composable
@@ -73,7 +75,7 @@ fun DriveTestScreen(kind: DriveTestKind, onBack: () -> Unit) {
                 item {
                     Group(stringResource(R.string.steps)) {
                         model.test.steps.forEachIndexed { index, step ->
-                            row { SettingRow(stringResource(step.prompt.text), small = stringResource(R.string.step_number, index + 1)) }
+                            row { SettingRow(stringResource(step.prompt.text, speed(DRIVE_SPEED)), small = stringResource(R.string.step_number, index + 1)) }
                         }
                     }
                 }
@@ -117,7 +119,7 @@ private fun LazyListScope.running(phase: DrivePhase.Running, model: DriveTestVie
     item {
         Column(verticalArrangement = Arrangement.spacedBy(DkSpace.s3)) {
             Text(stringResource(R.string.step_of, phase.step + 1, phase.steps), style = MaterialTheme.typography.titleSmall, color = DkTheme.colors.textMuted)
-            Text(stringResource(phase.prompt.text), style = MaterialTheme.typography.headlineMedium, color = DkTheme.colors.text)
+            Text(stringResource(phase.prompt.text, speed(DRIVE_SPEED)), style = MaterialTheme.typography.headlineMedium, color = DkTheme.colors.text)
             if (phase.waiting) {
                 DkButton(stringResource(R.string.continue_step), model::confirm, block = true)
             } else {
@@ -136,7 +138,7 @@ private fun LazyListScope.running(phase: DrivePhase.Running, model: DriveTestVie
         Group(stringResource(R.string.reading_now)) {
             phase.values.forEach { (id, value) ->
                 model.sensors[id]?.let { sensor ->
-                    valueRow(if (id == BATTERY) battery else sensor.name, "${sensor.number(value)} ${sensor.unit}".trim(), mono = true)
+                    valueRow(if (id == BATTERY) battery else sensor.name, "${sensor.number(value)} ${sensor.shownUnit}".trim(), mono = true)
                 }
             }
         }
@@ -171,3 +173,5 @@ private val Verdict.badge
 
 private val LITERS = Regex("\\d[.,]\\d")
 private const val LITERS_DIGITS = 4
+
+private const val DRIVE_SPEED = 50f

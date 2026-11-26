@@ -2,6 +2,7 @@ package app.obdmain.ui
 
 import android.content.res.Resources
 import app.obdmain.R
+import app.obdmain.live.number
 import app.obdmain.core.CodeKind
 import app.obdmain.core.Difficulty
 import app.obdmain.core.FuelType
@@ -121,7 +122,7 @@ fun MonitorTest.name(resources: Resources): String = when (test) {
 fun MonitorTest.result(resources: Resources): String =
     resources.getString(R.string.test_result, number(value), number(min), number(max), unit).trim()
 
-fun Reading.text() = "%.${sensor.decimals}f %s".format(value, sensor.unit).trim()
+fun Reading.text() = "${sensor.number(value)} ${sensor.shownUnit}".trim()
 
 fun failureText(resources: Resources, failure: Int): String =
     FAILURES[failure]?.let(resources::getString) ?: resources.getString(R.string.failure_other, failure)

@@ -5,6 +5,8 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import app.obdmain.R
 import app.obdmain.core.LiveRecording
+import app.obdmain.ui.shown
+import app.obdmain.ui.shownUnit
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -24,10 +26,10 @@ private fun writeCsv(context: Context, recording: LiveRecording): File {
     val sensors = recording.tracks.map { it.sensor }
     val columns = recording.tracks.map { track -> track.seconds.zip(track.values).toMap() }
     val times = columns.flatMap { it.keys }.distinct().sorted()
-    val header = (listOf(context.getString(R.string.csv_seconds)) + sensors.map { it.name + if (it.unit.isEmpty()) "" else " (${it.unit})" })
+    val header = (listOf(context.getString(R.string.csv_seconds)) + sensors.map { it.name + if (it.shownUnit.isEmpty()) "" else " (${it.shownUnit})" })
         .joinToString(",") { "\"${it.replace("\"", "\"\"")}\"" }
     val rows = times.map { time ->
-        (listOf("%.2f".format(Locale.ROOT, time)) + columns.map { column -> column[time]?.let { "%.3f".format(Locale.ROOT, it) }.orEmpty() }).joinToString(",")
+        (listOf("%.2f".format(Locale.ROOT, time)) + columns.map { column -> column[time]?.let { "%.3f".format(Locale.ROOT, sensors[columns.indexOf(column)].shown(it)) }.orEmpty() }).joinToString(",")
     }
     val file = File(context.cacheDir, "reports/live.csv").apply { parentFile?.mkdirs() }
     file.writeText((listOf(header) + rows).joinToString("\n"))

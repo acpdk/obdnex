@@ -38,6 +38,7 @@ import app.obdmain.core.gauge
 import app.obdmain.ui.kit.DkMotion
 import app.obdmain.ui.kit.DkSpace
 import app.obdmain.ui.kit.DkTheme
+import app.obdmain.ui.shownUnit
 import kotlin.math.abs
 
 @Composable
@@ -60,8 +61,8 @@ fun ValueText(sensor: Sensor, value: Float?, style: TextStyle, modifier: Modifie
             color = if (level == Level.Normal) c.text else level.color(),
             maxLines = 1,
         )
-        if (sensor.unit.isNotEmpty()) {
-            Text(sensor.unit, Modifier.alignByBaseline().padding(start = DkSpace.s1), style = MaterialTheme.typography.bodyMedium, color = c.textMuted, maxLines = 1)
+        if (sensor.shownUnit.isNotEmpty()) {
+            Text(sensor.shownUnit, Modifier.alignByBaseline().padding(start = DkSpace.s1), style = MaterialTheme.typography.bodyMedium, color = c.textMuted, maxLines = 1)
         }
     }
 }

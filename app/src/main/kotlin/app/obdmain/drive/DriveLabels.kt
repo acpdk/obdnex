@@ -7,6 +7,7 @@ import app.obdmain.core.Finding
 import app.obdmain.core.FindingCode
 import app.obdmain.core.Prompt
 import app.obdmain.core.Verdict
+import app.obdmain.ui.temperature
 
 val DriveTestKind.title
     get() = when (this) {
@@ -50,7 +51,14 @@ val Verdict.result
         Verdict.Fault -> R.string.result_fault
     }
 
-fun Finding.text(resources: Resources): String = resources.getString(code.text, *values.toTypedArray())
+fun Finding.text(resources: Resources): String = when (code) {
+    FindingCode.WarmUpOk, FindingCode.WarmUpSlow -> resources.getString(code.text, values.first(), temperature(WARM))
+    in TEMPERATURES -> resources.getString(code.text, *values.map(::temperature).toTypedArray())
+    else -> resources.getString(code.text, *values.toTypedArray())
+}
+
+private val TEMPERATURES = setOf(FindingCode.NeverWarm, FindingCode.NotColdStart, FindingCode.CoolantSteady, FindingCode.CoolantDrops, FindingCode.Overheating)
+private const val WARM = 80f
 
 private val FindingCode.text
     get() = when (this) {

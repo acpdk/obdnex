@@ -3,6 +3,10 @@ package app.obdmain.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +20,10 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.obdmain.BuildConfig
 import app.obdmain.R
+import app.obdmain.core.Distance
+import app.obdmain.core.Economy
+import app.obdmain.core.Pressure
+import app.obdmain.core.Temperature
 import app.obdmain.ui.kit.ConfirmSheet
 import app.obdmain.ui.kit.Group
 import app.obdmain.ui.kit.Page
@@ -24,6 +32,7 @@ import app.obdmain.ui.kit.actionRow
 import app.obdmain.ui.kit.linkRow
 import app.obdmain.ui.kit.segRow
 import app.obdmain.ui.kit.switchRow
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,6 +75,41 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
                     theme,
                     app.settings::theme,
                 )
+            }
+        }
+        item {
+            val units by app.settings.units.collectAsStateWithLifecycle()
+            val unitsLabel = stringResource(R.string.units)
+            Group(unitsLabel) {
+                segRow(resources.getString(R.string.temperature), listOf(Temperature.Celsius to "°C", Temperature.Fahrenheit to "°F"), units.temperature) {
+                    app.settings.units(units.copy(temperature = it))
+                }
+                segRow(resources.getString(R.string.distance), listOf(Distance.Kilometres to "km", Distance.Miles to "mi"), units.distance) {
+                    app.settings.units(units.copy(distance = it))
+                }
+                segRow(resources.getString(R.string.pressure), listOf(Pressure.Kilopascals to "kPa", Pressure.Bar to "bar", Pressure.Psi to "psi"), units.pressure) {
+                    app.settings.units(units.copy(pressure = it))
+                }
+                segRow(
+                    resources.getString(R.string.fuel_economy),
+                    listOf(
+                        Economy.LitresPer100 to "L/100",
+                        Economy.KilometresPerLitre to "km/L",
+                        Economy.MpgUs to resources.getString(R.string.mpg_us),
+                        Economy.MpgUk to resources.getString(R.string.mpg_uk),
+                    ),
+                    units.economy,
+                ) { app.settings.units(units.copy(economy = it)) }
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            item {
+                val context = LocalContext.current
+                Group(stringResource(R.string.language)) {
+                    linkRow(resources.getString(R.string.app_language), value = Locale.getDefault().displayLanguage.replaceFirstChar { it.titlecase() }) {
+                        context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+                    }
+                }
             }
         }
         if (app.sharing.available) {

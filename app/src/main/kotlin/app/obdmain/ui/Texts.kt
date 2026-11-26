@@ -30,5 +30,5 @@ fun MutedText(text: String, modifier: Modifier = Modifier) =
 
 @Composable
 fun SensorKpi(sensor: Sensor, value: Float?, comparison: String?, label: String = sensor.name) = Column(Modifier.padding(DkSpace.s4)) {
-    Kpi(label, value?.let { sensor.number(it) } ?: stringResource(R.string.no_value), unit = sensor.unit, comparison = comparison)
+    Kpi(label, value?.let { sensor.number(it) } ?: stringResource(R.string.no_value), unit = sensor.shownUnit, comparison = comparison)
 }

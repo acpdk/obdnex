@@ -32,6 +32,7 @@ import app.obdmain.core.gauge
 import app.obdmain.ui.DragState
 import app.obdmain.ui.MutedText
 import app.obdmain.ui.label
+import app.obdmain.ui.shown
 import app.obdmain.ui.kit.DkIcons
 import app.obdmain.ui.kit.DkSpace
 import app.obdmain.ui.kit.DkTheme
@@ -123,7 +124,7 @@ private fun Sparkline(samples: List<Sample>, modifier: Modifier) {
     }
 }
 
-fun Sensor.number(value: Float) = "%.${decimals}f".format(value)
+fun Sensor.number(value: Float) = shown(value).let { if (it.isInfinite()) "∞" else "%.${decimals}f".format(it) }
 
 private const val LARGE_SPAN = 2
 private const val LIFT = 1.04f
