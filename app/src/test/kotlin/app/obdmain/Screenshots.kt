@@ -33,6 +33,7 @@ import app.obdmain.live.Sample
 import app.obdmain.live.SensorSheet
 import app.obdmain.live.TemplateSheet
 import app.obdmain.live.Track
+import app.obdmain.ui.AboutScreen
 import app.obdmain.ui.HomeScreen
 import app.obdmain.ui.Load
 import app.obdmain.ui.LocalNavigate
@@ -88,6 +89,9 @@ class Screenshots {
     fun home() = shot("01-home") { HomeScreen {} }
 
     @Test
+    fun about() = shot("11-about") { AboutScreen({}) {} }
+
+    @Test
     fun scanProgress() = shot("02-scan-progress") {
         ReadScreen(app.obdmain.R.string.full_scan, Load.Loading, {}, progress = Progress(ScanStep.Modules, 0.47f)) { _: Unit -> }
     }
@@ -100,41 +104,41 @@ class Screenshots {
     }
 
     @Test
-    fun fullScanModules() = shot("04-full-scan-modules") { full(ScanTab.Modules) }
+    fun fullScanModules() = shot("04-full-scan-modules") { Full(ScanTab.Modules) }
 
     @Test
-    fun fullScanData() = shot("05-full-scan-data") { full(ScanTab.Data) }
+    fun fullScanData() = shot("05-full-scan-data") { Full(ScanTab.Data) }
 
     @Test
-    fun liveCards() = shot("06-live-cards") { live(LiveView.Cards) }
+    fun liveCards() = shot("06-live-cards") { Live(LiveView.Cards) }
 
     @Test
-    fun liveCardsDark() = shot("07-live-cards-dark", ThemeMode.Dark) { live(LiveView.Cards) }
+    fun liveCardsDark() = shot("07-live-cards-dark", ThemeMode.Dark) { Live(LiveView.Cards) }
 
     @Test
-    fun liveCharts() = shot("08-live-charts") { live(LiveView.Charts) }
+    fun liveCharts() = shot("08-live-charts") { Live(LiveView.Charts) }
 
     @Test
     fun sensorPicker() = shot("09-sensor-picker", screen = true) {
-        live(LiveView.Cards)
+        Live(LiveView.Cards)
         val state = remember { liveState() }
         SensorSheet(sensors, state.selected, {}) {}
     }
 
     @Test
     fun templates() = shot("10-templates", screen = true) {
-        live(LiveView.Cards)
+        Live(LiveView.Cards)
         val state = remember { liveState() }
         TemplateSheet(listOf(BuiltIn.Mixture.template.copy(name = "Weekend track day")), sensors, state.selected, { true }, {}, {}) {}
     }
 
     @Composable
-    private fun full(tab: ScanTab) = ReadScreen(app.obdmain.R.string.full_scan, Load.Ready(Report(fullScan, TITLES)), {}) { (scan, titles) ->
+    private fun Full(tab: ScanTab) = ReadScreen(app.obdmain.R.string.full_scan, Load.Ready(Report(fullScan, TITLES)), {}) { (scan, titles) ->
         fullScanReport(scan, titles, {}, tab, {}, onClear = {})
     }
 
     @Composable
-    private fun live(view: LiveView) {
+    private fun Live(view: LiveView) {
         val state = remember { liveState() }
         PageScaffold(stringResource(app.obdmain.R.string.live_data), {}) {
             LiveGrid(state, view, {}, null, {}, {}) { _, _ -> }

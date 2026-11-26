@@ -24,13 +24,12 @@ import app.obdmain.ui.kit.actionRow
 import app.obdmain.ui.kit.linkRow
 import app.obdmain.ui.kit.segRow
 import app.obdmain.ui.kit.switchRow
-import app.obdmain.ui.kit.valueRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit) {
     val app = app()
     val history = app.history
     val toast = LocalToast.current
@@ -88,9 +87,9 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit) {
             }
         }
         item {
-            val version = stringResource(R.string.version)
+            val about = stringResource(R.string.about_app)
             Group(stringResource(R.string.about)) {
-                valueRow(version, BuildConfig.VERSION_NAME, mono = true)
+                linkRow(about, value = BuildConfig.VERSION_NAME, onClick = onAbout)
             }
         }
     }
