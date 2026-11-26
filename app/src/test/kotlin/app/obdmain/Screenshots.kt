@@ -1,0 +1,221 @@
+package app.obdmain
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
+import app.obdmain.core.BuiltIn
+import app.obdmain.core.CodeKind
+import app.obdmain.core.EngineStatus
+import app.obdmain.core.FullScan
+import app.obdmain.core.Module
+import app.obdmain.core.ModuleRole
+import app.obdmain.core.Monitor
+import app.obdmain.core.MonitorStatus
+import app.obdmain.core.MonitorTest
+import app.obdmain.core.Progress
+import app.obdmain.core.QuickScan
+import app.obdmain.core.ScanStep
+import app.obdmain.core.Sensor
+import app.obdmain.core.TestKind
+import app.obdmain.core.TestTarget
+import app.obdmain.core.TroubleCode
+import app.obdmain.core.VehicleInfo
+import app.obdmain.core.pids
+import app.obdmain.live.LiveGrid
+import app.obdmain.live.LiveState
+import app.obdmain.live.LiveView
+import app.obdmain.live.Sample
+import app.obdmain.live.SensorSheet
+import app.obdmain.live.TemplateSheet
+import app.obdmain.live.Track
+import app.obdmain.ui.HomeScreen
+import app.obdmain.ui.Load
+import app.obdmain.ui.LocalNavigate
+import app.obdmain.ui.LocalToast
+import app.obdmain.ui.ReadScreen
+import app.obdmain.ui.Report
+import app.obdmain.ui.ScanTab
+import app.obdmain.ui.fullScanReport
+import app.obdmain.ui.kit.DkTheme
+import app.obdmain.ui.kit.PageScaffold
+import app.obdmain.ui.kit.ThemeMode
+import app.obdmain.ui.kit.rememberToastState
+import app.obdmain.ui.quickScanReport
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import kotlin.math.PI
+import kotlin.math.sin
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@OptIn(ExperimentalRoborazziApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+class Screenshots {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val sensors: List<Sensor> by lazy {
+        val context = ApplicationProvider.getApplicationContext<ObdApplication>()
+        pids(context.assets.open("sensors.json").bufferedReader().use { it.readText() }).flatMap { it.sensors }
+    }
+
+    private fun shot(name: String, mode: ThemeMode = ThemeMode.Light, screen: Boolean = false, content: @Composable () -> Unit) {
+        compose.setContent {
+            val toast = rememberToastState()
+            DkTheme(mode) {
+                CompositionLocalProvider(LocalToast provides toast, LocalNavigate provides {}) { content() }
+            }
+        }
+        compose.waitForIdle()
+        if (screen) captureScreenRoboImage("$OUT/$name.png") else compose.onRoot().captureRoboImage("$OUT/$name.png")
+    }
+
+    @Test
+    fun home() = shot("01-home") { HomeScreen {} }
+
+    @Test
+    fun scanProgress() = shot("02-scan-progress") {
+        ReadScreen(app.obdmain.R.string.full_scan, Load.Loading, {}, progress = Progress(ScanStep.Modules, 0.47f)) { _: Unit -> }
+    }
+
+    @Test
+    fun quickScanFaults() = shot("03-quick-scan-faults") {
+        ReadScreen(app.obdmain.R.string.quick_scan, Load.Ready(Report(quick, TITLES)), {}) { (scan, titles) ->
+            quickScanReport(scan, titles, {}, ScanTab.Faults, {}, onClear = {})
+        }
+    }
+
+    @Test
+    fun fullScanModules() = shot("04-full-scan-modules") { full(ScanTab.Modules) }
+
+    @Test
+    fun fullScanData() = shot("05-full-scan-data") { full(ScanTab.Data) }
+
+    @Test
+    fun liveCards() = shot("06-live-cards") { live(LiveView.Cards) }
+
+    @Test
+    fun liveCardsDark() = shot("07-live-cards-dark", ThemeMode.Dark) { live(LiveView.Cards) }
+
+    @Test
+    fun liveCharts() = shot("08-live-charts") { live(LiveView.Charts) }
+
+    @Test
+    fun sensorPicker() = shot("09-sensor-picker", screen = true) {
+        live(LiveView.Cards)
+        val state = remember { liveState() }
+        SensorSheet(sensors, state.selected, {}) {}
+    }
+
+    @Test
+    fun templates() = shot("10-templates", screen = true) {
+        live(LiveView.Cards)
+        val state = remember { liveState() }
+        TemplateSheet(listOf(BuiltIn.Mixture.template.copy(name = "Weekend track day")), sensors, state.selected, { true }, {}, {}) {}
+    }
+
+    @Composable
+    private fun full(tab: ScanTab) = ReadScreen(app.obdmain.R.string.full_scan, Load.Ready(Report(fullScan, TITLES)), {}) { (scan, titles) ->
+        fullScanReport(scan, titles, {}, tab, {}, onClear = {})
+    }
+
+    @Composable
+    private fun live(view: LiveView) {
+        val state = remember { liveState() }
+        PageScaffold(stringResource(app.obdmain.R.string.live_data), {}) {
+            LiveGrid(state, view, {}, null, {}, {}) { _, _ -> }
+        }
+    }
+
+    private fun liveState(): LiveState {
+        val selected = BuiltIn.Standard.template.pick(sensors)
+        val tracks = selected.associateWith { sensor ->
+            val samples = (0 until SAMPLES).map { index ->
+                val seconds = index / RATE
+                Sample(seconds, wave(sensor.id, seconds))
+            }
+            Track(samples, samples.minOf { it.value }, samples.maxOf { it.value })
+        }
+        return LiveState(available = null, selected = selected, large = setOf("RPM"), tracks = tracks).copy(available = pids(json()))
+    }
+
+    private fun json() = ApplicationProvider.getApplicationContext<ObdApplication>().assets.open("sensors.json").bufferedReader().use { it.readText() }
+
+    private fun wave(id: String, t: Double): Float {
+        val s = sin(t / 9 * PI).toFloat()
+        return when (id) {
+            "RPM" -> 2100f + 900f * s
+            "VSS" -> 72f + 18f * s
+            "ECT" -> 91f + 2f * s
+            "LOAD_PCT" -> 38f + 14f * s
+            "SHRTFT1" -> 2.3f + 3f * sin(t * 1.7).toFloat()
+            "LONGFT1" -> 6.3f
+            "MAF" -> 14f + 6f * s
+            "IAT" -> 31f + s
+            "TP" -> 18f + 9f * s
+            "VPWR" -> 14.1f + 0.1f * s
+            else -> s
+        }
+    }
+
+    private val quick = QuickScan(STATUS, listOf(TroubleCode("P0301", CodeKind.Stored), TroubleCode("P0171", CodeKind.Pending)), 12.4f)
+
+    private val fullScan = FullScan(
+        STATUS,
+        listOf(
+            TroubleCode("P0301", CodeKind.Stored, Module("7E8", ModuleRole.Engine)),
+            TroubleCode("U0121", CodeKind.Stored, Module("7E9", ModuleRole.Transmission)),
+        ),
+        listOf(
+            MonitorTest(TestTarget(TestKind.Catalyst, 1), 0x01, 0.42f, 0f, 0.65f, ""),
+            MonitorTest(TestTarget(TestKind.OxygenSensor, 1, 1), 0x02, 0.78f, 0.55f, 1.1f, "V"),
+            MonitorTest(TestTarget(TestKind.MisfireCylinder, 1), 0x0C, 38f, 0f, 20f, ""),
+        ),
+        12.4f,
+        VehicleInfo(
+            vin = "WVWZZZ1KZBW123456",
+            calibration = "03C906056DG",
+            calibrationCheck = "8F1A22C3",
+            controlModule = "ECM-EngineControl",
+            fuel = null,
+            protocol = "ISO 15765-4 (CAN 11/500)",
+            adapter = "ELM327 v1.5",
+            modules = listOf(Module("7E8", ModuleRole.Engine), Module("7E9", ModuleRole.Transmission), Module("7EA", ModuleRole.Other)),
+        ),
+    )
+
+    private companion object {
+        const val OUT = "build/outputs/roborazzi"
+        const val SAMPLES = 600
+        const val RATE = 10.0
+        val TITLES = mapOf(
+            "P0301" to "Cylinder 1 misfire detected",
+            "P0171" to "System too lean (bank 1)",
+            "U0121" to "Lost communication with ABS control module",
+        )
+        val STATUS = EngineStatus(
+            engineLight = true,
+            codeCount = 2,
+            diesel = false,
+            monitors = listOf(
+                MonitorStatus(Monitor.Misfire, true), MonitorStatus(Monitor.FuelSystem, true), MonitorStatus(Monitor.Components, true),
+                MonitorStatus(Monitor.Catalyst, false), MonitorStatus(Monitor.EvaporativeSystem, false), MonitorStatus(Monitor.OxygenSensor, true),
+                MonitorStatus(Monitor.OxygenSensorHeater, true), MonitorStatus(Monitor.EgrVvt, true),
+            ),
+        )
+    }
+}

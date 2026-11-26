@@ -58,6 +58,13 @@ android {
         generateLocaleConfig = true
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all { it.systemProperty("roborazzi.test.record", "true") }
+        }
+    }
+
     lint {
         error += "HardcodedText"
         disable += "ObsoleteLintCustomCheck"
@@ -93,4 +100,12 @@ dependencies {
     implementation(libs.serialization.json)
     implementation(libs.work)
     debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.rule)
+    testImplementation(libs.junit)
 }

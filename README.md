@@ -20,6 +20,12 @@ python3 tools/sim/check.py
 
 Release builds are signed when `keystore.properties` (with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`) exists in the project root. It and the keystore stay out of git.
 
+Screenshots of the main screens, drawn on the JVM with sample data and no emulator, are refreshed into `app/build/outputs/roborazzi/`; copy them to `screenshots/` when the UI changes:
+
+```bash
+./gradlew :app:testDebugUnitTest -Pobdmain.server= --tests 'app.obdmain.Screenshots'
+```
+
 ## Trying it without a car
 
 ```bash

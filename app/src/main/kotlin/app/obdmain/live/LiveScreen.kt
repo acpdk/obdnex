@@ -64,11 +64,6 @@ fun LiveScreen(onBack: () -> Unit) {
     val templates by model.templates.collectAsStateWithLifecycle()
     var pausedAt by rememberSaveable { mutableStateOf<Double?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val resources = LocalResources.current
-    val grid = rememberLazyGridState()
-    val drag = rememberDragState(grid, movable = { it is String && it.startsWith(SENSOR) }) { from, to ->
-        model.move((from as String).removePrefix(SENSOR), (to as String).removePrefix(SENSOR))
-    }
     LaunchedEffect(model) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.poll() } }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.save() }
     PageScaffold(
@@ -80,39 +75,7 @@ fun LiveScreen(onBack: () -> Unit) {
             IconBtn(DkIcons.Edit, stringResource(R.string.choose_sensors), { choosing = true }, enabled = state.available != null)
         },
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            val columns = if (maxWidth >= WIDE.dp) WIDE_COLUMNS else COLUMNS
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(columns),
-                modifier = Modifier.widthIn(max = MAX_WIDTH.dp).dragToReorder(drag),
-                state = grid,
-                userScrollEnabled = drag.key == null,
-                contentPadding = pagePadding(),
-                horizontalArrangement = Arrangement.spacedBy(DkSpace.s2),
-                verticalArrangement = Arrangement.spacedBy(DkSpace.s2),
-            ) {
-                when {
-                    state.available == null && state.failed -> item(span = { GridItemSpan(maxLineSpan) }) {
-                        Empty(stringResource(R.string.read_failed), stringResource(R.string.read_failed_hint), icon = DkIcons.Alert)
-                    }
-                    state.available == null -> item(span = { GridItemSpan(maxLineSpan) }) { Loading(stringResource(R.string.reading_vehicle)) }
-                    else -> {
-                        if (state.failed) {
-                            item(key = "failed", span = { GridItemSpan(maxLineSpan) }) {
-                                Banner(stringResource(R.string.read_failed_hint), tone = Tone.Danger, title = stringResource(R.string.read_failed))
-                            }
-                        }
-                        item(key = "view", span = { GridItemSpan(maxLineSpan) }) {
-                            Seg(LiveView.entries.map { it to resources.getString(it.label) }, view, { view = it })
-                        }
-                        when (view) {
-                            LiveView.Cards -> liveCards(state, drag, model::resize)
-                            LiveView.Charts -> liveCharts(state, drag, pausedAt) { pausedAt = it }
-                        }
-                    }
-                }
-            }
-        }
+        LiveGrid(state, view, { view = it }, pausedAt, { pausedAt = it }, model::resize, model::move)
     }
     val sensors = remember(state.available) { state.sensors }
     if (choosing) SensorSheet(sensors, state.selected, model::select) { choosing = false }
@@ -123,3 +86,53 @@ const val SENSOR = "sensor:"
 private const val COLUMNS = 2
 private const val WIDE_COLUMNS = 4
 private const val WIDE = 600
+
+@Composable
+fun LiveGrid(
+    state: LiveState,
+    view: LiveView,
+    onView: (LiveView) -> Unit,
+    pausedAt: Double?,
+    onPause: (Double?) -> Unit,
+    onResize: (String) -> Unit,
+    onMove: (String, String) -> Unit,
+) {
+    val resources = LocalResources.current
+    val grid = rememberLazyGridState()
+    val drag = rememberDragState(grid, movable = { it is String && it.startsWith(SENSOR) }) { from, to ->
+        onMove((from as String).removePrefix(SENSOR), (to as String).removePrefix(SENSOR))
+    }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val columns = if (maxWidth >= WIDE.dp) WIDE_COLUMNS else COLUMNS
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            modifier = Modifier.widthIn(max = MAX_WIDTH.dp).dragToReorder(drag),
+            state = grid,
+            userScrollEnabled = drag.key == null,
+            contentPadding = pagePadding(),
+            horizontalArrangement = Arrangement.spacedBy(DkSpace.s2),
+            verticalArrangement = Arrangement.spacedBy(DkSpace.s2),
+        ) {
+            when {
+                state.available == null && state.failed -> item(span = { GridItemSpan(maxLineSpan) }) {
+                    Empty(stringResource(R.string.read_failed), stringResource(R.string.read_failed_hint), icon = DkIcons.Alert)
+                }
+                state.available == null -> item(span = { GridItemSpan(maxLineSpan) }) { Loading(stringResource(R.string.reading_vehicle)) }
+                else -> {
+                    if (state.failed) {
+                        item(key = "failed", span = { GridItemSpan(maxLineSpan) }) {
+                            Banner(stringResource(R.string.read_failed_hint), tone = Tone.Danger, title = stringResource(R.string.read_failed))
+                        }
+                    }
+                    item(key = "view", span = { GridItemSpan(maxLineSpan) }) {
+                        Seg(LiveView.entries.map { it to resources.getString(it.label) }, view, onView)
+                    }
+                    when (view) {
+                        LiveView.Cards -> liveCards(state, drag, onResize)
+                        LiveView.Charts -> liveCharts(state, drag, pausedAt, onPause)
+                    }
+                }
+            }
+        }
+    }
+}
