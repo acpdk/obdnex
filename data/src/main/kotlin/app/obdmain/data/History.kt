@@ -70,6 +70,17 @@ class History(private val context: Context) {
         }
     }
 
+    suspend fun identify(vin: String, make: String?, model: String?, year: Int?) {
+        val profile = dao.profileWithVin(vin) ?: return
+        dao.save(
+            profile.copy(
+                make = profile.make.ifBlank { make.orEmpty() },
+                model = profile.model.ifBlank { model.orEmpty() },
+                year = profile.year ?: year,
+            ),
+        )
+    }
+
     suspend fun backup() = JSON.encodeToString(Backup.serializer(), Backup(profiles = dao.allProfiles(), sessions = dao.allSessions()))
 
     suspend fun restore(json: String) {

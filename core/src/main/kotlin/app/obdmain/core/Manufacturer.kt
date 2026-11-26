@@ -67,7 +67,7 @@ private fun command(row: JsonArray): Command {
 
 private fun key(line: String) = line.substringAfter('"').substringBefore('"')
 
-private fun normal(text: String) = text.lowercase().filter(Char::isLetterOrDigit)
+private fun normal(text: String) = plain(text).filter(Char::isLetterOrDigit)
 
 const val MANUFACTURER_PREFIX = "M_"
 private const val BYTE = 8

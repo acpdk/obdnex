@@ -6,6 +6,7 @@
 
 - `app/src/main/assets/sensors.json` is derived from [OBDb/SAEJ1979](https://github.com/OBDb/SAEJ1979),
   licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and is distributed under the same license.
+- `app/src/main/assets/models.txt` lists the OBDb vehicle names used for the model picker.
 - `app/src/main/assets/vehicles.jsonl` is derived from the vehicle signal sets of [OBDb](https://github.com/OBDb),
   licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and is distributed under the same license.
   Rebuild it with `python3 tools/obdb/build.py`.

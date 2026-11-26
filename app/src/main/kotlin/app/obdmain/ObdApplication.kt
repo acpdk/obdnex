@@ -5,6 +5,8 @@ import androidx.core.content.edit
 import app.obdmain.connection.Connection
 import app.obdmain.connection.ConnectionState
 import app.obdmain.core.Command
+import app.obdmain.core.closest
+import app.obdmain.core.models
 import app.obdmain.core.FaultCatalog
 import app.obdmain.core.VinDecoder
 import app.obdmain.core.liveReport
@@ -16,6 +18,7 @@ import app.obdmain.data.Analysis
 import app.obdmain.data.History
 import app.obdmain.sharing.Sharing
 import app.obdmain.transport.Transports
+import java.time.Year
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -28,7 +31,8 @@ class ObdApplication : Application() {
     val history by lazy { History(this) }
     val sharing by lazy { Sharing(this, history, scope) }
     val settings by lazy { AppSettings(this) }
-    val vins by lazy { VinDecoder(asset("vin.json")) }
+    val vins by lazy { VinDecoder(asset("vin.json"), asset("vin_types.tsv")) }
+    val models by lazy { asset("models.txt").lines().filter(String::isNotBlank) }
     val faults = FaultCatalog { assets.open("faults.jsonl") }
 
     override fun onCreate() {
@@ -43,7 +47,11 @@ class ObdApplication : Application() {
                 if (state !is ConnectionState.Connected) return@collect
                 sharing.healthy = null
                 sharing.fuel = null
-                runCatching { history.connected(connection.read { vin() }) }
+                runCatching {
+                    val vin = connection.read { vin() }
+                    history.connected(vin)
+                    identify(vin)
+                }
             }
         }
     }
@@ -79,6 +87,12 @@ class ObdApplication : Application() {
                 is Analysis.Freeze -> null
             },
         )
+    }
+
+    private suspend fun identify(vin: String?) {
+        val decoded = withContext(Dispatchers.IO) { vins.decode(vin, Year.now().value) } ?: return
+        val make = decoded.make ?: return
+        history.identify(decoded.text, make, closest(models(models, make), decoded.model), decoded.year)
     }
 
     suspend fun manufacturer(): List<Command> = withContext(Dispatchers.IO) {

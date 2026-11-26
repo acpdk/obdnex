@@ -12,3 +12,25 @@ val CAR_MAKES = listOf(
 )
 
 const val FIRST_OBD_YEAR = 1990
+
+fun carMake(text: String): String? {
+    val words = plain(text)
+    return CAR_MAKES.filter { plain(it).let { make -> words.startsWith(make) || " $make" in words } }
+        .minWithOrNull(compareBy<String> { words.indexOf(plain(it)) }.thenByDescending { it.length })
+}
+
+fun models(keys: List<String>, make: String): List<String> {
+    val brand = plain(make).replace(' ', '-') + "-"
+    return keys.filter { plain(it).startsWith(brand) }.map { key -> name(key.drop(brand.length)) }.sorted()
+}
+
+fun plain(text: String) = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(MARKS, "").lowercase()
+
+private val MARKS = Regex("\\p{M}")
+
+private fun name(key: String) = key.split('-').reduce { text, part -> text + (if (text.substringAfterLast(' ').length == 1) "-" else " ") + part }
+
+fun closest(models: List<String>, text: String?): String? {
+    val wanted = plain(text ?: return null).filter(Char::isLetterOrDigit)
+    return models.filter { wanted.startsWith(plain(it).filter(Char::isLetterOrDigit)) }.maxByOrNull { it.length }
+}

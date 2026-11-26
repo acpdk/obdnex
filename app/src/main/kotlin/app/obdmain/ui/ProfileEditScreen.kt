@@ -14,6 +14,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import app.obdmain.R
 import app.obdmain.core.CAR_MAKES
+import app.obdmain.core.closest
+import app.obdmain.core.models
 import app.obdmain.core.FIRST_OBD_YEAR
 import app.obdmain.data.Profile
 import app.obdmain.ui.kit.BtnKind
@@ -26,11 +28,14 @@ import app.obdmain.ui.kit.Field
 import app.obdmain.ui.kit.Page
 import app.obdmain.ui.kit.Select
 import java.time.Year
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
-    val history = app().history
+    val app = app()
+    val history = app.history
     val scope = rememberCoroutineScope()
     var loaded by rememberSaveable { mutableStateOf(id == null) }
     var name by rememberSaveable { mutableStateOf("") }
@@ -54,6 +59,13 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
         }
         loaded = true
     }
+    LaunchedEffect(vin) {
+        if (!loaded || vin.length != VIN_LENGTH) return@LaunchedEffect
+        val decoded = withContext(Dispatchers.IO) { app.vins.decode(vin, Year.now().value) } ?: return@LaunchedEffect
+        if (make.isBlank()) make = decoded.make.orEmpty()
+        if (model.isBlank() && make.isNotBlank()) model = closest(models(app.models, make), decoded.model).orEmpty()
+        if (year.isBlank()) year = decoded.year?.toString().orEmpty()
+    }
     fun profile() = Profile(id ?: 0, name.trim(), make.trim(), model.trim(), year.toIntOrNull(), engine.trim(), vin.trim().uppercase().ifEmpty { null })
     val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
     Page(stringResource(if (id == null) R.string.add_profile else R.string.edit_profile), onBack) {
@@ -62,7 +74,7 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
                 Field(stringResource(R.string.profile_name), name, { name = it }, placeholder = stringResource(R.string.profile_name_placeholder), keyboardOptions = words)
                 val choose = stringResource(R.string.choose)
                 Select(stringResource(R.string.make), make.ifBlank { null }, choose, { choosing = Choice.Make })
-                Field(stringResource(R.string.model), model, { model = it }, keyboardOptions = words)
+                Select(stringResource(R.string.model), model.ifBlank { null }, choose, { choosing = Choice.Model })
                 Select(stringResource(R.string.model_year), year.ifBlank { null }, choose, { choosing = Choice.Year })
                 Field(stringResource(R.string.engine), engine, { engine = it }, placeholder = stringResource(R.string.engine_placeholder))
                 Field(
@@ -94,7 +106,14 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
         }
     }
     when (choosing) {
-        Choice.Make -> ChooseSheet(stringResource(R.string.make), CAR_MAKES.map { it to it }, make, { make = it }, { choosing = null }, onCustom = { make = it })
+        Choice.Make -> {
+            fun pick(chosen: String) {
+                if (!chosen.equals(make, ignoreCase = true)) model = ""
+                make = chosen
+            }
+            ChooseSheet(stringResource(R.string.make), CAR_MAKES.map { it to it }, make, ::pick, { choosing = null }, onCustom = ::pick)
+        }
+        Choice.Model -> ChooseSheet(stringResource(R.string.model), models(app.models, make).map { it to it }, model, { model = it }, { choosing = null }, onCustom = { model = it })
         Choice.Year -> {
             val none = stringResource(R.string.none)
             val years = (Year.now().value + 1 downTo FIRST_OBD_YEAR).map { it.toString() to it.toString() }
@@ -119,6 +138,6 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
     }
 }
 
-private enum class Choice { Make, Year }
+private enum class Choice { Make, Model, Year }
 
 private const val VIN_LENGTH = 17

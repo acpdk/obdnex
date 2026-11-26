@@ -1,4 +1,4 @@
-"""Bundles OBDb manufacturer signal sets (CC BY-SA 4.0) into app/src/main/assets/vehicles.jsonl.
+"""Bundles OBDb manufacturer signal sets (CC BY-SA 4.0) into app/src/main/assets/vehicles.jsonl, and their names into models.txt.
 
 Each line is one OBDb repository: ["Volkswagen-Golf", [command, ...]], where a command is
 [header, reply header, request, seconds between reads, flow control, [from year, to year], [signal, ...]]
@@ -14,7 +14,9 @@ from pathlib import Path
 
 API = 'https://api.github.com/orgs/OBDb/repos?per_page=100&page={}'
 RAW = 'https://raw.githubusercontent.com/OBDb/{}/main/signalsets/v3/default.json'
-OUT = Path(__file__).resolve().parents[2] / 'app/src/main/assets/vehicles.jsonl'
+ASSETS = Path(__file__).resolve().parents[2] / 'app/src/main/assets'
+OUT = ASSETS / 'vehicles.jsonl'
+KEYS = ASSETS / 'models.txt'
 SKIP = {'SAEJ1979', '.github', 'meta', 'schemas'}
 UNITS = {
     'celsius': '°C', 'kilometers': 'km', 'percent': '%', 'kilometersPerHour': 'km/h', 'centimeters': 'cm', 'volts': 'V',
@@ -85,6 +87,7 @@ def main():
     names = repositories()
     with ThreadPoolExecutor(16) as pool:
         vehicles = [row for row in pool.map(vehicle, names) if row]
+    KEYS.write_text(''.join(row[0] + '\n' for row in vehicles))
     OUT.write_text(''.join(json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n' for row in vehicles))
     signals = sum(len(c[6]) for v in vehicles for c in v[1])
     print(f'{len(vehicles)} vehicles, {signals} signals, {OUT.stat().st_size // 1024} KB', file=sys.stderr)
