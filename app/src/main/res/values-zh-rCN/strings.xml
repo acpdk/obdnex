@@ -21,7 +21,7 @@
     <string name="profiles">档案</string>
     <string name="no_profile">无档案</string>
     <string name="no_profile_summary">分析记录会保存在“未保存的分析”中，之后可以移动到某个档案。</string>
-    <string name="profiles_hint">每次分析都会保存到所选档案中。连接车辆后，会自动选中对应该 VIN 的档案。</string>
+    <string name="profiles_hint">每次分析都会保存到所选档案中。连接车辆后，会自动选中对应此 VIN 的档案。</string>
     <string name="add_profile">添加档案</string>
     <string name="edit_profile">编辑档案</string>
     <string name="profile_name">档案名称</string>
@@ -353,6 +353,7 @@
     <string name="change_derived">计算值：油耗和经济性、增压、总燃油修正、空燃比、容积效率、扭矩、功率等。</string>
     <string name="change_drive">针对混合气、氧传感器、节温器、进气量、充电和失火的引导式行车测试。</string>
     <string name="change_profiles">可选的车辆档案，支持历史记录、扫描对比和备份。</string>
+    <string name="change_units">可选单位（°C 或 °F、公里或英里、kPa、bar 或 psi、L/100 km、km/L 或 mpg）及 17 种语言。</string>
     <string name="change_adapters">支持通过蓝牙、低功耗蓝牙、Wi-Fi 和 USB 连接的 ELM327 适配器。</string>
     <string name="change_sharing">可选的匿名分享，显示各类故障通常如何修好。</string>
     <string name="maker">开发者</string>

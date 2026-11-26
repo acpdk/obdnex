@@ -162,7 +162,7 @@
     <string name="clear_codes">Skasuj kody błędów</string>
     <string name="clear_codes_title">Skasować kody błędów?</string>
     <string name="clear_codes_warning">Wyłączy to kontrolkę silnika i usunie kody oraz zamrożone ramki. Monitory gotowości zaczną od nowa, więc pojazd może nie przejść przeglądu, dopóki nie przejedzie pewnego dystansu. Jeśli usterka nadal istnieje, kod wróci.</string>
-    <string name="clear_codes_understood">Zanotowałem kody i rozumiem, że monitory zostaną zresetowane</string>
+    <string name="clear_codes_understood">Kody zostały zapisane i wiem, że monitory zostaną zresetowane</string>
     <string name="no_freeze_frame">Brak zapisanej zamrożonej ramki.</string>
     <string name="freeze_frame_for">Zapisano przy</string>
     <string name="causes">Możliwe przyczyny</string>
@@ -341,6 +341,7 @@
     <string name="change_derived">Wartości obliczane: zużycie i ekonomia paliwa, doładowanie, całkowita korekta paliwa, stosunek powietrza do paliwa, sprawność wolumetryczna, moment obrotowy, moc i więcej.</string>
     <string name="change_drive">Prowadzone testy jazdy dla mieszanki, sond lambda, termostatu, przepływu powietrza, ładowania i wypadania zapłonów.</string>
     <string name="change_profiles">Opcjonalne profile pojazdów z historią, porównaniami skanowań i kopiami zapasowymi.</string>
+    <string name="change_units">Wybór jednostek (°C lub °F, km lub mile, kPa, bar lub psi, L/100 km, km/L lub mpg) i 17 języków.</string>
     <string name="change_adapters">Adaptery ELM327 przez Bluetooth, Bluetooth LE, Wi-Fi i USB.</string>
     <string name="change_sharing">Opcjonalne anonimowe udostępnianie, które pokazuje, co zwykle naprawia daną usterkę.</string>
     <string name="maker">Od twórcy</string>

@@ -107,6 +107,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import app.obdmain.R
@@ -579,7 +580,7 @@ fun RowsScope.linkRow(label: String, value: String? = null, small: String? = nul
     val c = DkTheme.colors
     SettingRow(label, Modifier.clickable(role = Role.Button, onClick = onClick), small) {
         if (value != null) Text(value, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-        Icon(DkIcons.Down, null, Modifier.size(16.dp).rotate(-90f), tint = c.textMuted)
+        Icon(DkIcons.Down, null, Modifier.size(16.dp).rotate(if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f), tint = c.textMuted)
     }
 }
 

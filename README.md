@@ -46,7 +46,7 @@ The About screen links to [acpdk.com](https://acpdk.com) and its newsletter, and
 
 ## Translations
 
-English is the base language. Every user-facing text lives in `app/src/main/res/values/strings.xml`; lint fails the build on hardcoded text. Add a language with `values-<code>/strings.xml`.
+English is the base language, translated into Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Arabic, Hindi, Indonesian, Japanese, Korean and Chinese (Simplified). Every user-facing text lives in `app/src/main/res/values/strings.xml`; lint fails the build on hardcoded text or a missing translation. Add a language with `values-<code>/strings.xml`. Sensor names and trouble code descriptions come from the bundled data and stay in English.
 
 ## License
 

@@ -40,6 +40,7 @@ val RELEASES = listOf(
             R.string.change_manufacturer,
             R.string.change_drive,
             R.string.change_profiles,
+            R.string.change_units,
             R.string.change_adapters,
             R.string.change_sharing,
         ),

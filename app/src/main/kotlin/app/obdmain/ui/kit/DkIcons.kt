@@ -8,8 +8,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
-private fun icon(vararg strokes: String): ImageVector =
-    ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f).apply {
+private fun icon(vararg strokes: String, mirrored: Boolean = false): ImageVector =
+    ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f, autoMirror = mirrored).apply {
         strokes.forEach {
             addPath(
                 pathData = addPathNodes(it), fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.75f,
@@ -19,7 +19,7 @@ private fun icon(vararg strokes: String): ImageVector =
     }.build()
 
 object DkIcons {
-    val Back: ImageVector by lazy { icon("M19 12H5m6-6-6 6 6 6") }
+    val Back: ImageVector by lazy { icon("M19 12H5m6-6-6 6 6 6", mirrored = true) }
     val Menu: ImageVector by lazy { icon("M4 7h16M4 12h16M4 17h16") }
     val More: ImageVector by lazy { icon("M4.0 12.0a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0Z", "M11.0 12.0a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0Z", "M18.0 12.0a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0Z") }
     val Search: ImageVector by lazy { icon("M4.5 11.0a6.5 6.5 0 1 0 13.0 0a6.5 6.5 0 1 0 -13.0 0Z", "m20 20-4.2-4.2") }

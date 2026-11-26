@@ -36,6 +36,7 @@
     <string name="no_history">Chaque scan, session de données en direct et essai routier est enregistré ici.</string>
     <plurals name="codes">
         <item quantity="one">%d code défaut</item>
+        <item quantity="many">%d codes défaut</item>
         <item quantity="other">%d codes défaut</item>
     </plurals>
     <string name="compare_previous">Comparer avec le scan précédent</string>
@@ -110,6 +111,7 @@
     <string name="template_missing">Ce véhicule ne communique aucun de ces capteurs.</string>
     <plurals name="sensors_available">
         <item quantity="one">%d capteur sur ce véhicule</item>
+        <item quantity="many">%d capteurs sur ce véhicule</item>
         <item quantity="other">%d capteurs sur ce véhicule</item>
     </plurals>
     <string name="template_standard">Standard</string>
@@ -355,6 +357,7 @@
     <string name="change_derived">Valeurs calculées : consommation de carburant, pression de suralimentation, correction de carburant totale, rapport air-carburant, rendement volumétrique, couple, puissance et plus encore.</string>
     <string name="change_drive">Essais routiers guidés pour le mélange, les sondes lambda, le thermostat, le débit d\'air, la charge et les ratés d\'allumage.</string>
     <string name="change_profiles">Profils de véhicule facultatifs avec historique, comparaison de scans et sauvegardes.</string>
+    <string name="change_units">Unités au choix (°C ou °F, km ou miles, kPa, bar ou psi, L/100 km, km/L ou mpg) et 17 langues.</string>
     <string name="change_adapters">Adaptateurs ELM327 en Bluetooth, Bluetooth LE, Wi-Fi et USB.</string>
     <string name="change_sharing">Partage anonyme facultatif qui montre ce qui répare généralement chaque défaut.</string>
     <string name="maker">De la part du créateur</string>
@@ -446,13 +449,13 @@
     <string name="finding_catalyst_ok">La sonde arrière reste stable (oscillation de %1$.2f V), le catalyseur fonctionne donc.</string>
     <string name="finding_catalyst_weak">La sonde arrière oscille de %1$.2f V. Le catalyseur perd peut-être en efficacité.</string>
     <string name="finding_catalyst_worn">La sonde arrière suit la sonde avant (oscillation de %1$.2f V). Le catalyseur est probablement usé.</string>
-    <string name="finding_warm_up_ok">%2$s atteints en %1$.0f min.</string>
+    <string name="finding_warm_up_ok">Atteint : %2$s en %1$.0f min.</string>
     <string name="finding_warm_up_slow">%1$.0f min pour atteindre %2$s. Le thermostat s\'ouvre peut-être trop tôt.</string>
     <string name="finding_never_warm">Jamais au-dessus de %1$s. Le thermostat est probablement bloqué ouvert.</string>
     <string name="finding_not_cold_start">Le moteur était déjà chaud (%1$s), le temps de montée en température n\'a donc pas été mesuré.</string>
     <string name="finding_coolant_steady">Resté entre %1$s et %2$s en roulant.</string>
     <string name="finding_coolant_drops">Tombé à %1$s en roulant. Le thermostat est peut-être bloqué ouvert.</string>
-    <string name="finding_overheating">%1$s atteints. Arrêtez-vous et vérifiez le niveau du liquide de refroidissement, le ventilateur et le thermostat.</string>
+    <string name="finding_overheating">Montée à %1$s. Arrêtez-vous et vérifiez le niveau du liquide de refroidissement, le ventilateur et le thermostat.</string>
     <string name="finding_air_flow_ok">Le débitmètre d\'air indique %1$.0f %% du débit attendu au ralenti et %2$.0f %% en charge.</string>
     <string name="finding_air_flow_low">Le débitmètre d\'air n\'indique que %1$.0f %% du débit attendu au ralenti et %2$.0f %% en charge. Il est peut-être encrassé, ou de l\'air entre après lui.</string>
     <string name="finding_air_flow_high">Le débitmètre d\'air indique %1$.0f %% du débit attendu au ralenti et %2$.0f %% en charge. Vérifiez le capteur et la cylindrée que vous avez saisie.</string>
@@ -488,6 +491,7 @@
     <string name="known_fixes_hint">D\'après les réparations signalées par d\'autres conducteurs de véhicules similaires.</string>
     <plurals name="cases">
         <item quantity="one">%d cas</item>
+        <item quantity="many">%d cas</item>
         <item quantity="other">%d cas</item>
     </plurals>
     <string name="percent">%1$d %%</string>

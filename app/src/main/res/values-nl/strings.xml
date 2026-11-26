@@ -337,6 +337,7 @@
     <string name="change_derived">Berekende waarden: brandstofverbruik en zuinigheid, turbodruk, totale brandstoftrim, lucht-brandstofverhouding, volumetrisch rendement, koppel, vermogen en meer.</string>
     <string name="change_drive">Begeleide rijtests voor mengsel, lambdasondes, thermostaat, luchtstroom, laden en misfires.</string>
     <string name="change_profiles">Optionele voertuigprofielen met geschiedenis, scanvergelijkingen en back-ups.</string>
+    <string name="change_units">Eenheden naar keuze (°C of °F, km of mijl, kPa, bar of psi, L/100 km, km/L of mpg) en 17 talen.</string>
     <string name="change_adapters">ELM327-adapters via Bluetooth, Bluetooth LE, wifi en USB.</string>
     <string name="change_sharing">Optioneel anoniem delen dat laat zien wat een fout meestal verhelpt.</string>
     <string name="maker">Van de maker</string>

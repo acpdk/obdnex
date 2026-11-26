@@ -34,6 +34,7 @@
     <string name="no_history">Ogni scansione, sessione dal vivo e prova su strada viene salvata qui.</string>
     <plurals name="codes">
         <item quantity="one">%d codice di errore</item>
+        <item quantity="many">%d codici di errore</item>
         <item quantity="other">%d codici di errore</item>
     </plurals>
     <string name="compare_previous">Confronta con la scansione precedente</string>
@@ -105,6 +106,7 @@
     <string name="template_missing">Questo veicolo non riporta nessuno di questi sensori.</string>
     <plurals name="sensors_available">
         <item quantity="one">%d sensore su questo veicolo</item>
+        <item quantity="many">%d sensori su questo veicolo</item>
         <item quantity="other">%d sensori su questo veicolo</item>
     </plurals>
     <string name="template_standard">Standard</string>
@@ -337,6 +339,7 @@
     <string name="change_derived">Valori calcolati: consumo di carburante, sovralimentazione, correzione totale della miscela, rapporto aria-carburante, rendimento volumetrico, coppia, potenza e altro.</string>
     <string name="change_drive">Prove su strada guidate per miscela, sonde lambda, termostato, flusso d\'aria, ricarica e accensioni irregolari.</string>
     <string name="change_profiles">Profili dei veicoli facoltativi con cronologia, confronti tra scansioni e backup.</string>
+    <string name="change_units">Unità a scelta (°C o °F, km o miglia, kPa, bar o psi, L/100 km, km/L o mpg) e 17 lingue.</string>
     <string name="change_adapters">Adattatori ELM327 via Bluetooth, Bluetooth LE, Wi-Fi e USB.</string>
     <string name="change_sharing">Condivisione anonima facoltativa che mostra cosa risolve di solito ogni guasto.</string>
     <string name="maker">Dall\'autore</string>
@@ -470,6 +473,7 @@
     <string name="known_fixes_hint">Dalle riparazioni segnalate da altri automobilisti con veicoli simili.</string>
     <plurals name="cases">
         <item quantity="one">%d caso</item>
+        <item quantity="many">%d casi</item>
         <item quantity="other">%d casi</item>
     </plurals>
     <string name="percent">%1$d %%</string>

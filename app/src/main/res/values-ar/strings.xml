@@ -160,7 +160,7 @@
     <string name="tab_faults">الأعطال</string>
     <string name="tab_modules">الوحدات</string>
     <string name="tab_data">البيانات</string>
-    <string name="tab_count">%1$s · %2$d</string>
+    <string name="tab_count">%1$s (%2$d)</string>
     <string name="no_trouble_codes">لا توجد رموز أعطال</string>
     <string name="code_stored">مخزّن</string>
     <string name="code_pending">معلّق</string>
@@ -363,6 +363,7 @@
     <string name="change_derived">قيم محسوبة: استهلاك الوقود والاقتصاد، والشحن، وإجمالي تعديل الوقود، ونسبة الهواء إلى الوقود، والكفاءة الحجمية، وعزم الدوران، والقدرة وغيرها.</string>
     <string name="change_drive">اختبارات قيادة موجّهة للخليط وحساسات الأكسجين والثرموستات وتدفق الهواء والشحن وفشل الاشتعال.</string>
     <string name="change_profiles">ملفات شخصية اختيارية للسيارات مع السجل ومقارنة الفحوص والنسخ الاحتياطية.</string>
+    <string name="change_units">وحدات حسب اختيارك (°C أو °F، كم أو ميل، kPa أو bar أو psi، L/100 km أو km/L أو mpg) و17 لغة.</string>
     <string name="change_adapters">محوّلات ELM327 عبر Bluetooth وBluetooth LE وWi-Fi وUSB.</string>
     <string name="change_sharing">مشاركة مجهولة اختيارية تُظهر ما يُصلح عادةً كل عطل.</string>
     <string name="maker">من المطوّر</string>

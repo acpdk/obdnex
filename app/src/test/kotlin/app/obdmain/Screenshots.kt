@@ -10,6 +10,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import app.obdmain.R
 import app.obdmain.core.BuiltIn
+import app.obdmain.core.Units
+import app.obdmain.ui.Display
+import app.obdmain.ui.SettingsScreen
 import app.obdmain.core.FuelType
 import app.obdmain.core.derived
 import app.obdmain.core.models
@@ -149,6 +152,25 @@ class Screenshots {
 
     @Test
     fun sharedData() = shot("16-shared-data") { SharedDataScreen {} }
+
+    @Test
+    fun liveUsUnits() {
+        Display.units = Units.forCountry("US")
+        shot("17-live-cards-us-units") { Live(LiveView.Cards) }
+        Display.units = Units()
+    }
+
+    @Test
+    @Config(qualifiers = "+es")
+    fun settingsSpanish() = shot("18-settings-es") { SettingsScreen({}, {}) {} }
+
+    @Test
+    @Config(qualifiers = "+ar")
+    fun quickScanArabic() = shot("19-quick-scan-ar") {
+        ReadScreen(R.string.quick_scan, Load.Ready(Report(quick, TITLES)), {}) { (scan, titles) ->
+            quickScanReport(scan, titles, {}, ScanTab.Faults, {}, onClear = {})
+        }
+    }
 
     @Test
     fun sensorPicker() = shot("09-sensor-picker", screen = true) {

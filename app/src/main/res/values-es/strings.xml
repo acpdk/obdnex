@@ -36,6 +36,7 @@
     <string name="no_history">Aquí se guarda cada escaneo, sesión de datos en vivo y prueba de conducción.</string>
     <plurals name="codes">
         <item quantity="one">%d código de avería</item>
+        <item quantity="many">%d códigos de avería</item>
         <item quantity="other">%d códigos de avería</item>
     </plurals>
     <string name="compare_previous">Comparar con el escaneo anterior</string>
@@ -76,7 +77,7 @@
     <string name="quick_scan_summary">Códigos y preparación en segundos</string>
     <string name="full_scan">Escaneo completo</string>
     <string name="full_scan_summary">Todos los módulos, pruebas y calibraciones</string>
-    <string name="freeze_frame">Datos de congelación</string>
+    <string name="freeze_frame">Datos congelados</string>
     <string name="freeze_frame_summary">Sensores en el momento en que se guardó una avería</string>
     <string name="live_data">Datos en vivo</string>
     <string name="live_data_summary">Sensores en tarjetas o gráficos</string>
@@ -110,6 +111,7 @@
     <string name="template_missing">Este vehículo no informa de ninguno de estos sensores.</string>
     <plurals name="sensors_available">
         <item quantity="one">%d sensor en este vehículo</item>
+        <item quantity="many">%d sensores en este vehículo</item>
         <item quantity="other">%d sensores en este vehículo</item>
     </plurals>
     <string name="template_standard">Estándar</string>
@@ -166,10 +168,10 @@
 
     <string name="clear_codes">Borrar códigos de avería</string>
     <string name="clear_codes_title">¿Borrar los códigos de avería?</string>
-    <string name="clear_codes_warning">Esto apaga el testigo del motor y borra los códigos y los datos de congelación. Los monitores de preparación vuelven a empezar, así que puede que el vehículo no pase la ITV hasta haber circulado un tiempo. Si la avería sigue ahí, el código volverá a aparecer.</string>
+    <string name="clear_codes_warning">Esto apaga el testigo del motor y borra los códigos y los datos congelados. Los monitores de preparación vuelven a empezar, así que puede que el vehículo no pase la ITV hasta haber circulado un tiempo. Si la avería sigue ahí, el código volverá a aparecer.</string>
     <string name="clear_codes_understood">He anotado los códigos y entiendo que los monitores se reiniciarán</string>
 
-    <string name="no_freeze_frame">No hay datos de congelación guardados.</string>
+    <string name="no_freeze_frame">No hay datos congelados guardados.</string>
     <string name="freeze_frame_for">Guardado con</string>
 
     <string name="causes">Causas posibles</string>
@@ -349,12 +351,13 @@
     <string name="release_title">Versión %1$s</string>
     <string name="bullet">•</string>
     <string name="change_scans">Escaneos rápidos y completos, con pestañas de Averías, Módulos y Datos y un porcentaje de progreso.</string>
-    <string name="change_codes">Datos de congelación y búsqueda de códigos de avería sin conexión, con causas, síntomas y reparaciones.</string>
+    <string name="change_codes">Datos congelados y búsqueda de códigos de avería sin conexión, con causas, síntomas y reparaciones.</string>
     <string name="change_live">Datos en vivo en relojes o gráficos, con plantillas, búsqueda rápida de sensores y exportación a CSV.</string>
     <string name="change_manufacturer">Sensores del fabricante para 538 marcas y modelos, como la temperatura del aceite, la carga de la batería o la presión de los neumáticos, cuando el perfil tiene marca y modelo.</string>
     <string name="change_derived">Valores calculados: consumo de combustible, presión del turbo, corrección total de combustible, relación aire-combustible, rendimiento volumétrico, par, potencia y más.</string>
     <string name="change_drive">Pruebas de conducción guiadas para mezcla, sondas lambda, termostato, caudal de aire, carga y fallos de encendido.</string>
     <string name="change_profiles">Perfiles de vehículo opcionales con historial, comparación de escaneos y copias de seguridad.</string>
+    <string name="change_units">Unidades a tu elección (°C o °F, km o millas, kPa, bar o psi, L/100 km, km/L o mpg) y 17 idiomas.</string>
     <string name="change_adapters">Adaptadores ELM327 por Bluetooth, Bluetooth LE, Wi-Fi y USB.</string>
     <string name="change_sharing">Compartir de forma anónima, opcional, que muestra qué suele arreglar cada avería.</string>
     <string name="maker">De parte del autor</string>
@@ -488,6 +491,7 @@
     <string name="known_fixes_hint">Según reparaciones comunicadas por otros conductores de vehículos similares.</string>
     <plurals name="cases">
         <item quantity="one">%d caso</item>
+        <item quantity="many">%d casos</item>
         <item quantity="other">%d casos</item>
     </plurals>
     <string name="percent">%1$d %%</string>

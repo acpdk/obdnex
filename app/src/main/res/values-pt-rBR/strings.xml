@@ -36,6 +36,7 @@
     <string name="no_history">Cada varredura, sessão de dados ao vivo e teste de condução é salvo aqui.</string>
     <plurals name="codes">
         <item quantity="one">%d código de falha</item>
+        <item quantity="many">%d códigos de falha</item>
         <item quantity="other">%d códigos de falha</item>
     </plurals>
     <string name="compare_previous">Comparar com a varredura anterior</string>
@@ -110,6 +111,7 @@
     <string name="template_missing">Este veículo não informa nenhum destes sensores.</string>
     <plurals name="sensors_available">
         <item quantity="one">%d sensor neste veículo</item>
+        <item quantity="many">%d sensores neste veículo</item>
         <item quantity="other">%d sensores neste veículo</item>
     </plurals>
     <string name="template_standard">Padrão</string>
@@ -355,6 +357,7 @@
     <string name="change_derived">Valores calculados: consumo e economia de combustível, pressão do turbo, correção total de combustível, relação ar-combustível, eficiência volumétrica, torque, potência e mais.</string>
     <string name="change_drive">Testes de condução guiados para mistura, sondas lambda, válvula termostática, fluxo de ar, carga e falhas de ignição.</string>
     <string name="change_profiles">Perfis de veículo opcionais com histórico, comparação de varreduras e backups.</string>
+    <string name="change_units">Unidades à sua escolha (°C ou °F, km ou milhas, kPa, bar ou psi, L/100 km, km/L ou mpg) e 17 idiomas.</string>
     <string name="change_adapters">Adaptadores ELM327 por Bluetooth, Bluetooth LE, Wi-Fi e USB.</string>
     <string name="change_sharing">Compartilhamento anônimo opcional que mostra o que costuma resolver cada falha.</string>
     <string name="maker">Do criador</string>
@@ -488,6 +491,7 @@
     <string name="known_fixes_hint">A partir de reparos informados por outros motoristas de veículos parecidos.</string>
     <plurals name="cases">
         <item quantity="one">%d caso</item>
+        <item quantity="many">%d casos</item>
         <item quantity="other">%d casos</item>
     </plurals>
     <string name="percent">%1$d %%</string>

@@ -355,6 +355,7 @@
     <string name="change_derived">Calculated values: fuel use and economy, boost, total fuel trim, air-fuel ratio, volumetric efficiency, torque, power and more.</string>
     <string name="change_drive">Guided drive tests for mixture, oxygen sensors, thermostat, air flow, charging and misfires.</string>
     <string name="change_profiles">Optional vehicle profiles with history, scan comparisons and backups.</string>
+    <string name="change_units">Units of your choice (°C or °F, km or miles, kPa, bar or psi, L/100 km, km/L or mpg) and 17 languages.</string>
     <string name="change_adapters">ELM327 adapters over Bluetooth, Bluetooth LE, Wi-Fi and USB.</string>
     <string name="change_sharing">Optional anonymous sharing that shows what usually fixes each fault.</string>
     <string name="maker">From the maker</string>

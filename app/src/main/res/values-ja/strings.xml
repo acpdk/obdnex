@@ -353,6 +353,7 @@
     <string name="change_derived">計算値: 燃料消費と燃費、ブースト、燃料トリム合計、空燃比、体積効率、トルク、出力など。</string>
     <string name="change_drive">混合気、O2センサー、サーモスタット、吸入空気量、充電、失火を調べるガイド付きドライブテスト。</string>
     <string name="change_profiles">任意で使える車両プロフィール。履歴、スキャン比較、バックアップに対応。</string>
+    <string name="change_units">単位を選べます（°C/°F、km/マイル、kPa/bar/psi、L/100 km/km/L/mpg）。17言語に対応。</string>
     <string name="change_adapters">Bluetooth、Bluetooth LE、Wi-Fi、USB接続のELM327アダプターに対応。</string>
     <string name="change_sharing">任意の匿名共有で、各故障によく効く修理方法を表示します。</string>
     <string name="maker">制作者より</string>

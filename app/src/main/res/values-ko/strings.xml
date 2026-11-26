@@ -353,6 +353,7 @@
     <string name="change_derived">계산된 값: 연료 사용량과 연비, 부스트, 총 연료 트림, 공연비, 체적 효율, 토크, 출력 등.</string>
     <string name="change_drive">혼합기, 산소 센서, 서모스탯, 공기 흐름, 충전, 실화를 위한 안내형 주행 테스트.</string>
     <string name="change_profiles">선택 사항인 차량 프로필. 기록, 스캔 비교, 백업을 지원해요.</string>
+    <string name="change_units">원하는 단위 선택(°C 또는 °F, km 또는 마일, kPa, bar 또는 psi, L/100 km, km/L 또는 mpg)과 17개 언어.</string>
     <string name="change_adapters">Bluetooth, Bluetooth LE, Wi-Fi, USB로 연결되는 ELM327 어댑터.</string>
     <string name="change_sharing">선택 사항인 익명 공유로, 각 고장을 보통 어떻게 고치는지 보여줘요.</string>
     <string name="maker">만든 사람</string>
