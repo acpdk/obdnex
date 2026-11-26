@@ -21,7 +21,7 @@ const MAX_NAME: usize = 40;
 const MAX_TEXT: usize = 200;
 const MAX_CODES: usize = 64;
 const MAX_READINGS: usize = 256;
-const MAX_SENSOR: usize = 16;
+const MAX_SENSOR: usize = 32;
 const PREFIX: usize = 8;
 const DECIMALS: f64 = 100.0;
 const YEARS: RangeInclusive<i64> = 1980..=2100;
@@ -183,7 +183,7 @@ fn is_code(code: &str) -> bool {
 }
 
 fn is_sensor(sensor: &str) -> bool {
-    !sensor.is_empty() && sensor.len() <= MAX_SENSOR && sensor.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+    !sensor.is_empty() && sensor.len() <= MAX_SENSOR && sensor.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
 fn is_name(name: &str) -> bool {
@@ -287,6 +287,10 @@ mod tests {
         assert!(report(json!({}), json!({"codes": ["P0171", "P0171"]})).is_none());
         assert!(report(json!({}), json!({"codes": ["hello"]})).is_none());
         assert!(report(json!({}), json!({"codes": "P0171"})).is_none());
+        let sensor = |sensor: &str| json!({"readings": [{"sensor": sensor, "value": 1, "rpm": 800, "load": 20}]});
+        assert!(report(json!({}), sensor("HVESS_Temp")).is_some());
+        assert!(report(json!({}), sensor("HEV_BATT_MIN_CELL_T")).is_some());
+        assert!(report(json!({}), sensor("ECT; DROP")).is_none());
         assert!(report(json!({}), json!({"readings": [reading(1e12)]})).is_none());
         assert!(report(json!({}), json!({"readings": [{"sensor": "ECT", "value": "hot", "rpm": 800, "load": 20}]})).is_none());
         assert!(report(json!({}), json!({"repair": "ignition_coil.replace", "outcome": "fixed"})).is_some());
