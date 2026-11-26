@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import app.obdmain.R
 import app.obdmain.core.CAR_MAKES
-import app.obdmain.core.closest
 import app.obdmain.core.models
 import app.obdmain.core.FIRST_OBD_YEAR
 import app.obdmain.data.Profile
@@ -28,9 +27,7 @@ import app.obdmain.ui.kit.Field
 import app.obdmain.ui.kit.Page
 import app.obdmain.ui.kit.Select
 import java.time.Year
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Composable
 fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
@@ -61,10 +58,10 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
     }
     LaunchedEffect(vin) {
         if (!loaded || vin.length != VIN_LENGTH) return@LaunchedEffect
-        val decoded = withContext(Dispatchers.IO) { app.vins.decode(vin, Year.now().value) } ?: return@LaunchedEffect
-        if (make.isBlank()) make = decoded.make.orEmpty()
-        if (model.isBlank() && make.isNotBlank()) model = closest(models(app.models, make), decoded.model).orEmpty()
-        if (year.isBlank()) year = decoded.year?.toString().orEmpty()
+        val found = app.identity(vin) ?: return@LaunchedEffect
+        if (make.isBlank()) make = found.make
+        if (model.isBlank() && make.equals(found.make, ignoreCase = true)) model = found.model.orEmpty()
+        if (year.isBlank()) year = found.year?.toString().orEmpty()
     }
     fun profile() = Profile(id ?: 0, name.trim(), make.trim(), model.trim(), year.toIntOrNull(), engine.trim(), vin.trim().uppercase().ifEmpty { null })
     val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
@@ -95,6 +92,7 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
                         saving = true
                         scope.launch {
                             history.save(profile())
+                            app.learnType(profile())
                             onBack()
                         }
                     },

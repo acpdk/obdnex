@@ -22,6 +22,7 @@ const MAX_TEXT: usize = 200;
 const MAX_CODES: usize = 64;
 const MAX_READINGS: usize = 256;
 const MAX_SENSOR: usize = 16;
+const PREFIX: usize = 8;
 const DECIMALS: f64 = 100.0;
 const YEARS: RangeInclusive<i64> = 1980..=2100;
 const LITRES: RangeInclusive<f64> = 0.5..=10.0;
@@ -53,6 +54,7 @@ enum Kind {
     Scan,
     Test,
     Case,
+    Type,
 }
 
 #[derive(Deserialize)]
@@ -120,13 +122,15 @@ impl Kind {
             Kind::Scan => "scan",
             Kind::Test => "test",
             Kind::Case => "case",
+            Kind::Type => "type",
         }
     }
 }
 
 impl Report {
     fn clean(mut self) -> Option<Self> {
-        let valid = self.vehicle.clean() && self.body.is_object() && fits_contract(&self.body) && scrub(&mut self.body);
+        let typed = !matches!(self.kind, Kind::Type) || (self.body.get("prefix").is_some() && self.vehicle.make.is_some() && self.vehicle.model.is_some());
+        let valid = typed && self.vehicle.clean() && self.body.is_object() && fits_contract(&self.body) && scrub(&mut self.body);
         valid.then_some(self)
     }
 }
@@ -149,6 +153,7 @@ fn fits_contract(body: &Value) -> bool {
     field("codes", codes_fit)
         && field("readings", readings_fit)
         && field("repair", |repair| repair.as_str().is_some_and(is_repair))
+        && field("prefix", |prefix| prefix.as_str().is_some_and(is_prefix))
         && field("outcome", |outcome| outcome.as_str().is_some_and(|outcome| OUTCOMES.contains(&outcome)))
 }
 
@@ -200,6 +205,10 @@ fn scrub(value: &mut Value) -> bool {
     }
 }
 
+fn is_prefix(prefix: &str) -> bool {
+    prefix.len() == PREFIX && prefix.bytes().all(|b| b.is_ascii_digit() || (b.is_ascii_uppercase() && !b"IOQ".contains(&b)))
+}
+
 fn has_vin(text: &str) -> bool {
     text.split(|c: char| !c.is_ascii_alphanumeric()).any(is_vin)
 }
@@ -225,6 +234,19 @@ mod tests {
         }))
         .unwrap();
         report.clean()
+    }
+
+    #[test]
+    fn keeps_only_named_type_prefixes() {
+        let typed = |vehicle: Value, body: Value| {
+            let report: Report =
+                serde_json::from_value(json!({"id": "6f1c2a52-8a0e-4f3e-9d61-2b7a1f0c9e11", "kind": "type", "vehicle": vehicle, "body": body})).unwrap();
+            report.clean().is_some()
+        };
+        assert!(typed(json!({"make": "Renault", "model": "Clio"}), json!({"prefix": "VF1RJA00"})));
+        assert!(!typed(json!({"make": "Renault"}), json!({"prefix": "VF1RJA00"})));
+        assert!(!typed(json!({"make": "Renault", "model": "Clio"}), json!({"prefix": "VF1RJA00X1234567"})));
+        assert!(!typed(json!({"make": "Renault", "model": "Clio"}), json!({"prefix": "vf1rja00"})));
     }
 
     #[test]

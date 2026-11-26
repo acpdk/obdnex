@@ -22,7 +22,7 @@ The app's only link to everyone else's: it receives anonymous reports, stores th
 }
 ```
 
-`kind` is `scan`, `test` or `case`. Every `vehicle` field is optional.
+`kind` is `scan`, `test`, `case` or `type`. Every `vehicle` field is optional, except make and model for `type`.
 
 | Kind | Body fields the server learns from |
 | --- | --- |
@@ -30,6 +30,7 @@ The app's only link to everyone else's: it receives anonymous reports, stores th
 
 A report whose known fields do not fit is dropped.
 | `case` | `codes`, `repair` (`component.action`) and `outcome`: `fixed`, `returned` or `unknown`. Only repairs whose component is approved count. |
+| `type` | `prefix`: the first 8 characters of a VIN, which name the type of car and not the car. The bundle's `types` maps prefixes of 5 to 8 characters to a make and model once at least 10 reports agree and 80 % of them name the same model. |
 
 ## Learning
 

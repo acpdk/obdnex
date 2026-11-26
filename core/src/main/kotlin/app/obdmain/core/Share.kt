@@ -97,6 +97,14 @@ fun testReport(vehicle: VehicleGroup, result: DriveTestResult) = report(
     },
 )
 
+fun typeReport(vehicle: VehicleGroup, vin: String): Report? {
+    if (vehicle.make == null || vehicle.model == null || !VIN_SHAPE.matches(vin)) return null
+    return report("type", vehicle.copy(fuel = null, displacement = null), buildJsonObject { put("prefix", vin.take(TYPE_PREFIX)) })
+}
+
+private val VIN_SHAPE = Regex("[A-HJ-NPR-Z0-9]{17}")
+private const val TYPE_PREFIX = 8
+
 fun caseReport(vehicle: VehicleGroup, code: String, repair: String, outcome: Outcome) = report(
     "case",
     vehicle,

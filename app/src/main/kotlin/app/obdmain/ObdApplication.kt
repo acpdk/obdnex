@@ -9,13 +9,16 @@ import app.obdmain.core.closest
 import app.obdmain.core.models
 import app.obdmain.core.FaultCatalog
 import app.obdmain.core.VinDecoder
+import app.obdmain.core.VehicleGroup
 import app.obdmain.core.liveReport
+import app.obdmain.core.typeReport
 import app.obdmain.core.manufacturerCommands
 import app.obdmain.core.pids
 import app.obdmain.core.scanReport
 import app.obdmain.core.testReport
 import app.obdmain.data.Analysis
 import app.obdmain.data.History
+import app.obdmain.data.Profile
 import app.obdmain.sharing.Sharing
 import app.obdmain.transport.Transports
 import java.time.Year
@@ -23,6 +26,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+data class Identity(val make: String, val model: String?, val year: Int?)
 
 class ObdApplication : Application() {
     val scope = MainScope()
@@ -90,9 +95,30 @@ class ObdApplication : Application() {
     }
 
     private suspend fun identify(vin: String?) {
-        val decoded = withContext(Dispatchers.IO) { vins.decode(vin, Year.now().value) } ?: return
-        val make = decoded.make ?: return
-        history.identify(decoded.text, make, closest(models(models, make), decoded.model), decoded.year)
+        val (make, model, year) = identity(vin) ?: return
+        history.identify(vin ?: return, make, model, year)
+    }
+
+    suspend fun identity(vin: String?): Identity? = withContext(Dispatchers.IO) {
+        val decoded = vins.decode(vin, Year.now().value) ?: return@withContext null
+        val learned = sharing.knowledge.value?.type(decoded.text)
+        val make = decoded.make ?: learned?.make ?: return@withContext null
+        val taught = learned?.takeIf { it.make.equals(make, ignoreCase = true) }
+        Identity(
+            make,
+            closest(models(models, make), decoded.model) ?: taught?.model ?: decoded.model,
+            decoded.year ?: taught?.first?.takeIf { it == taught.last },
+        )
+    }
+
+    suspend fun learnType(profile: Profile) {
+        val vin = profile.vin ?: return
+        if (profile.make.isBlank() || profile.model.isBlank()) return
+        val known = identity(vin)
+        if (known != null && known.make.equals(profile.make, ignoreCase = true) && known.model.equals(profile.model, ignoreCase = true)) return
+        val key = "type:${vin.take(TYPE_KEY)}:${profile.make}:${profile.model}"
+        if (sharing.answered(key)) return
+        if (sharing.offer(typeReport(VehicleGroup(profile.make, profile.model, profile.year, null, null), vin))) sharing.answer(key)
     }
 
     suspend fun manufacturer(): List<Command> = withContext(Dispatchers.IO) {
@@ -111,4 +137,5 @@ class ObdApplication : Application() {
 
 private const val EXPORTS = "reports"
 private const val VEHICLES = "vehicles.jsonl"
+private const val TYPE_KEY = 8
 private val PREFERENCES = listOf("adapter", "live")

@@ -42,4 +42,13 @@ class ShareTest {
         assertFalse("WVW" in json)
         assertTrue("\"outcome\":\"fixed\"" in json)
     }
+
+    @Test
+    fun typeReportsSendOnlyTheVinPrefix() {
+        val report = typeReport(VehicleGroup("Renault", "Clio", 2016, "Petrol", 1.2f), "VF1RJA00X56123456")!!
+        assertEquals("""{"prefix":"VF1RJA00"}""", report.body.toString())
+        assertEquals(null, report.vehicle.fuel)
+        assertEquals(null, typeReport(VehicleGroup("Renault", null, 2016, null, null), "VF1RJA00X56123456"))
+        assertEquals(null, typeReport(VehicleGroup("Renault", "Clio", 2016, null, null), "SHORT"))
+    }
 }

@@ -91,6 +91,19 @@ JOIN proposals component ON component.kind = 'component' AND component.state = '
 WHERE g.kind = 'case' AND g.body ->> 'outcome' IN ('fixed', 'returned')
 GROUP BY g.level, g.key, code, repair";
 
+const TYPES: &str = "
+WITH typed AS (
+    SELECT left(body ->> 'prefix', n) AS prefix, make, model, year
+    FROM reports CROSS JOIN generate_series(5, 8) AS n
+    WHERE kind = 'type'
+),
+totals AS (SELECT prefix, count(*) AS total FROM typed GROUP BY prefix),
+named AS (SELECT prefix, make, model, count(*) AS reports, min(year) AS first, max(year) AS last FROM typed GROUP BY prefix, make, model)
+SELECT prefix, make, model, reports, first, last
+FROM named JOIN totals USING (prefix)
+WHERE reports >= $1 AND reports * 5 >= total * 4
+ORDER BY prefix";
+
 const SAVE: &str = "
 WITH saved AS (
     INSERT INTO knowledge (bundle)
@@ -111,6 +124,17 @@ pub struct Knowledge {
     causes: Vec<Cause>,
     components: Vec<Component>,
     repairs: Vec<CodeRepairs>,
+    types: Vec<VinType>,
+}
+
+#[derive(Serialize, FromRow)]
+struct VinType {
+    prefix: String,
+    make: String,
+    model: String,
+    reports: i64,
+    first: Option<i16>,
+    last: Option<i16>,
 }
 
 #[derive(Serialize, FromRow)]
@@ -192,6 +216,7 @@ async fn run(db: &PgPool) -> sqlx::Result<Option<(i64, Value)>> {
         causes: causes::estimate(sqlx::query_as(CASES).fetch_all(&mut *transaction).await?),
         components: sqlx::query_as(COMPONENTS).fetch_all(&mut *transaction).await?,
         repairs: sqlx::query_as(REPAIRS).fetch_all(&mut *transaction).await?,
+        types: sqlx::query_as(TYPES).bind(MIN_REPORTS).fetch_all(&mut *transaction).await?,
     };
     let version: Option<i64> = sqlx::query_scalar(SAVE).bind(pack(&knowledge)).fetch_optional(&mut *transaction).await?;
     transaction.commit().await?;

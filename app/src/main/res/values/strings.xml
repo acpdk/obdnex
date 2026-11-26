@@ -458,14 +458,15 @@
     <string name="improve">Help improve diagnosis</string>
     <string name="improve_hint">The repairs other drivers share are what make \"What usually fixes it\" work. Everything in the app works the same either way.</string>
     <string name="share_anonymous">Share anonymous data</string>
-    <string name="share_anonymous_hint">Off unless you turn it on. Never your VIN, location or identity.</string>
+    <string name="share_anonymous_hint">Off unless you turn it on. Never your full VIN, location or identity.</string>
     <string name="shared_data">Shared data</string>
     <string name="sharing_on">Anonymous sharing is on. Results are sent in the background when there is a connection.</string>
     <string name="sharing_off">Anonymous sharing is off. Nothing is sent.</string>
     <string name="what_is_sent">What is sent</string>
     <string name="sent_vehicle">Make, model, year and engine size from your profile, and the fuel the vehicle reports</string>
+    <string name="sent_types">When you choose the make and model of a profile with a VIN that the app could not recognise: the first 8 characters of the VIN, which describe the type of car and not the car itself, so the app can recognise that type for everyone</string>
     <string name="sent_results">Trouble codes, readiness, drive test results and sensor readings, each with a new random id</string>
-    <string name="never_sent">Never sent: the VIN, profile names, location, dates or anything that links one report to another.</string>
+    <string name="never_sent">Never sent: the full VIN, profile names, location, dates or anything that links one report to another.</string>
     <string name="waiting_to_send">Waiting to be sent</string>
     <string name="last_sent">Last batch sent</string>
     <string name="nothing_sent">Nothing has been sent yet.</string>
@@ -492,7 +493,7 @@
     <string name="share_reason">The repair that cleared a code is the most useful thing the next driver with the same fault can know. Sharing it, anonymously, turns your experience into their answer.</string>
     <string name="share_benefit_yours">Sharper answers for your own car. \"What usually fixes it\" gets more precise as more owners of your model share.</string>
     <string name="share_benefit_others">Others with the same fault skip the guesswork and the parts they did not need.</string>
-    <string name="share_benefit_private">Anonymous by design. Never your VIN, location, name or anything that links one report to another.</string>
+    <string name="share_benefit_private">Anonymous by design. Never your full VIN, location, name or anything that links one report to another.</string>
     <string name="share_preview">What your last scan would send</string>
     <string name="share_preview_generic">Make, model and year from your profile, and the trouble codes</string>
     <string name="share_withdraw">Your choice either way: the app works exactly the same, and you can turn sharing off at any time in Settings.</string>

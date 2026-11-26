@@ -13,7 +13,13 @@ data class Knowledge(
     val causes: List<KnownCause> = emptyList(),
     val components: List<Component> = emptyList(),
     val repairs: List<CodeRepairs> = emptyList(),
+    val types: List<KnownType> = emptyList(),
 ) {
+    @Serializable
+    data class KnownType(val prefix: String, val make: String, val model: String, val reports: Int, val first: Int? = null, val last: Int? = null)
+
+    fun type(vin: String) = types.filter { vin.startsWith(it.prefix) }.maxByOrNull { it.prefix.length }
+
     @Serializable
     data class FaultShare(val level: String, val key: String, val code: String, val reports: Int, val share: Double)
 

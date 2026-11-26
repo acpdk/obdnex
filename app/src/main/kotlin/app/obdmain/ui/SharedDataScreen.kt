@@ -46,6 +46,7 @@ fun SharedDataScreen(onBack: () -> Unit) {
             Group(stringResource(R.string.what_is_sent), hint = stringResource(R.string.never_sent)) {
                 row { SettingRow(stringResource(R.string.sent_vehicle)) }
                 row { SettingRow(stringResource(R.string.sent_results)) }
+                row { SettingRow(stringResource(R.string.sent_types)) }
                 valueRow(waiting, pending.toString(), mono = true)
             }
         }
