@@ -23,7 +23,7 @@ Release builds are signed when `keystore.properties` (with `storeFile`, `storePa
 Screenshots of the main screens, drawn on the JVM with sample data and no emulator, are refreshed into `app/build/outputs/roborazzi/`; copy them to `screenshots/` when the UI changes:
 
 ```bash
-./gradlew :app:testDebugUnitTest -Pobdmain.server= -Pobdmain.patreon=https://www.patreon.com/example --tests 'app.obdmain.Screenshots'
+./gradlew :app:testDebugUnitTest -Pobdmain.server= --tests 'app.obdmain.Screenshots'
 ```
 
 ## Trying it without a car
@@ -42,7 +42,7 @@ The app talks to `server/` (see `SERVER_PLAN.md`): anonymous reports go to `POST
 ./gradlew :app:assembleRelease -Pobdmain.server=https://api.example.com
 ```
 
-The About screen shows a Patreon link and a privacy policy link only when `obdmain.patreon` and `obdmain.privacy` are set.
+The About screen links to [acpdk.com](https://acpdk.com) and its newsletter, and shows a privacy policy link only when `obdmain.privacy` is set.
 
 ## Translations
 

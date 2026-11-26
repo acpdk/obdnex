@@ -1,6 +1,6 @@
 # obdmain: plan de la app de análisis OBD
 
-App Android (Google Play) centrada **solo en diagnóstico OBD de coches**. Sin anuncios, sin pagos y sin cuentas. Datos anónimos opcionales. Enlace a Patreon como única vía de apoyo. Idioma base inglés y preparada para traducir.
+App Android (Google Play) centrada **solo en diagnóstico OBD de coches**. Sin anuncios, sin pagos y sin cuentas. Datos anónimos opcionales. Enlace a acpdk.com y su newsletter. Idioma base inglés y preparada para traducir.
 
 ## 1. Qué se reutiliza
 

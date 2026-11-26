@@ -83,11 +83,10 @@ fun AboutScreen(onBack: () -> Unit, onShared: () -> Unit) {
                 }
             }
         }
-        if (BuildConfig.PATREON.isNotBlank()) {
-            item {
-                Group(stringResource(R.string.support), hint = stringResource(R.string.support_hint)) {
-                    linkRow(resources.getString(R.string.support_patreon)) { uri.openUri(BuildConfig.PATREON) }
-                }
+        item {
+            Group(stringResource(R.string.maker), hint = stringResource(R.string.maker_hint)) {
+                linkRow(resources.getString(R.string.newsletter), small = resources.getString(R.string.newsletter_text)) { uri.openUri(NEWSLETTER) }
+                linkRow(resources.getString(R.string.website), value = WEBSITE_NAME) { uri.openUri(WEBSITE) }
             }
         }
         item {
@@ -126,3 +125,6 @@ private fun Header() = Panel {
 }
 
 private const val MIT = "https://opensource.org/license/mit"
+private const val WEBSITE_NAME = "acpdk.com"
+const val WEBSITE = "https://acpdk.com/?utm_source=obdmain"
+const val NEWSLETTER = "https://acpdk.com/?utm_source=obdmain#newsletter"

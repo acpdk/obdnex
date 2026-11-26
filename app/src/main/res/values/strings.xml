@@ -348,9 +348,14 @@
     <string name="change_profiles">Optional vehicle profiles with history, scan comparisons and backups.</string>
     <string name="change_adapters">ELM327 adapters over Bluetooth, Bluetooth LE, Wi-Fi and USB.</string>
     <string name="change_sharing">Optional anonymous sharing that shows what usually fixes each fault.</string>
-    <string name="support">Support</string>
-    <string name="support_patreon">Support on Patreon</string>
-    <string name="support_hint">OBD Main has no ads and no payments. Patreon keeps it going.</string>
+    <string name="maker">From the maker</string>
+    <string name="maker_hint">OBD Main is made by acpdk, technology applied to cars. No ads, no payments, no account.</string>
+    <string name="website">Website</string>
+    <string name="newsletter">acpdk newsletter</string>
+    <string name="newsletter_text">One short email a day about cars, workshops and the technology behind them. Free, in Spanish.</string>
+    <string name="newsletter_title">Cars and tech, every morning</string>
+    <string name="newsletter_invite">If OBD Main helps you, the acpdk newsletter is made by the same person: one short, free email a day about cars, workshops and the technology behind them. In Spanish.</string>
+    <string name="subscribe">Subscribe</string>
     <string name="privacy">Privacy</string>
     <string name="privacy_summary">Your scans and profiles stay on this phone. Nothing is sent unless you turn on anonymous sharing.</string>
     <string name="contact">Contact</string>
