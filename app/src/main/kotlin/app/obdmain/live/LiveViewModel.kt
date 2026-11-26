@@ -12,6 +12,7 @@ import app.obdmain.core.Reading
 import app.obdmain.core.Sensor
 import app.obdmain.core.SensorTrack
 import app.obdmain.core.SpikeFilter
+import app.obdmain.core.slow
 import app.obdmain.core.Template
 import app.obdmain.core.encode
 import app.obdmain.core.readTemplates
@@ -89,10 +90,14 @@ class LiveViewModel(
     }
 
     suspend fun poll() {
+        var cycle = 0
         while (true) {
             val begun = System.nanoTime()
             val state = _state.value
-            val pids = state.available.orEmpty().filter { pid -> pid.sensors.any { it in state.selected } }
+            val everything = cycle++ % SLOW_EVERY == 0
+            val pids = state.available.orEmpty().filter { pid ->
+                pid.sensors.any { it in state.selected && (everything || !it.slow) }
+            }
             if (pids.isNotEmpty()) {
                 val readings = connection.read { read(pids) } ?: return _state.update { it.copy(failed = true) }
                 val seconds = (System.nanoTime() - start) / NANOS
@@ -161,6 +166,7 @@ class LiveViewModel(
         const val LARGE = "large"
         const val TEMPLATES = "templates"
         const val PERIOD = 100L
+        const val SLOW_EVERY = 10
         const val NANOS = 1e9
         const val MILLIS = 1_000_000L
     }

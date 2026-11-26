@@ -53,11 +53,17 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     private val elm = Elm327(transport)
     private val mutex = Mutex()
     private var batch = CAN_BATCH
+    private var direct: Boolean? = null
+    private var physical = false
+    private var counted = false
 
     val protocol get() = elm.protocol
 
     suspend fun connect(lastProtocol: Char? = null): Boolean = mutex.withLock {
         batch = CAN_BATCH
+        direct = null
+        physical = false
+        counted = false
         elm.init(lastProtocol)
         val found = answers() || elm.search(::answers)
         if (found) elm.detectProtocol()
@@ -65,6 +71,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     }
 
     suspend fun quickScan(onProgress: OnProgress = {}) = mutex.withLock {
+        functional()
         onProgress(Progress(ScanStep.Status, 0f))
         val status = status()
         val codes = codes(onProgress.within(ScanStep.Codes, QUICK_CODES))
@@ -73,6 +80,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     }
 
     suspend fun fullScan(onProgress: OnProgress = {}) = mutex.withLock {
+        functional()
         onProgress(Progress(ScanStep.Status, 0f))
         val status = status()
         val obd = codes(onProgress.within(ScanStep.Codes, FULL_CODES))
@@ -82,9 +90,15 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         FullScan(status, codes, tests, voltage(), info()).also { onProgress(Progress(ScanStep.Vehicle, 1f)) }
     }
 
-    suspend fun vehicleInfo() = mutex.withLock { info() }
+    suspend fun vehicleInfo() = mutex.withLock {
+        functional()
+        info()
+    }
 
-    suspend fun vin() = mutex.withLock { text("02") }
+    suspend fun vin() = mutex.withLock {
+        functional()
+        text("02")
+    }
 
     suspend fun battery() = mutex.withLock { voltage() }
 
@@ -101,6 +115,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     suspend fun liveSensors() = mutex.withLock { supportedPids() }
 
     suspend fun read(pids: List<Pid>): List<Reading> = mutex.withLock {
+        engineOnly()
         pids.chunked(if (elm.can) batch else 1).flatMap { chunk ->
             val readings = query(chunk)
             val missing = chunk.filter { pid -> readings.none { it.sensor in pid.sensors } }
@@ -122,11 +137,33 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         }
     }
 
-    suspend fun clearCodes() = mutex.withLock { elm.request("04").isNotEmpty() }
+    suspend fun clearCodes() = mutex.withLock {
+        functional()
+        elm.request("04").isNotEmpty()
+    }
+
+    private suspend fun engineOnly() {
+        if (physical || direct == false || elm.protocol?.let { it in ELEVEN_BIT } != true) return
+        elm.send("ATSH$ENGINE")
+        if (elm.request("0100").isEmpty()) {
+            elm.send("ATSH$FUNCTIONAL")
+            direct = false
+            return
+        }
+        direct = true
+        physical = true
+        counted = elm.request("01001").isNotEmpty()
+    }
+
+    private suspend fun functional() {
+        if (!physical) return
+        elm.send("ATSH$FUNCTIONAL")
+        physical = false
+    }
 
     private suspend fun supportedPids() = supported("01").let { codes -> catalog.filter { it.code.toInt(16) in codes && it.code !in STATUS_PIDS } }
 
-    private suspend fun query(pids: List<Pid>): List<Reading> = elm.request("01" + pids.joinToString("") { it.code })
+    private suspend fun query(pids: List<Pid>): List<Reading> = elm.request("01" + pids.joinToString("") { it.code } + if (physical && counted) "1" else "")
         .map { readings(it, pids) }
         .sortedByDescending { it.size }
         .flatten()
@@ -250,6 +287,9 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         const val CALIBRATION_INFO = "04"
         const val CALIBRATION_LENGTH = 16
         const val CAN_BATCH = 6
+        const val ENGINE = "7E0"
+        const val FUNCTIONAL = "7DF"
+        const val ELEVEN_BIT = "68"
         val PADDING = setOf(0x00, 0x55, 0xAA, 0xCC)
         const val RANGE = 0x20
         const val LAST_RANGE = 0xE0

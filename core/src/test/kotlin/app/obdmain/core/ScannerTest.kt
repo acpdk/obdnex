@@ -85,6 +85,13 @@ class ScannerTest {
     }
 
     @Test
+    fun asksTheEngineOnlyAndStopsAfterOneAnswer() {
+        val replies = CAN_CAR - "01050C" + mapOf("01001" to "4100BE3FA813", "01050C1" to "41057B0C1AF8")
+        val readings = runBlocking { connected(replies).read(catalog) }
+        assertEquals(mapOf("ECT" to 83f, "RPM" to 1726f), readings.associate { it.sensor.id to it.value })
+    }
+
+    @Test
     fun fallsBackToOneSensorPerRequest() {
         val replies = CAN_CAR - "01050C" + mapOf("0105" to "41057B", "010C" to "410C1AF8")
         val readings = runBlocking { connected(replies).read(catalog) }

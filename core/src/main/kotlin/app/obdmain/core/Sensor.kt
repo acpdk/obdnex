@@ -62,3 +62,7 @@ data class LiveRecording(val tracks: List<SensorTrack>) {
         const val HUNDRED = 100.0
     }
 }
+
+val Sensor.slow get() = unit in SLOW_UNITS
+
+private val SLOW_UNITS = setOf("°C", "km", "h", "min", "s", "kWh", "")

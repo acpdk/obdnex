@@ -11,6 +11,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+private const val ATTEMPTS = 2
 
 sealed interface ConnectionState {
     data object Idle : ConnectionState
@@ -30,6 +34,8 @@ class Connection(private val transports: Transports, private val catalog: List<P
     private var pending: ObdTransport? = null
     private var scanner: Scanner? = null
     private var attempt: Job? = null
+    private var current: Candidate? = null
+    private val recovering = Mutex()
 
     fun connect() {
         disconnect()
@@ -44,15 +50,32 @@ class Connection(private val transports: Transports, private val catalog: List<P
     fun disconnect() = drop(ConnectionState.Idle)
 
     suspend fun <T> read(block: suspend Scanner.() -> T): T? {
-        val scanner = scanner ?: return null
-        return try {
-            scanner.block()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            if (this.scanner === scanner) drop(ConnectionState.Lost)
-            null
+        repeat(ATTEMPTS) { attempt ->
+            val scanner = scanner ?: return null
+            try {
+                return scanner.block()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (attempt == ATTEMPTS - 1 || !recover(scanner)) {
+                    if (this.scanner === scanner) drop(ConnectionState.Lost)
+                    return null
+                }
+            }
         }
+        return null
+    }
+
+    private suspend fun recover(failed: Scanner): Boolean = recovering.withLock {
+        if (scanner !== failed) return scanner != null
+        val candidate = current ?: return false
+        transport?.close()
+        transport = null
+        scanner = null
+        _state.value = ConnectionState.Connecting
+        val name = attach(candidate)
+        _state.value = name?.let(ConnectionState::Connected) ?: ConnectionState.Lost
+        name != null
     }
 
     private suspend fun attach(candidate: Candidate): String? {
@@ -73,6 +96,7 @@ class Connection(private val transports: Transports, private val catalog: List<P
         if (!connected) return null
         this.transport = transport
         this.scanner = scanner
+        current = candidate
         transports.remember(candidate.name, scanner.protocol)
         return candidate.name
     }
@@ -81,6 +105,7 @@ class Connection(private val transports: Transports, private val catalog: List<P
         attempt?.cancel()
         pending?.close()
         pending = null
+        current = null
         transport?.close()
         transport = null
         scanner = null
