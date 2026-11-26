@@ -31,7 +31,7 @@ class ObdApplication : Application() {
     val history by lazy { History(this) }
     val sharing by lazy { Sharing(this, history, scope) }
     val settings by lazy { AppSettings(this) }
-    val vins by lazy { VinDecoder(asset("vin.json"), asset("vin_types.tsv")) }
+    val vins by lazy { VinDecoder(asset("vin.json"), asset("vin_types.tsv"), asset("vin_patterns.tsv")) }
     val models by lazy { asset("models.txt").lines().filter(String::isNotBlank) }
     val faults = FaultCatalog { assets.open("faults.jsonl") }
 

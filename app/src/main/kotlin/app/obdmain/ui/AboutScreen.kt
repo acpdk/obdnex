@@ -52,6 +52,7 @@ private val NOTICES = listOf(
     Notice(R.string.notice_faults, R.string.license_cc0, "https://github.com/foerbsnavi/OBDex"),
     Notice(R.string.notice_sensors, R.string.license_cc_by_sa, "https://github.com/OBDb/SAEJ1979"),
     Notice(R.string.notice_vehicles, R.string.license_cc_by_sa, "https://github.com/OBDb"),
+    Notice(R.string.notice_vpic, R.string.license_public_domain, "https://vpic.nhtsa.dot.gov"),
     Notice(R.string.notice_vin, R.string.license_cc_by_sa, "https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)"),
     Notice(R.string.notice_usb, R.string.license_mit, "https://github.com/mik3y/usb-serial-for-android"),
     Notice(R.string.notice_jetpack, R.string.license_apache, "https://www.apache.org/licenses/LICENSE-2.0"),

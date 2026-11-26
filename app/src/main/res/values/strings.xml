@@ -360,6 +360,7 @@
     <string name="notice_faults">Trouble code catalog, from OBDex</string>
     <string name="notice_sensors">Sensor definitions, from OBDb SAE J1979</string>
     <string name="notice_vehicles">Manufacturer sensors, from OBDb vehicle signal sets</string>
+    <string name="notice_vpic">VIN models, from NHTSA vPIC</string>
     <string name="notice_vin">Manufacturer codes, from Wikibooks</string>
     <string name="notice_usb">USB adapters, usb-serial-for-android</string>
     <string name="notice_jetpack">Android Jetpack, Kotlin and kotlinx</string>
@@ -367,6 +368,7 @@
     <string name="license_mit">MIT License</string>
     <string name="license_cc0">CC0 1.0</string>
     <string name="license_cc_by_sa">CC BY-SA 4.0</string>
+    <string name="license_public_domain">Public domain</string>
     <string name="license_apache">Apache License 2.0</string>
     <string name="license_ofl">SIL Open Font License 1.1</string>
     <string name="choose_sensors_hint">Cards and charts follow this order. Set the make, model and year in the profile to add the manufacturer\'s own sensors.</string>

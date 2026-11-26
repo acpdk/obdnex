@@ -28,7 +28,8 @@ fun VehicleInfoScreen(onBack: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
                 Group(stringResource(R.string.vehicle)) {
                     info.vin?.let { row { SettingRow(stringResource(R.string.vin)) { MonoText(it) } } }
-                    vin?.maker?.let { row { SettingRow(stringResource(R.string.make), small = it) } }
+                    (vin?.make ?: vin?.maker)?.let { row { SettingRow(stringResource(R.string.make), small = it) } }
+                    vin?.model?.let { row { SettingRow(stringResource(R.string.model), small = it) } }
                 }
                 val facts = listOfNotNull(
                     vin?.country?.let { stringResource(R.string.country) to it },

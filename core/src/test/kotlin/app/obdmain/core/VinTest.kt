@@ -23,7 +23,10 @@ class VinTest {
 
     private val europe = VinDecoder(
         VinTable(makers = mapOf("WVW" to "Volkswagen car", "WDD" to "Mercedes-Benz car", "W0L" to "Adam Opel AG/Vauxhall & Holden")),
-        vinTypes("WVW,WVG\t3\tZZZAU\tVolkswagen\tGolf VII\t2012\t2020\nWVW,WVG\t3\tZZZ1K\tVolkswagen\tGolf V / VI\t2003\t2014"),
+        vinPatterns(
+            "WVW,WVG\t3\tZZZAU\tVolkswagen\tGolf VII\t2012\t2020\nWVW,WVG\t3\tZZZ1K\tVolkswagen\tGolf V / VI\t2003\t2014",
+            "1HG\t2016\t\t[EF]C[12]*7\tHonda\tCivic\n1HG\t2016\t\t*C\tHonda\tOther",
+        ),
     )
 
     @Test
@@ -33,6 +36,14 @@ class VinTest {
         assertEquals("Golf VII", golf.model)
         assertEquals("Volkswagen", golf.make)
         assertEquals(2011, europe.decode("WVWZZZ1KZBW123456", 2026)!!.year)
+    }
+
+    @Test
+    fun usesCatalogPatternsWithTheMostSpecificFirst() {
+        val honda = europe.decode("1HGFC2F70HA123456", 2026)!!
+        assertEquals("Civic", honda.model)
+        assertEquals("Honda", honda.make)
+        assertEquals(2017, honda.year)
     }
 
     @Test
