@@ -37,11 +37,12 @@ fun SessionScreen(id: Long, onBack: () -> Unit, onCode: (String) -> Unit, onComp
         value = if (session == null || analysis == null) Load.Failed else Load.Ready(SavedAnalysis(session, analysis, app.faults.titles(analysis.codes())))
     }
     val title = (state as? Load.Ready)?.value?.session?.kind?.label ?: R.string.history
+    var tab by rememberSaveable { mutableStateOf(ScanTab.Faults) }
     ReadScreen(title, state, onBack, actions = { SessionActions(it, onBack, onCompare) }) { (session, analysis, titles) ->
         item { SectionTitle(session.date(), style = MaterialTheme.typography.headlineSmall) }
         when (analysis) {
-            is Analysis.Quick -> quickScanReport(analysis.scan, titles, onCode)
-            is Analysis.Full -> fullScanReport(analysis.scan, titles, onCode)
+            is Analysis.Quick -> quickScanReport(analysis.scan, titles, onCode, tab, { tab = it })
+            is Analysis.Full -> fullScanReport(analysis.scan, titles, onCode, tab, { tab = it })
             is Analysis.Freeze -> freezeFrameReport(analysis.frames, titles, onCode)
             is Analysis.Live -> liveReport(analysis.recording)
             is Analysis.Drive -> driveTestReport(analysis.result)

@@ -5,12 +5,16 @@ import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.obdmain.connection.Connection
+import app.obdmain.core.BuiltIn
 import app.obdmain.core.LiveRecording
 import app.obdmain.core.Pid
 import app.obdmain.core.Reading
 import app.obdmain.core.Sensor
 import app.obdmain.core.SensorTrack
 import app.obdmain.core.SpikeFilter
+import app.obdmain.core.Template
+import app.obdmain.core.encode
+import app.obdmain.core.readTemplates
 import app.obdmain.data.Analysis
 import app.obdmain.data.History
 import kotlinx.coroutines.CoroutineScope
@@ -67,6 +71,8 @@ class LiveViewModel(
 
     private val _state = MutableStateFlow(LiveState(large = store.getStringSet(LARGE, null).orEmpty()))
     val state = _state.asStateFlow()
+    private val _templates = MutableStateFlow(readTemplates(store.getString(TEMPLATES, null)))
+    val templates = _templates.asStateFlow()
     private val filter = SpikeFilter()
     private val saving = Mutex()
     private var saved: Long? = null
@@ -78,7 +84,7 @@ class LiveViewModel(
             if (available == null) return@launch _state.update { it.copy(failed = true) }
             val sensors = available.flatMap { it.sensors }
             val saved = store.getString(SELECTED, null)?.split(',')?.mapNotNull { id -> sensors.firstOrNull { it.id == id } }?.takeIf { it.isNotEmpty() }
-            _state.update { it.copy(available = available, selected = saved ?: sensors.filter { sensor -> sensor.id in DEFAULTS }) }
+            _state.update { it.copy(available = available, selected = saved ?: BuiltIn.Standard.template.pick(sensors)) }
         }
     }
 
@@ -108,6 +114,30 @@ class LiveViewModel(
         select((selected - moving).toMutableList().apply { add(target, moving) })
     }
 
+    fun apply(template: Template): Boolean {
+        val picked = template.pick(_state.value.sensors)
+        if (picked.isEmpty()) return false
+        select(picked)
+        val large = template.large intersect picked.mapTo(mutableSetOf()) { it.id }
+        _state.update { it.copy(large = large) }
+        store.edit { putStringSet(LARGE, large) }
+        return true
+    }
+
+    fun keep(name: String) {
+        val state = _state.value
+        val ids = state.selected.map { it.id }
+        val template = Template(name.trim(), ids, state.large intersect ids.toSet())
+        saveTemplates(_templates.value.filterNot { it.name.equals(template.name, ignoreCase = true) } + template)
+    }
+
+    fun forget(template: Template) = saveTemplates(_templates.value - template)
+
+    private fun saveTemplates(templates: List<Template>) {
+        _templates.value = templates
+        store.edit { putString(TEMPLATES, templates.encode()) }
+    }
+
     fun resize(id: String) {
         val large = _state.value.large.let { if (id in it) it - id else it + id }
         _state.update { it.copy(large = large) }
@@ -129,10 +159,10 @@ class LiveViewModel(
     private companion object {
         const val SELECTED = "selected"
         const val LARGE = "large"
+        const val TEMPLATES = "templates"
         const val PERIOD = 100L
         const val NANOS = 1e9
         const val MILLIS = 1_000_000L
-        val DEFAULTS = setOf("RPM", "VSS", "ECT", "LOAD_PCT", "SHRTFT1", "LONGFT1", "MAF", "IAT", "TP", "VPWR")
     }
 }
 

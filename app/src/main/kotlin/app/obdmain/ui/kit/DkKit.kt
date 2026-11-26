@@ -56,6 +56,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ModalBottomSheet
@@ -109,6 +110,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import app.obdmain.R
+import kotlin.math.roundToInt
 
 private val Control = RoundedCornerShape(DkRadius.control)
 private val Inner = RoundedCornerShape(DkRadius.inner)
@@ -898,13 +900,27 @@ fun ToastHost(state: ToastState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Loading(text: String, modifier: Modifier = Modifier) = Column(
-    modifier.fillMaxWidth().padding(vertical = DkSpace.s8),
+fun Loading(text: String, modifier: Modifier = Modifier, fraction: Float? = null) = Column(
+    modifier.fillMaxWidth().padding(vertical = DkSpace.s8).semantics(mergeDescendants = true) {},
     Arrangement.spacedBy(DkSpace.s4),
     Alignment.CenterHorizontally,
 ) {
-    CircularProgressIndicator(Modifier.size(28.dp), color = DkTheme.colors.accent, strokeWidth = 2.5.dp)
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted)
+    val c = DkTheme.colors
+    if (fraction == null) {
+        CircularProgressIndicator(Modifier.size(28.dp), color = c.accent, strokeWidth = 2.5.dp)
+    } else {
+        val shown by animateFloatAsState(fraction, tween(DkMotion.FAST, easing = DkMotion.ease))
+        Text(stringResource(R.string.percent, (shown * 100).roundToInt()), style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"), color = c.text)
+        LinearProgressIndicator(
+            { shown },
+            Modifier.widthIn(max = 280.dp).fillMaxWidth().height(6.dp).clip(CircleShape),
+            color = c.accent,
+            trackColor = c.surfaceSunk,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
+    }
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
 }
 
 @Composable

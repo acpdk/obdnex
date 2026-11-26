@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -26,9 +26,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.obdmain.R
+import app.obdmain.core.GaugeKind
 import app.obdmain.core.Sensor
+import app.obdmain.core.gauge
 import app.obdmain.ui.DragState
 import app.obdmain.ui.MutedText
+import app.obdmain.ui.label
 import app.obdmain.ui.kit.DkIcons
 import app.obdmain.ui.kit.DkSpace
 import app.obdmain.ui.kit.DkTheme
@@ -70,30 +73,31 @@ fun Modifier.lifted(item: LazyGridItemScope, drag: DragState, key: String): Modi
 private fun SensorCard(sensor: Sensor, track: Track?, large: Boolean) {
     val c = DkTheme.colors
     val typography = MaterialTheme.typography
+    val kind = remember(sensor) { sensor.gauge.kind }
+    val value = track?.latest
     Panel(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(DkSpace.s4), verticalArrangement = Arrangement.spacedBy(DkSpace.s1)) {
+        Column(Modifier.fillMaxSize().padding(DkSpace.s4), verticalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
             Text(
-                sensor.name,
+                sensor.label(),
                 Modifier.padding(end = DkSpace.s6),
                 style = typography.titleSmall,
                 color = c.textMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    track?.let { sensor.number(it.latest) } ?: stringResource(R.string.no_value),
-                    Modifier.alignByBaseline(),
-                    style = (if (large) typography.displayMedium else typography.headlineLarge).copy(fontFeatureSettings = "tnum"),
-                    color = c.text,
-                    maxLines = 1,
-                )
-                if (sensor.unit.isNotEmpty()) {
-                    Text(sensor.unit, Modifier.alignByBaseline().padding(start = DkSpace.s1), style = typography.bodyMedium, color = c.textMuted)
+            when (kind) {
+                GaugeKind.Dial -> DialGauge(sensor, value, large, Modifier.fillMaxWidth().weight(1f))
+                GaugeKind.Bar, GaugeKind.Center -> {
+                    ValueText(sensor, value, if (large) typography.displayMedium else typography.headlineLarge)
+                    BarGauge(sensor, value, Modifier.fillMaxWidth())
+                    if (track != null) Sparkline(track.samples, Modifier.fillMaxWidth().weight(1f))
+                }
+                GaugeKind.Value -> {
+                    ValueText(sensor, value, if (large) typography.displayMedium else typography.headlineLarge)
+                    track?.let { MutedText(stringResource(R.string.min_max, sensor.number(it.min), sensor.number(it.max))) }
+                    if (track != null) Sparkline(track.samples, Modifier.fillMaxWidth().weight(1f))
                 }
             }
-            track?.let { MutedText(stringResource(R.string.min_max, sensor.number(it.min), sensor.number(it.max))) }
-            if (track != null) Sparkline(track.samples, Modifier.fillMaxWidth().weight(1f).padding(top = if (large) DkSpace.s3 else DkSpace.s1))
         }
     }
 }

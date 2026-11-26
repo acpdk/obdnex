@@ -57,6 +57,15 @@ class ScannerTest {
     }
 
     @Test
+    fun scanProgressOnlyMovesForwardAndEndsComplete() {
+        val seen = mutableListOf<Progress>()
+        runBlocking { connected().fullScan { seen += it } }
+        assertEquals(seen.map { it.fraction }.sorted(), seen.map { it.fraction })
+        assertEquals(Progress(ScanStep.Vehicle, 1f), seen.last())
+        assertTrue(ScanStep.Modules in seen.map { it.step })
+    }
+
+    @Test
     fun freezeFrameDecodesSensors() {
         val frames = runBlocking { connected().freezeFrames() }
         val frame = frames.single()

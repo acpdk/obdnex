@@ -18,12 +18,13 @@ import app.obdmain.ui.kit.IconBtn
 fun FullScanScreen(onBack: () -> Unit, onCode: (String) -> Unit) {
     val app = app()
     val model = readViewModel {
-        val scan = fullScan()
+        val scan = fullScan(it)
         app.record(Analysis.Full(scan))
         Report(scan, app.faults.titles(scan.codes.map { it.code }))
     }
+    var tab by rememberSaveable { mutableStateOf(ScanTab.Faults) }
     ReadScreen(R.string.full_scan, model, onBack, actions = { ShareReport(it) }) { (scan, titles) ->
-        fullScanReport(scan, titles, onCode) { model.act { clearCodes() } }
+        fullScanReport(scan, titles, onCode, tab, { tab = it }) { model.act { clearCodes() } }
     }
 }
 

@@ -1,5 +1,6 @@
 package app.obdmain.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -27,52 +28,109 @@ import app.obdmain.ui.kit.Group
 import app.obdmain.ui.kit.Panel
 import app.obdmain.ui.kit.RowItem
 import app.obdmain.ui.kit.SettingRow
+import app.obdmain.ui.kit.Seg
 import app.obdmain.ui.kit.Tone
+import app.obdmain.ui.kit.badgeRow
 
-fun LazyListScope.quickScanReport(scan: QuickScan, titles: Map<String, String>, onCode: (String) -> Unit, onClear: (() -> Unit)? = null) {
+enum class ScanTab(@StringRes val label: Int) { Faults(R.string.tab_faults), Modules(R.string.tab_modules), Data(R.string.tab_data) }
+
+fun LazyListScope.scanTabs(tab: ScanTab, faults: Int, onTab: (ScanTab) -> Unit) = item {
+    val resources = LocalResources.current
+    Seg(
+        ScanTab.entries.map { it to if (it == ScanTab.Faults && faults > 0) resources.getString(R.string.tab_count, resources.getString(it.label), faults) else resources.getString(it.label) },
+        tab,
+        onTab,
+    )
+}
+
+fun LazyListScope.quickScanReport(
+    scan: QuickScan,
+    titles: Map<String, String>,
+    onCode: (String) -> Unit,
+    tab: ScanTab,
+    onTab: (ScanTab) -> Unit,
+    onClear: (() -> Unit)? = null,
+) {
     verdict(scan.verdict)
-    codes(scan.codes, titles, onCode)
-    if (onClear != null && scan.codes.isNotEmpty()) clearCodes(onClear)
-    scan.status?.let { readiness(it) }
-    item {
-        val light = stringResource(R.string.engine_light)
-        val battery = stringResource(R.string.battery)
-        val facts = listOfNotNull(
-            scan.status?.let { status -> light to @Composable { Badge(stringResource(if (status.engineLight) R.string.on else R.string.off), tone = if (status.engineLight) Tone.Danger else Tone.Ok) } },
-            scan.battery?.let { volts -> battery to @Composable { VoltsText(volts) } },
-        )
-        GridGroup(stringResource(R.string.vehicle), facts) { (label, value), modifier -> Cell(label, modifier) { value() } }
+    scanTabs(tab, scan.codes.size, onTab)
+    when (tab) {
+        ScanTab.Faults -> {
+            codes(scan.codes, titles, onCode)
+            if (onClear != null && scan.codes.isNotEmpty()) clearCodes(onClear)
+        }
+        ScanTab.Modules -> scan.status?.let { readiness(it) } ?: note(R.string.not_reported)
+        ScanTab.Data -> item {
+            val light = stringResource(R.string.engine_light)
+            val battery = stringResource(R.string.battery)
+            val facts = listOfNotNull(
+                scan.status?.let { status -> light to @Composable { Badge(stringResource(if (status.engineLight) R.string.on else R.string.off), tone = if (status.engineLight) Tone.Danger else Tone.Ok) } },
+                scan.battery?.let { volts -> battery to @Composable { VoltsText(volts) } },
+            )
+            GridGroup(stringResource(R.string.vehicle), facts) { (label, value), modifier -> Cell(label, modifier) { value() } }
+        }
     }
 }
 
-fun LazyListScope.fullScanReport(scan: FullScan, titles: Map<String, String>, onCode: (String) -> Unit, onClear: (() -> Unit)? = null) {
+fun LazyListScope.fullScanReport(
+    scan: FullScan,
+    titles: Map<String, String>,
+    onCode: (String) -> Unit,
+    tab: ScanTab,
+    onTab: (ScanTab) -> Unit,
+    onClear: (() -> Unit)? = null,
+) {
     verdict(scan.verdict)
-    codes(scan.codes, titles, onCode)
-    if (onClear != null && scan.codes.isNotEmpty()) clearCodes(onClear)
-    scan.status?.let { readiness(it) }
-    item {
-        Group(stringResource(R.string.monitor_tests), hint = stringResource(R.string.no_monitor_tests).takeIf { scan.tests.isEmpty() }) {
-            scan.tests.forEach { test ->
-                row {
-                    val resources = LocalResources.current
-                    RowItem(
-                        test.target.text(resources),
-                        sub = test.name(resources) + "\n" + test.result(resources),
-                        trailing = {
-                            Badge(stringResource(if (test.passed) R.string.test_passed else R.string.test_failed), tone = if (test.passed) Tone.Ok else Tone.Danger)
-                        },
-                    )
-                }
+    scanTabs(tab, scan.codes.size, onTab)
+    when (tab) {
+        ScanTab.Faults -> {
+            codes(scan.codes, titles, onCode)
+            if (onClear != null && scan.codes.isNotEmpty()) clearCodes(onClear)
+        }
+        ScanTab.Modules -> {
+            modules(scan)
+            scan.status?.let { readiness(it) }
+            monitorTests(scan)
+        }
+        ScanTab.Data -> item {
+            Group(stringResource(R.string.vehicle)) {
+                scan.info.vin?.let { row { SettingRow(stringResource(R.string.vin)) { MonoText(it) } } }
+                scan.info.calibration?.let { row { SettingRow(stringResource(R.string.calibration)) { MonoText(it) } } }
+                scan.info.calibrationCheck?.let { row { SettingRow(stringResource(R.string.calibration_check)) { MonoText(it) } } }
+                scan.battery?.let { battery -> row { SettingRow(stringResource(R.string.battery)) { VoltsText(battery) } } }
+                row { SettingRow(stringResource(R.string.protocol), small = scan.info.protocol) }
             }
         }
     }
-    item {
-        Group(stringResource(R.string.vehicle)) {
-            scan.info.vin?.let { row { SettingRow(stringResource(R.string.vin)) { MonoText(it) } } }
-            scan.info.calibration?.let { row { SettingRow(stringResource(R.string.calibration)) { MonoText(it) } } }
-            scan.info.calibrationCheck?.let { row { SettingRow(stringResource(R.string.calibration_check)) { MonoText(it) } } }
-            scan.battery?.let { battery -> row { SettingRow(stringResource(R.string.battery)) { VoltsText(battery) } } }
-            row { SettingRow(stringResource(R.string.protocol), small = scan.info.protocol) }
+}
+
+private fun LazyListScope.modules(scan: FullScan) = item {
+    val modules = (scan.info.modules + scan.codes.mapNotNull { it.module }).distinctBy { it.id }.sortedBy { it.id }
+    val resources = LocalResources.current
+    Group(stringResource(R.string.control_modules), hint = stringResource(R.string.not_reported).takeIf { modules.isEmpty() }) {
+        modules.forEach { module ->
+            val count = scan.codes.count { it.module?.id == module.id }
+            badgeRow(
+                resources.getString(module.role.label, module.id),
+                if (count == 0) resources.getString(R.string.badge_ok) else resources.getQuantityString(R.plurals.codes, count, count),
+                if (count == 0) Tone.Ok else Tone.Danger,
+            )
+        }
+    }
+}
+
+private fun LazyListScope.monitorTests(scan: FullScan) = item {
+    Group(stringResource(R.string.monitor_tests), hint = stringResource(R.string.no_monitor_tests).takeIf { scan.tests.isEmpty() }) {
+        scan.tests.forEach { test ->
+            row {
+                val resources = LocalResources.current
+                RowItem(
+                    test.target.text(resources),
+                    sub = test.name(resources) + "\n" + test.result(resources),
+                    trailing = {
+                        Badge(stringResource(if (test.passed) R.string.test_passed else R.string.test_failed), tone = if (test.passed) Tone.Ok else Tone.Danger)
+                    },
+                )
+            }
         }
     }
 }

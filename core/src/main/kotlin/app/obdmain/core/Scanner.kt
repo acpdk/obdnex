@@ -64,11 +64,22 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         found
     }
 
-    suspend fun quickScan() = mutex.withLock { QuickScan(status(), codes(), voltage()) }
+    suspend fun quickScan(onProgress: OnProgress = {}) = mutex.withLock {
+        onProgress(Progress(ScanStep.Status, 0f))
+        val status = status()
+        val codes = codes(onProgress.within(ScanStep.Codes, QUICK_CODES))
+        onProgress(Progress(ScanStep.Vehicle, QUICK_CODES.endInclusive))
+        QuickScan(status, codes, voltage()).also { onProgress(Progress(ScanStep.Vehicle, 1f)) }
+    }
 
-    suspend fun fullScan() = mutex.withLock {
-        val codes = (codes() + moduleCodes()).distinctBy { it.code to it.module?.id }
-        FullScan(status(), codes, monitorTests(), voltage(), info())
+    suspend fun fullScan(onProgress: OnProgress = {}) = mutex.withLock {
+        onProgress(Progress(ScanStep.Status, 0f))
+        val status = status()
+        val obd = codes(onProgress.within(ScanStep.Codes, FULL_CODES))
+        val codes = (obd + moduleCodes(onProgress.within(ScanStep.Modules, FULL_MODULES))).distinctBy { it.code to it.module?.id }
+        val tests = monitorTests(onProgress.within(ScanStep.Tests, FULL_TESTS))
+        onProgress(Progress(ScanStep.Vehicle, FULL_TESTS.endInclusive))
+        FullScan(status, codes, tests, voltage(), info()).also { onProgress(Progress(ScanStep.Vehicle, 1f)) }
     }
 
     suspend fun vehicleInfo() = mutex.withLock { info() }
@@ -141,7 +152,8 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
 
     private suspend fun voltage() = elm.send("ATRV").removeSuffix("V").toFloatOrNull()
 
-    private suspend fun codes() = CodeKind.entries.flatMap { kind ->
+    private suspend fun codes(onStep: (Float) -> Unit = {}) = CodeKind.entries.flatMapIndexed { index, kind ->
+        onStep(index.toFloat() / CodeKind.entries.size)
         if (elm.can) {
             val reply = kind.mode.toInt(16) + Elm327.POSITIVE
             headed { elm.frames(kind.mode) }
@@ -152,11 +164,12 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         }
     }.distinct()
 
-    private suspend fun moduleCodes(): List<TroubleCode> {
+    private suspend fun moduleCodes(onStep: (Float) -> Unit): List<TroubleCode> {
         if (elm.protocol != '6' && elm.protocol != '8') return emptyList()
         try {
             listOf("ATH1", "ATCF700", "ATCM700", "ATAT0", "ATST10").forEach { elm.send(it) }
-            val found = MODULE_REQUESTS.mapNotNull { request ->
+            val found = MODULE_REQUESTS.mapIndexedNotNull { index, request ->
+                onStep(index.toFloat() / MODULE_REQUESTS.size)
                 elm.send("ATSH$request")
                 val response = "%03X".format(request.toInt(16) + RESPONSE_OFFSET)
                 response.takeIf { elm.frames("3E00")[it]?.firstOrNull() in PRESENT }?.let { request to it }
@@ -171,9 +184,11 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         }
     }
 
-    private suspend fun monitorTests(): List<MonitorTest> {
+    private suspend fun monitorTests(onStep: (Float) -> Unit): List<MonitorTest> {
         if (!elm.can) return emptyList()
-        return supported("06").flatMap { monitor ->
+        val monitors = supported("06").toList()
+        return monitors.flatMapIndexed { index, monitor ->
+            onStep(index.toFloat() / monitors.size)
             elm.request("06%02X".format(monitor)).flatMap { reply ->
                 reply.chunked(TEST_RECORD).filter { it.size == TEST_RECORD }.map(::monitorTest)
             }
@@ -224,6 +239,10 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     }
 
     private companion object {
+        val QUICK_CODES = 0.1f..0.9f
+        val FULL_CODES = 0.05f..0.2f
+        val FULL_MODULES = 0.2f..0.8f
+        val FULL_TESTS = 0.8f..0.9f
         const val MAX_FRAMES = 4
         const val RESPONSE_OFFSET = 8
         const val VIN_INFO = "02"

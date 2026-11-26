@@ -60,6 +60,8 @@ fun LiveScreen(onBack: () -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     var view by rememberSaveable { mutableStateOf(LiveView.Cards) }
     var choosing by rememberSaveable { mutableStateOf(false) }
+    var templating by rememberSaveable { mutableStateOf(false) }
+    val templates by model.templates.collectAsStateWithLifecycle()
     var pausedAt by rememberSaveable { mutableStateOf<Double?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val resources = LocalResources.current
@@ -74,6 +76,7 @@ fun LiveScreen(onBack: () -> Unit) {
         onBack,
         actions = {
             IconBtn(DkIcons.Download, stringResource(R.string.export_csv), { scope.launch { shareCsv(context, state.recording).onFailure { toast.show(failed, error = true) } } }, enabled = state.tracks.isNotEmpty())
+            IconBtn(DkIcons.Folder, stringResource(R.string.templates), { templating = true }, enabled = state.available != null)
             IconBtn(DkIcons.Edit, stringResource(R.string.choose_sensors), { choosing = true }, enabled = state.available != null)
         },
     ) {
@@ -113,6 +116,7 @@ fun LiveScreen(onBack: () -> Unit) {
     }
     val sensors = remember(state.available) { state.sensors }
     if (choosing) SensorSheet(sensors, state.selected, model::select) { choosing = false }
+    if (templating) TemplateSheet(templates, sensors, state.selected, model::apply, model::keep, model::forget) { templating = false }
 }
 
 const val SENSOR = "sensor:"

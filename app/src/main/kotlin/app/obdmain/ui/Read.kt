@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.obdmain.ObdApplication
 import app.obdmain.connection.Connection
+import app.obdmain.core.OnProgress
+import app.obdmain.core.Progress
 import app.obdmain.core.Scanner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,10 +20,12 @@ sealed interface Load<out T> {
     data object Failed : Load<Nothing>
 }
 
-class ReadViewModel<T>(private val connection: Connection, private val read: suspend Scanner.() -> T) : ViewModel() {
+class ReadViewModel<T>(private val connection: Connection, private val read: suspend Scanner.(OnProgress) -> T) : ViewModel() {
 
     private val _state = MutableStateFlow<Load<T>>(Load.Loading)
     val state = _state.asStateFlow()
+    private val _progress = MutableStateFlow<Progress?>(null)
+    val progress = _progress.asStateFlow()
 
     init {
         refresh()
@@ -29,13 +33,15 @@ class ReadViewModel<T>(private val connection: Connection, private val read: sus
 
     fun refresh() {
         viewModelScope.launch {
+            _progress.value = null
             _state.value = Load.Loading
-            _state.value = connection.read(read)?.let { Load.Ready(it) } ?: Load.Failed
+            _state.value = connection.read { read { _progress.value = it } }?.let { Load.Ready(it) } ?: Load.Failed
         }
     }
 
     fun act(action: suspend Scanner.() -> Unit) {
         viewModelScope.launch {
+            _progress.value = null
             _state.value = Load.Loading
             if (connection.read(action) == null) _state.value = Load.Failed else refresh()
         }
@@ -46,7 +52,7 @@ class ReadViewModel<T>(private val connection: Connection, private val read: sus
 fun app() = LocalContext.current.applicationContext as ObdApplication
 
 @Composable
-fun <T> readViewModel(read: suspend Scanner.() -> T): ReadViewModel<T> {
+fun <T> readViewModel(read: suspend Scanner.(OnProgress) -> T): ReadViewModel<T> {
     val connection = app().connection
     return viewModel { ReadViewModel(connection, read) }
 }

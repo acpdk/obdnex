@@ -1,6 +1,10 @@
 package app.obdmain.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import app.obdmain.R
 import app.obdmain.data.Analysis
 
@@ -8,11 +12,12 @@ import app.obdmain.data.Analysis
 fun QuickScanScreen(onBack: () -> Unit, onCode: (String) -> Unit) {
     val app = app()
     val model = readViewModel {
-        val scan = quickScan()
+        val scan = quickScan(it)
         app.record(Analysis.Quick(scan))
         Report(scan, app.faults.titles(scan.codes.map { it.code }))
     }
+    var tab by rememberSaveable { mutableStateOf(ScanTab.Faults) }
     ReadScreen(R.string.quick_scan, model, onBack) { (scan, titles) ->
-        quickScanReport(scan, titles, onCode) { model.act { clearCodes() } }
+        quickScanReport(scan, titles, onCode, tab, { tab = it }) { model.act { clearCodes() } }
     }
 }

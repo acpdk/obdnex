@@ -13,6 +13,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.obdmain.R
 import app.obdmain.core.CodeKind
+import app.obdmain.core.Progress
+import app.obdmain.core.ScanStep
 import app.obdmain.core.TroubleCode
 import app.obdmain.core.Verdict
 import app.obdmain.ui.kit.Badge
@@ -38,11 +40,12 @@ fun <T> ReadScreen(
     @StringRes failedTitle: Int = R.string.read_failed,
     @StringRes failedText: Int = R.string.read_failed_hint,
     actions: @Composable RowScope.(T) -> Unit = {},
+    progress: Progress? = null,
     content: LazyListScope.(T) -> Unit,
 ) {
     Page(stringResource(title), onBack, actions = { if (state is Load.Ready) actions(state.value) }) {
         when (state) {
-            Load.Loading -> item { Loading(stringResource(R.string.reading_vehicle)) }
+            Load.Loading -> item { Loading(stringResource(progress?.step?.label ?: R.string.reading_vehicle), fraction = progress?.fraction) }
             Load.Failed -> item {
                 Empty(
                     stringResource(failedTitle),
@@ -66,8 +69,18 @@ fun <T> ReadScreen(
     content: LazyListScope.(T) -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
-    ReadScreen(title, state, onBack, model::refresh, actions = actions, content = content)
+    val progress by model.progress.collectAsStateWithLifecycle()
+    ReadScreen(title, state, onBack, model::refresh, actions = actions, progress = progress, content = content)
 }
+
+val ScanStep.label
+    get() = when (this) {
+        ScanStep.Status -> R.string.step_status
+        ScanStep.Codes -> R.string.step_codes
+        ScanStep.Modules -> R.string.step_modules
+        ScanStep.Tests -> R.string.step_tests
+        ScanStep.Vehicle -> R.string.step_vehicle
+    }
 
 val Verdict.tone
     get() = when (this) {

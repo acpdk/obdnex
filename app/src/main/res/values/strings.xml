@@ -89,9 +89,35 @@
     <string name="make_smaller">Make smaller</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
+    <string name="seconds_ago">−%1$d s</string>
+    <string name="now">Now</string>
+    <string name="paused">Paused</string>
     <string name="charts_hint">Last minute. Hold a chart to move it.</string>
     <string name="charts_paused_hint">Paused. Drag sideways to look back.</string>
     <string name="choose_sensors">Choose sensors</string>
+    <string name="sensor_search_placeholder">rpm, coolant, trim, °C…</string>
+    <string name="no_sensors_found">No sensors match. Try another word.</string>
+    <string name="templates">Templates</string>
+    <string name="templates_hint">A template is a set of sensors and card sizes. Sensors this vehicle does not report are skipped.</string>
+    <string name="templates_built_in">Ready made</string>
+    <string name="templates_yours">Yours</string>
+    <string name="templates_none">Save the sensors you are watching to reuse them on any vehicle.</string>
+    <string name="template_name">Save current sensors as</string>
+    <string name="template_name_placeholder">My daily check</string>
+    <string name="save_template">Save template</string>
+    <string name="delete_template">Delete template</string>
+    <string name="active_template">In use</string>
+    <string name="template_missing">This vehicle reports none of these sensors.</string>
+    <plurals name="sensors_available">
+        <item quantity="one">%d sensor on this vehicle</item>
+        <item quantity="other">%d sensors on this vehicle</item>
+    </plurals>
+    <string name="template_standard">Standard</string>
+    <string name="template_mixture">Fuel mixture</string>
+    <string name="template_temperatures">Temperatures</string>
+    <string name="template_driving">Driving</string>
+    <string name="template_diesel">Diesel</string>
+    <string name="template_electrical">Electrical</string>
     <string name="shown_sensors">Shown</string>
     <string name="available_sensors">Available on this vehicle</string>
     <string name="move_up">Move up</string>
@@ -107,6 +133,11 @@
 
     <string name="reading_vehicle">Reading the vehicle…</string>
     <string name="read_failed">The vehicle did not answer.</string>
+    <string name="step_status">Reading engine status…</string>
+    <string name="step_codes">Reading trouble codes…</string>
+    <string name="step_modules">Searching control modules…</string>
+    <string name="step_tests">Reading monitor tests…</string>
+    <string name="step_vehicle">Reading vehicle data…</string>
 
     <string name="verdict_good">No problems found</string>
     <string name="verdict_good_summary">No trouble codes and every monitor is ready.</string>
@@ -116,6 +147,10 @@
     <string name="verdict_fault_summary">The engine light is on or a trouble code is stored.</string>
 
     <string name="trouble_codes">Trouble codes</string>
+    <string name="tab_faults">Faults</string>
+    <string name="tab_modules">Modules</string>
+    <string name="tab_data">Data</string>
+    <string name="tab_count">%1$s · %2$d</string>
     <string name="no_trouble_codes">No trouble codes</string>
     <string name="code_stored">Stored</string>
     <string name="code_pending">Pending</string>
