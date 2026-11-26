@@ -342,6 +342,7 @@
     <string name="change_scans">Quick and full scans, with Faults, Modules and Data tabs and a progress percentage.</string>
     <string name="change_codes">Freeze frames and an offline trouble code lookup with causes, symptoms and repairs.</string>
     <string name="change_live">Live data as gauges or charts, with templates, quick sensor search and CSV export.</string>
+    <string name="change_manufacturer">Manufacturer sensors for 538 makes and models, such as oil temperature, battery charge or tyre pressures, when the profile has make and model.</string>
     <string name="change_derived">Calculated values: fuel use and economy, boost, total fuel trim, air-fuel ratio, volumetric efficiency, torque, power and more.</string>
     <string name="change_drive">Guided drive tests for mixture, oxygen sensors, thermostat, air flow, charging and misfires.</string>
     <string name="change_profiles">Optional vehicle profiles with history, scan comparisons and backups.</string>
@@ -358,6 +359,7 @@
     <string name="notice_app">OBD Main</string>
     <string name="notice_faults">Trouble code catalog, from OBDex</string>
     <string name="notice_sensors">Sensor definitions, from OBDb SAE J1979</string>
+    <string name="notice_vehicles">Manufacturer sensors, from OBDb vehicle signal sets</string>
     <string name="notice_vin">Manufacturer codes, from Wikibooks</string>
     <string name="notice_usb">USB adapters, usb-serial-for-android</string>
     <string name="notice_jetpack">Android Jetpack, Kotlin and kotlinx</string>
@@ -367,7 +369,7 @@
     <string name="license_cc_by_sa">CC BY-SA 4.0</string>
     <string name="license_apache">Apache License 2.0</string>
     <string name="license_ofl">SIL Open Font License 1.1</string>
-    <string name="choose_sensors_hint">Cards and charts follow this order.</string>
+    <string name="choose_sensors_hint">Cards and charts follow this order. Set the make, model and year in the profile to add the manufacturer\'s own sensors.</string>
     <string name="drive_tests">Drive tests</string>
     <string name="drive_tests_summary">Guided checks of sensors and parts</string>
     <string name="drive_tests_safety">Drive only where it is safe and legal, and keep your eyes on the road. Steps while driving move on by themselves, so you do not need to touch the phone. Better still, let a passenger hold it.</string>

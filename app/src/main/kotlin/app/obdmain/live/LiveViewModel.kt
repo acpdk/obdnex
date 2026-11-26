@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.obdmain.connection.Connection
 import app.obdmain.core.BuiltIn
+import app.obdmain.core.Command
 import app.obdmain.core.Derived
 import app.obdmain.core.FuelType
 import app.obdmain.core.compute
@@ -50,8 +51,9 @@ data class LiveState(
     val tracks: Map<Sensor, Track> = emptyMap(),
     val failed: Boolean = false,
     val derived: Map<Derived, List<String>> = emptyMap(),
+    val commands: List<Command> = emptyList(),
 ) {
-    val sensors get() = available.orEmpty().flatMap { it.sensors } + derived.keys.map { it.sensor }
+    val sensors get() = available.orEmpty().flatMap { it.sensors } + derived.keys.map { it.sensor } + commands.flatMap { it.sensors }
 
     val recording
         get() = LiveRecording(
@@ -74,6 +76,7 @@ class LiveViewModel(
     private val history: History,
     private val scope: CoroutineScope,
     private val share: suspend (Analysis) -> Unit,
+    private val manufacturer: suspend () -> List<Command>,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LiveState(large = store.getStringSet(LARGE, null).orEmpty()))
@@ -95,9 +98,10 @@ class LiveViewModel(
             fuel = connection.read { fuel() }
             litres = history.active.value?.let { history.profile(it) }?.engine?.let(::litres)
             val derived = derived(available.flatMapTo(mutableSetOf()) { pid -> pid.sensors.map { it.id } }, fuel, litres)
-            val sensors = available.flatMap { it.sensors } + derived.keys.map { it.sensor }
+            val commands = runCatching { manufacturer() }.getOrDefault(emptyList())
+            val sensors = available.flatMap { it.sensors } + derived.keys.map { it.sensor } + commands.flatMap { it.sensors }
             val saved = store.getString(SELECTED, null)?.split(',')?.mapNotNull { id -> sensors.firstOrNull { it.id == id } }?.takeIf { it.isNotEmpty() }
-            _state.update { it.copy(available = available, derived = derived, selected = saved ?: BuiltIn.Standard.template.pick(sensors)) }
+            _state.update { it.copy(available = available, derived = derived, commands = commands, selected = saved ?: BuiltIn.Standard.template.pick(sensors)) }
         }
     }
 
@@ -106,14 +110,19 @@ class LiveViewModel(
         while (true) {
             val begun = System.nanoTime()
             val state = _state.value
-            val everything = cycle++ % SLOW_EVERY == 0
+            val now = cycle++
+            val everything = now % SLOW_EVERY == 0
             val derived = state.derived.filterKeys { it.sensor in state.selected }
             val inputs = derived.values.flatten().toSet()
             val pids = state.available.orEmpty().filter { pid ->
                 pid.sensors.any { (it in state.selected || it.id in inputs) && (everything || !it.slow || it.id !in latest) }
             }
-            if (pids.isNotEmpty()) {
-                val readings = connection.read { read(pids) } ?: return _state.update { it.copy(failed = true) }
+            val commands = state.commands.filter { command ->
+                command.sensors.any { it in state.selected } && (now % (command.seconds * CYCLES_PER_SECOND) == 0 || command.sensors.none { it.id in latest })
+            }
+            if (pids.isNotEmpty() || commands.isNotEmpty()) {
+                val readings = connection.read { read(pids) + if (commands.isEmpty()) emptyList() else readCommands(commands) }
+                    ?: return _state.update { it.copy(failed = true) }
                 val seconds = (System.nanoTime() - start) / NANOS
                 val passed = filter.pass(readings, seconds)
                 passed.forEach { latest[it.sensor.id] = it.value }
@@ -184,6 +193,7 @@ class LiveViewModel(
         const val TEMPLATES = "templates"
         const val PERIOD = 100L
         const val SLOW_EVERY = 10
+        const val CYCLES_PER_SECOND = 10
         const val NANOS = 1e9
         const val MILLIS = 1_000_000L
     }

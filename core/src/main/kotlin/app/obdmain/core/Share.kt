@@ -110,7 +110,7 @@ fun caseReport(vehicle: VehicleGroup, code: String, repair: String, outcome: Out
 private fun readings(values: Map<String, Float>): List<JsonElement> {
     val rpm = values[RPM]?.takeIf { it in 0f..MAX_RPM } ?: return emptyList()
     val load = values[LOAD]?.takeIf { it in 0f..MAX_LOAD } ?: return emptyList()
-    return values.filterKeys { it != RPM && it != LOAD && it != BATTERY && !it.startsWith(DERIVED_PREFIX) }.filterValues { it.isFinite() }.map { (sensor, value) ->
+    return values.filterKeys { it != RPM && it != LOAD && it != BATTERY && !it.startsWith(DERIVED_PREFIX) && !it.startsWith(MANUFACTURER_PREFIX) }.filterValues { it.isFinite() }.map { (sensor, value) ->
         buildJsonObject {
             put("sensor", sensor)
             put("value", value)

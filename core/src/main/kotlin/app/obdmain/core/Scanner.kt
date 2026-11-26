@@ -144,8 +144,30 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         elm.request("04").isNotEmpty()
     }
 
+    suspend fun readCommands(commands: List<Command>): List<Reading> = mutex.withLock {
+        if (elm.protocol?.let { it in ELEVEN_BIT } != true) return emptyList()
+        physical = false
+        try {
+            commands.groupBy { Triple(it.header, it.reply, it.flow) }.flatMap { (route, group) ->
+                val (header, reply, flow) = route
+                elm.send("ATSH$header")
+                elm.send("ATCRA$reply")
+                if (flow) listOf("ATFCSH$header", "ATFCSD300000", "ATFCSM1").forEach { elm.send(it) }
+                group.flatMap { command -> elm.request(command.request).firstOrNull()?.let(command::decode).orEmpty() }
+                    .also { if (flow) elm.send("ATFCSM0") }
+            }
+        } finally {
+            withContext(NonCancellable) { runCatching { elm.send("ATAR") } }
+        }
+    }
+
     private suspend fun engineOnly() {
         if (physical || direct == false || elm.protocol?.let { it in ELEVEN_BIT } != true) return
+        if (direct == true) {
+            elm.send("ATSH$ENGINE")
+            physical = true
+            return
+        }
         elm.send("ATSH$ENGINE")
         if (elm.request("0100").isEmpty()) {
             elm.send("ATSH$FUNCTIONAL")

@@ -4,9 +4,11 @@ import android.app.Application
 import androidx.core.content.edit
 import app.obdmain.connection.Connection
 import app.obdmain.connection.ConnectionState
+import app.obdmain.core.Command
 import app.obdmain.core.FaultCatalog
 import app.obdmain.core.VinDecoder
 import app.obdmain.core.liveReport
+import app.obdmain.core.manufacturerCommands
 import app.obdmain.core.pids
 import app.obdmain.core.scanReport
 import app.obdmain.core.testReport
@@ -17,6 +19,7 @@ import app.obdmain.transport.Transports
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ObdApplication : Application() {
     val scope = MainScope()
@@ -78,6 +81,11 @@ class ObdApplication : Application() {
         )
     }
 
+    suspend fun manufacturer(): List<Command> = withContext(Dispatchers.IO) {
+        val profile = history.active.value?.let { history.profile(it) } ?: return@withContext emptyList()
+        assets.open(VEHICLES).bufferedReader().useLines { manufacturerCommands(it, profile.make.ifBlank { null }, profile.model.ifBlank { null }, profile.year) }
+    }
+
     suspend fun forget() {
         history.deleteAll()
         sharing.forget()
@@ -88,4 +96,5 @@ class ObdApplication : Application() {
 }
 
 private const val EXPORTS = "reports"
+private const val VEHICLES = "vehicles.jsonl"
 private val PREFERENCES = listOf("adapter", "live")

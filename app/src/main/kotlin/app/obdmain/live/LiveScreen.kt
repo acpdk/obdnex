@@ -55,7 +55,7 @@ fun LiveScreen(onBack: () -> Unit) {
     val toast = LocalToast.current
     val failed = stringResource(R.string.export_failed)
     val application = app()
-    val model = viewModel { LiveViewModel(application.connection, application.getSharedPreferences("live", 0), application.history, application.scope) { application.share(it) } }
+    val model = viewModel { LiveViewModel(application.connection, application.getSharedPreferences("live", 0), application.history, application.scope, { application.share(it) }) { application.manufacturer() } }
     val scope = rememberCoroutineScope()
     val state by model.state.collectAsStateWithLifecycle()
     var view by rememberSaveable { mutableStateOf(LiveView.Cards) }
