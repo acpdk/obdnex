@@ -97,6 +97,8 @@ val BuiltIn.label
     get() = when (this) {
         BuiltIn.Standard -> R.string.template_standard
         BuiltIn.Mixture -> R.string.template_mixture
+        BuiltIn.Economy -> R.string.template_economy
+        BuiltIn.Workshop -> R.string.template_workshop
         BuiltIn.Temperatures -> R.string.template_temperatures
         BuiltIn.Driving -> R.string.template_driving
         BuiltIn.Diesel -> R.string.template_diesel

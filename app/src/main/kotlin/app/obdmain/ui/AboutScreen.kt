@@ -36,6 +36,7 @@ val RELEASES = listOf(
             R.string.change_scans,
             R.string.change_codes,
             R.string.change_live,
+            R.string.change_derived,
             R.string.change_drive,
             R.string.change_profiles,
             R.string.change_adapters,

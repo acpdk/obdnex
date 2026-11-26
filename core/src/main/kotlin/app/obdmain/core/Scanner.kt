@@ -102,6 +102,8 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
 
     suspend fun battery() = mutex.withLock { voltage() }
 
+    suspend fun fuel() = mutex.withLock { elm.request("0151").firstOrNull()?.getOrNull(1)?.let(::fuelType) }
+
     suspend fun misfires(): Map<Int, Int>? = mutex.withLock {
         if (!elm.can) return null
         val cylinders = supported("06").filter { it in MISFIRE_CYLINDERS }

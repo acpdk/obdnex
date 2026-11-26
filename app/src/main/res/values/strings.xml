@@ -114,6 +114,8 @@
     </plurals>
     <string name="template_standard">Standard</string>
     <string name="template_mixture">Fuel mixture</string>
+    <string name="template_economy">Economy</string>
+    <string name="template_workshop">Workshop</string>
     <string name="template_temperatures">Temperatures</string>
     <string name="template_driving">Driving</string>
     <string name="template_diesel">Diesel</string>
@@ -340,6 +342,7 @@
     <string name="change_scans">Quick and full scans, with Faults, Modules and Data tabs and a progress percentage.</string>
     <string name="change_codes">Freeze frames and an offline trouble code lookup with causes, symptoms and repairs.</string>
     <string name="change_live">Live data as gauges or charts, with templates, quick sensor search and CSV export.</string>
+    <string name="change_derived">Calculated values: fuel use and economy, boost, total fuel trim, air-fuel ratio, volumetric efficiency, torque, power and more.</string>
     <string name="change_drive">Guided drive tests for mixture, oxygen sensors, thermostat, air flow, charging and misfires.</string>
     <string name="change_profiles">Optional vehicle profiles with history, scan comparisons and backups.</string>
     <string name="change_adapters">ELM327 adapters over Bluetooth, Bluetooth LE, Wi-Fi and USB.</string>

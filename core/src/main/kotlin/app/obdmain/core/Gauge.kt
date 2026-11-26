@@ -67,6 +67,18 @@ private val GAUGES = mapOf(
     BATTERY to Gauge(GaugeKind.Bar, 10f, 16f, warn = 14.8f, danger = 15.5f, low = 12f),
     "FLI" to Gauge(GaugeKind.Bar, 0f, 100f, low = 15f),
     "FUEL_RATE" to Gauge(GaugeKind.Dial, 0f, 30f),
+    "C_FUEL" to Gauge(GaugeKind.Dial, 0f, 30f),
+    "C_ECONOMY" to Gauge(GaugeKind.Bar, 0f, 30f, warn = 15f),
+    "C_BOOST" to Gauge(GaugeKind.Bar, -100f, 200f),
+    "C_BOOST_DEV" to Gauge(GaugeKind.Center, -50f, 50f, warn = 20f, danger = 40f),
+    "C_RAIL_DEV" to Gauge(GaugeKind.Center, -10000f, 10000f, warn = 3000f, danger = 6000f),
+    "C_TRIM1" to TRIM,
+    "C_TRIM2" to TRIM,
+    "C_AFR" to Gauge(GaugeKind.Bar, 10f, 20f),
+    "C_VE" to Gauge(GaugeKind.Bar, 0f, 120f, low = 70f),
+    "C_TORQUE" to Gauge(GaugeKind.Dial, 0f, 500f),
+    "C_POWER" to Gauge(GaugeKind.Dial, 0f, 200f),
+    "C_IAT_RISE" to Gauge(GaugeKind.Bar, 0f, 60f, warn = 30f),
 )
 
 private val PATTERNS = listOf(
