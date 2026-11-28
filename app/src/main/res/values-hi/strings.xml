@@ -168,6 +168,21 @@
     <string name="clear_codes_title">फॉल्ट कोड मिटाएँ?</string>
     <string name="clear_codes_warning">इससे इंजन लाइट बंद हो जाती है और कोड व फ़्रीज़ फ़्रेम मिट जाते हैं। रेडीनेस मॉनिटर फिर से शुरू होते हैं, इसलिए कुछ देर चलाने तक गाड़ी इंस्पेक्शन पास नहीं कर पाएगी। अगर फॉल्ट अब भी है, तो कोड वापस आ जाएगा।</string>
     <string name="clear_codes_understood">मैंने कोड नोट कर लिए हैं और मैं समझता/समझती हूँ कि मॉनिटर रीसेट हो जाएँगे</string>
+    <string name="clear_done_title">कोड मिटा दिए गए</string>
+    <string name="clear_done_text">वाहन ने मिटाने की पुष्टि की।</string>
+    <string name="clear_partial_title">सब कुछ नहीं मिटा</string>
+    <string name="clear_partial_text">कुछ कोड अभी भी हैं। नीचे विवरण देखें।</string>
+    <string name="clear_failed_title">कोड नहीं मिटे</string>
+    <string name="clear_failed_text">वाहन ने मिटाने का अनुरोध स्वीकार नहीं किया। नीचे विवरण देखें।</string>
+    <string name="clear_obd">इंजन (OBD)</string>
+    <string name="clear_silent">मिटाने के अनुरोध का कोई जवाब नहीं मिला।</string>
+    <string name="clear_reason_conditions">अभी अस्वीकार किया गया। इंजन बंद करें, इग्निशन चालू रखें और फिर से कोशिश करें।</string>
+    <string name="clear_reason_tool">यह मॉड्यूल अपने कोड सिर्फ़ डीलर टूल से मिटाने देता है।</string>
+    <string name="clear_reason_unsupported">यह मॉड्यूल इस तरह कोड मिटाने का समर्थन नहीं करता।</string>
+    <string name="clear_reason_pending">मॉड्यूल ने समय पर पुष्टि नहीं की। जाँचने के लिए फिर से स्कैन करें।</string>
+    <string name="clear_reason_other">अस्वीकार (कोड 0x%1$02X)।</string>
+    <string name="clear_codes_back">कुछ कोड तुरंत लौट आए, यानी खराबी अभी भी है। दोबारा मिटाने से पहले उसे ठीक करें।</string>
+    <string name="clear_codes_permanent">स्थायी कोड किसी टूल से नहीं मिटते। खराबी ठीक होने के बाद कुछ यात्राओं में ये अपने आप हट जाते हैं।</string>
 
     <string name="no_freeze_frame">कोई फ़्रीज़ फ़्रेम सेव नहीं है।</string>
     <string name="freeze_frame_for">इसके साथ सेव हुआ</string>

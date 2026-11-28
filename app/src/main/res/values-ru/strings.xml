@@ -172,6 +172,21 @@
     <string name="clear_codes_title">Сбросить коды ошибок?</string>
     <string name="clear_codes_warning">Лампа Check Engine погаснет, а коды и стоп-кадры будут стёрты. Мониторы готовности начнут работу заново, поэтому автомобиль может не пройти техосмотр, пока не проедет некоторое время. Если неисправность осталась, код появится снова.</string>
     <string name="clear_codes_understood">Я записал(а) коды и понимаю, что мониторы будут сброшены</string>
+    <string name="clear_done_title">Коды стёрты</string>
+    <string name="clear_done_text">Автомобиль подтвердил стирание.</string>
+    <string name="clear_partial_title">Стёрто не всё</string>
+    <string name="clear_partial_text">Некоторые коды остались. Подробности ниже.</string>
+    <string name="clear_failed_title">Коды не стёрты</string>
+    <string name="clear_failed_text">Автомобиль не принял стирание. Подробности ниже.</string>
+    <string name="clear_obd">Двигатель (OBD)</string>
+    <string name="clear_silent">Нет ответа на запрос стирания.</string>
+    <string name="clear_reason_conditions">Сейчас отклонено. Заглушите двигатель, оставьте зажигание включённым и повторите.</string>
+    <string name="clear_reason_tool">Этот блок разрешает стирать коды только дилерским сканером.</string>
+    <string name="clear_reason_unsupported">Этот блок не поддерживает стирание кодов таким способом.</string>
+    <string name="clear_reason_pending">Блок не подтвердил вовремя. Повторите сканирование, чтобы проверить.</string>
+    <string name="clear_reason_other">Отклонено (код 0x%1$02X).</string>
+    <string name="clear_codes_back">Некоторые коды сразу вернулись, значит неисправность осталась. Устраните её, прежде чем стирать снова.</string>
+    <string name="clear_codes_permanent">Постоянные коды нельзя стереть сканером. Они исчезают сами после нескольких поездок, когда неисправность устранена.</string>
 
     <string name="no_freeze_frame">Стоп-кадр не сохранён.</string>
     <string name="freeze_frame_for">Сохранён вместе с</string>

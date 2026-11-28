@@ -18,6 +18,7 @@ fun QuickScanScreen(onBack: () -> Unit, onCode: (String) -> Unit) {
     }
     var tab by rememberSaveable { mutableStateOf(ScanTab.Faults) }
     ReadScreen(R.string.quick_scan, model, onBack) { (scan, titles) ->
-        quickScanReport(scan, titles, onCode, tab, { tab = it }) { model.act { clearCodes() } }
+        quickScanReport(scan, titles, onCode, tab, { tab = it }) { model.clear(emptyList()) }
     }
+    ClearResult(model) { it.codes }
 }

@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.obdmain.ObdApplication
 import app.obdmain.connection.Connection
+import app.obdmain.core.ClearReply
+import app.obdmain.core.Module
 import app.obdmain.core.OnProgress
 import app.obdmain.core.Progress
 import app.obdmain.core.Scanner
@@ -39,12 +41,25 @@ class ReadViewModel<T>(private val connection: Connection, private val read: sus
         }
     }
 
-    fun act(action: suspend Scanner.() -> Unit) {
+    private val _cleared = MutableStateFlow<List<ClearReply>?>(null)
+    val cleared = _cleared.asStateFlow()
+
+    fun clear(modules: List<Module>) {
         viewModelScope.launch {
             _progress.value = null
             _state.value = Load.Loading
-            if (connection.read(action) == null) _state.value = Load.Failed else refresh()
+            val replies = connection.read { clearCodes(modules) }
+            if (replies == null) {
+                _state.value = Load.Failed
+                return@launch
+            }
+            _cleared.value = replies
+            refresh()
         }
+    }
+
+    fun dismissCleared() {
+        _cleared.value = null
     }
 }
 

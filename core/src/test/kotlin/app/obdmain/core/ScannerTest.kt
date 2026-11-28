@@ -92,7 +92,62 @@ class ScannerTest {
 
     @Test
     fun clearsCodes() {
-        assertTrue(runBlocking { connected().clearCodes() })
+        val replies = runBlocking { connected().clearCodes() }
+        assertEquals(listOf(ClearReply(Module("7E8", ModuleRole.Engine), ClearOutcome.Cleared)), replies)
+    }
+
+    @Test
+    fun rejectedClearKeepsTheReason() {
+        val replies = runBlocking { connected(CAN_CAR + ("H04" to "7E8037F0422")).clearCodes() }
+        assertEquals(listOf(ClearReply(Module("7E8", ModuleRole.Engine), ClearOutcome.Rejected, 0x22)), replies)
+        assertEquals(ClearReason.Conditions, clearReason(replies.single().reason))
+    }
+
+    @Test
+    fun clearWithoutAnswerIsReported() {
+        val replies = runBlocking { connected(CAN_CAR - "H04").clearCodes() }
+        assertEquals(listOf(ClearReply(null, ClearOutcome.Silent)), replies)
+    }
+
+    @Test
+    fun clearReadsNegativeRepliesWithoutHeaders() {
+        val replies = mapOf("ATWS" to "ELM327 v1.5", "STI" to "?", "ATDPN" to "A3", "0100" to "4100BE3FA813", "04" to "7F0422")
+        assertEquals(listOf(ClearReply(null, ClearOutcome.Rejected, 0x22)), runBlocking { connected(replies).clearCodes() })
+    }
+
+    @Test
+    fun clearsModulesFoundInTheFullScan() {
+        val replies = CAN_CAR + mapOf(
+            "H3E00" to "77A027E00",
+            "H19020D" to "77A075902FF04200D08",
+            "H14FFFFFF" to "77A037F1478\n77A0154",
+        )
+        val sent = mutableListOf<String>()
+        val adapter = FakeAdapter(replies)
+        val scanner = Scanner(object : ObdTransport by adapter {
+            override suspend fun send(command: String) = adapter.send(command).also { sent += command }
+        }, catalog)
+        val result = runBlocking {
+            scanner.connect()
+            val scan = scanner.fullScan(listOf("710"))
+            scanner.clearCodes(scan.codes.mapNotNull { it.module })
+        }
+        val module = Module("77A", ModuleRole.Other, "710")
+        assertTrue(ClearReply(module, ClearOutcome.Cleared) in result)
+        assertEquals(1, result.count { it.module?.id == "7E8" })
+        assertTrue("ATSTFF" in sent)
+        assertEquals("ATFCSH710", sent[sent.indexOf("14FFFFFF") - 3])
+    }
+
+    @Test
+    fun moduleRefusalNamesTheModule() {
+        val replies = CAN_CAR + mapOf("H3E00" to "77A027E00", "H19020D" to "77A075902FF04200D08", "H14FFFFFF" to "77A037F1433")
+        val result = runBlocking {
+            val scanner = connected(replies)
+            scanner.clearCodes(scanner.fullScan(listOf("710")).codes.mapNotNull { it.module })
+        }
+        assertEquals(ClearReply(Module("77A", ModuleRole.Other, "710"), ClearOutcome.Rejected, 0x33), result.last())
+        assertEquals(ClearReason.Tool, clearReason(0x33))
     }
 
     @Test

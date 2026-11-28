@@ -36,9 +36,11 @@ class Elm327(private val transport: ObdTransport) {
 
     suspend fun request(command: String): List<List<Int>> {
         val reply = "%02X".format(command.take(2).toInt(16) + POSITIVE)
-        return messages(lines(command)).filter { it.startsWith(reply) }.mapNotNull { message ->
-            message.drop(2).chunked(2).map { it.toIntOrNull(16) ?: return@mapNotNull null }
-        }
+        return replies(command).filter { it.firstOrNull() == reply.toInt(16) }.map { it.drop(1) }
+    }
+
+    suspend fun replies(command: String): List<List<Int>> = messages(lines(command)).mapNotNull { message ->
+        message.chunked(2).map { it.toIntOrNull(16) ?: return@mapNotNull null }.takeIf { it.isNotEmpty() }
     }
 
     suspend fun frames(command: String) = isoTp(lines(command), idLength)

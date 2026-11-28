@@ -25,7 +25,7 @@ async def run(options):
     if options.gears:
         vehicle.ratios = tuple(float(ratio) for ratio in options.gears.split(','))
     drive = Drive(options.scenario, options.style, vehicle, noise=options.gps_noise, surface=options.surface, outside=options.outside, shuttle=options.shuttle, reach=options.reach, hop=options.hop)
-    adapter = Adapter(drive, options.silent or (), options.lag / 1000, options.outage, options.speedo, options.chip, bus(options.bus))
+    adapter = Adapter(drive, options.silent or (), options.lag / 1000, options.outage, options.speedo, options.chip, bus(options.bus), options.refuse_clear)
     server = await asyncio.start_server(adapter.serve, options.listen, options.port)
     console = None
     if not options.no_emulator:
@@ -84,6 +84,7 @@ parser.add_argument('--speed', type=float, default=1, help='run time faster than
 parser.add_argument('--gears', help='rpm per km/h of each gear, first gear first')
 parser.add_argument('--atmospheric', action='store_true', help='no turbo')
 parser.add_argument('--fault', action='append', help='a stored fault code, such as P0301; repeat for more')
+parser.add_argument('--refuse-clear', action='store_true', help='turn down every request to clear the codes, as a car does with the engine running')
 parser.add_argument('--silent', action='append', help='a sensor the car claims but never answers, such as 5C')
 parser.add_argument('--chip', help='answer as an STN adapter with this identity, such as "STN1110 v4.2.0"; a plain ELM327 otherwise')
 parser.add_argument('--bus', help='broadcast wheel speeds, steering, brake and revs as this entry of can.json does, such as vw_mqb; nothing is broadcast otherwise, as behind a gateway')

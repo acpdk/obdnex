@@ -24,8 +24,9 @@ fun FullScanScreen(onBack: () -> Unit, onCode: (String) -> Unit) {
     }
     var tab by rememberSaveable { mutableStateOf(ScanTab.Faults) }
     ReadScreen(R.string.full_scan, model, onBack, actions = { ShareReport(it) }) { (scan, titles) ->
-        fullScanReport(scan, titles, onCode, tab, { tab = it }) { model.act { clearCodes() } }
+        fullScanReport(scan, titles, onCode, tab, { tab = it }) { model.clear(scan.codes.mapNotNull { it.module }) }
     }
+    ClearResult(model) { it.codes }
 }
 
 @Composable

@@ -176,6 +176,21 @@
     <string name="clear_codes_title">مسح رموز الأعطال؟</string>
     <string name="clear_codes_warning">سيؤدي هذا إلى إطفاء لمبة المحرك ومسح الرموز واللقطات المجمّدة. ستبدأ أجهزة مراقبة الجاهزية من جديد، لذا قد لا تجتاز السيارة الفحص الدوري حتى تُقاد لفترة. إذا كان العطل لا يزال موجودًا فسيعود الرمز.</string>
     <string name="clear_codes_understood">لقد دوّنت الرموز وأفهم أن أجهزة المراقبة ستُعاد تهيئتها</string>
+    <string name="clear_done_title">تم مسح الرموز</string>
+    <string name="clear_done_text">أكدت السيارة عملية المسح.</string>
+    <string name="clear_partial_title">لم يُمسح كل شيء</string>
+    <string name="clear_partial_text">لا تزال بعض الرموز موجودة. راجع التفاصيل أدناه.</string>
+    <string name="clear_failed_title">لم تُمسح الرموز</string>
+    <string name="clear_failed_text">لم تقبل السيارة عملية المسح. راجع التفاصيل أدناه.</string>
+    <string name="clear_obd">المحرك (OBD)</string>
+    <string name="clear_silent">لا يوجد رد على طلب المسح.</string>
+    <string name="clear_reason_conditions">مرفوض الآن. أطفئ المحرك واترك مفتاح التشغيل في وضع التشغيل ثم أعد المحاولة.</string>
+    <string name="clear_reason_tool">هذه الوحدة لا تسمح بمسح رموزها إلا بجهاز الوكالة.</string>
+    <string name="clear_reason_unsupported">هذه الوحدة لا تدعم مسح الرموز بهذه الطريقة.</string>
+    <string name="clear_reason_pending">لم تؤكد الوحدة في الوقت المناسب. افحص مرة أخرى للتحقق.</string>
+    <string name="clear_reason_other">مرفوض (الرمز 0x%1$02X).</string>
+    <string name="clear_codes_back">عادت بعض الرموز فورًا، أي أن العطل لا يزال موجودًا. أصلحه قبل المسح مرة أخرى.</string>
+    <string name="clear_codes_permanent">لا يمكن مسح الرموز الدائمة بأي جهاز. تختفي من تلقاء نفسها بعد بضع رحلات بمجرد إصلاح العطل.</string>
 
     <string name="no_freeze_frame">لا توجد لقطة مجمّدة مخزّنة.</string>
     <string name="freeze_frame_for">مخزّنة مع</string>

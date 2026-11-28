@@ -16,7 +16,7 @@ def fault(code):
 
 class Adapter:
 
-    def __init__(self, drive, silent=(), lag=0.0, outage=None, speedo=1.0, chip=None, bus=None):
+    def __init__(self, drive, silent=(), lag=0.0, outage=None, speedo=1.0, chip=None, bus=None, refuse=False):
         self.chip = chip
         self.bus = bus or []
         self.raw = False
@@ -29,6 +29,7 @@ class Adapter:
         self.headers = False
         self.header = FUNCTIONAL
         self.cleared = False
+        self.refuse = refuse
         self.pids = {
             '04': lambda car: f'{round(car.load * 2.55):02X}',
             '05': lambda car: f'{round(car.coolant) + 40:02X}',
@@ -147,9 +148,11 @@ class Adapter:
             return '4700'
         if command == '0A':
             return '4A00'
-        if command == '04':
+        if command in ('04', '14FFFFFF'):
+            if self.refuse:
+                return f'7F{command[:2]}22'
             self.cleared = True
-            return '44'
+            return '44' if command == '04' else '54'
         if command == '0902':
             return '490201' + text(car.vehicle.vin)
         if command == '0904':
