@@ -11,7 +11,7 @@ Desarrolla la fase 6 de `PLAN.md` y la fase 7 de `SERVER_PLAN.md`. El objetivo e
 | App | `versionCode 1`, `versionName 0.1.0`, `minSdk 26`, `targetSdk 37`. Release con R8 y `shrinkResources`. Firma leída de `keystore.properties` (fuera de git) |
 | Permisos | Bluetooth clásico y BLE (`BLUETOOTH_SCAN` con `neverForLocation`), USB host, `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_LOCAL_NETWORK`. **Sin ubicación** |
 | Privacidad | Envío anónimo opt-in, apagado por defecto. Copia de seguridad de Android desactivada. Pantalla "Shared data". Enlace a la política solo si `obdnex.privacy` está definido |
-| Identificador | `applicationId = "app.obdmain"`, sin nada subido a Play. **Se decide antes de la primera subida y luego no se puede cambiar** |
+| Identificador | `com.acpdk.obdnex` (PR del cambio de nombre), sin nada subido a Play. Es permanente desde la primera subida |
 | Servidor | Rust + Postgres + Cloudflare Tunnel en `compose.yml`. Usuario y base de datos de Postgres todavía `obdmain` |
 | Repo | CI de GitHub Actions falla al instante (probablemente límite de gasto o facturación). 4 PR de Dependabot abiertos. `screenshots/` todavía muestra "OBD Main" |
 
@@ -19,19 +19,19 @@ Desarrolla la fase 6 de `PLAN.md` y la fase 7 de `SERVER_PLAN.md`. El objetivo e
 
 | Decisión | Recomendación | Por qué |
 |---|---|---|
-| `applicationId` definitivo | Uno ligado a un dominio que controles, por ejemplo `com.acpdk.obdnex` | Es permanente en Play. El `namespace` y el paquete Kotlin `app.obdmain` pueden seguir como están: no se ven y no tienen por qué coincidir |
+| ✓ `applicationId` definitivo | **Decidido:** `com.acpdk.obdnex` | Es permanente en Play. El `namespace` y el paquete Kotlin `app.obdmain` pueden seguir como están: no se ven y no tienen por qué coincidir |
 | Tipo de cuenta de Play Console | Personal si no hay empresa; organización si ya tienes una con D-U-N-S | Las cuentas personales nuevas necesitan la prueba cerrada de 12 testers × 14 días antes de pedir producción. Las de organización no, pero piden D-U-N-S y más verificación |
 | Servidor en la primera versión | Sí, encendido desde la prueba cerrada | Los testers ya generan datos reales y el formulario de Data safety se rellena una vez. Alternativa más simple: v1.0 sin servidor (`obdnex.server` vacío), "no se recogen datos", y el servidor en v1.1 con nueva declaración |
 | Botón de Patreon en la build de Play | No en la v1.0 (`obdnex.patreon` vacío). Dejar solo el enlace a acpdk.com y la lista de Supporters | La política de pagos de Play puede ver un botón de apoyo económico dentro de la app como pago fuera de Google Play Billing. La config ya permite quitarlo sin tocar código |
 | Estado DSA (UE) | "Non-trader" mientras no haya ingresos; revisar si Patreon se considera actividad comercial | Play lo pide para publicar en la UE. Si eres "trader", se muestran públicamente dirección, teléfono y correo |
-| Dominio del API y de la política | Por ejemplo `api.obdnex.app` o `obdnex.acpdk.com/api`, y la política en `acpdk.com/obdnex/privacy` | La URL del servidor queda compilada en la app; cambiarla luego obliga a otra versión |
+| ✓ Dominio, web y contacto | **Decidido:** `obdnex.com` (pendiente de comprar). Política en `https://obdnex.com/privacy`, términos en `https://obdnex.com/terms`, contacto `obdnex@acpdk.com`. Web y textos legales en inglés, con los mismos datos del responsable que acpdk.com. Para el API se propone `api.obdnex.com` | La URL del servidor y la de la política quedan compiladas en la app; cambiarlas luego obliga a otra versión. **Comprar el dominio es el primer paso pendiente** |
 
 ## 1. Dejar el repo listo
 
 1. Fusionar el PR del cambio de nombre y regenerar `screenshots/` con el comando del README (ya con "ObdNex").
 2. Arreglar GitHub Actions: revisar en *Settings → Billing and plans* el límite de gasto o el método de pago. Si el repo es privado, los minutos gratis son limitados; hacerlo público los quita.
 3. Con el CI en verde, revisar y fusionar los 4 PR de Dependabot uno a uno.
-4. Renombrar en `server/compose.yml` el usuario y la base de datos de Postgres a `obdnex`. Si ya hay un volumen con datos, usar `ALTER ROLE ... RENAME` y `ALTER DATABASE ... RENAME` en lugar de recrearlo.
+4. Renombrar en `server/compose.yml` el usuario y la base de datos de Postgres a `obdnex`. El servidor aún no está desplegado, así que basta con cambiar el nombre; no hay volumen que migrar.
 5. Añadir al CI un job que construya `:app:bundleRelease` sin firmar y corra `:app:lintRelease`, para que R8 y las reglas de minificación se comprueben en cada PR.
 
 ## 2. Build de release y firma
@@ -48,9 +48,9 @@ Desarrolla la fase 6 de `PLAN.md` y la fase 7 de `SERVER_PLAN.md`. El objetivo e
 
 ### Política de privacidad (obligatoria)
 
-Página web pública, en HTML (no PDF), sin bloqueo por país, con el mismo nombre de desarrollador que la ficha de Play. Se enlaza en Play Console y dentro de la app (`-Pobdnex.privacy=<url>`). Debe cubrir, en lenguaje claro y basándose en `PLAN.md` §6b:
+Página web pública en `https://obdnex.com/privacy`, en inglés, en HTML (no PDF), sin bloqueo por país, con el mismo nombre de desarrollador que la ficha de Play y los mismos datos del responsable que acpdk.com. Se enlaza en Play Console y dentro de la app (`-Pobdnex.privacy=https://obdnex.com/privacy`). Los términos de uso van en `https://obdnex.com/terms`. Debe cubrir, en lenguaje claro y basándose en `PLAN.md` §6b:
 
-- **Quién responde:** nombre o entidad y un correo de contacto (`obdnex.contact`).
+- **Quién responde:** los mismos datos que acpdk.com y el correo `obdnex@acpdk.com` (`obdnex.contact`).
 - **Permisos y para qué:**
   - Bluetooth y Bluetooth LE: solo para encontrar y conectar el adaptador OBD. La búsqueda se declara como `neverForLocation`, así que la app **no obtiene la ubicación**.
   - Red local y Wi-Fi: para adaptadores Wi-Fi.
@@ -65,7 +65,7 @@ Página web pública, en HTML (no PDF), sin bloqueo por país, con el mismo nomb
 - **Derechos:** desactivar el envío en cualquier momento, borrar los datos locales con "Delete all data", y por qué lo ya enviado no se puede borrar (no se puede identificar).
 - **Edad:** público 18+.
 
-Conviene publicarla también en los idiomas principales de la app (al menos inglés y español).
+La versión de referencia es la inglesa. Las traducciones son opcionales y, si se añaden, deben indicar que en caso de duda prevalece el inglés.
 
 ### Otros textos
 
@@ -84,7 +84,7 @@ Siguiendo `server/README.md`, con lo que falta para producción:
 5. Monitorización mínima: comprobación externa de `/v1/knowledge` cada 5 minutos (Uptime Kuma, Better Stack o similar) con aviso por correo, y alerta de disco.
 6. Ejecutar la ontología con el LLM y aprobar los componentes, para que "What fixed it?" tenga lista en la primera versión.
 7. Prueba de carga sencilla de `POST /v1/reports` (por ejemplo con `oha`) para validar el límite por IP y el tamaño de lote.
-8. Compilar la app de release con `-Pobdnex.server=https://<dominio> -Pobdnex.contact=<correo> -Pobdnex.privacy=<url>` y comprobar un envío real de extremo a extremo.
+8. Compilar la app de release con `-Pobdnex.server=https://api.obdnex.com -Pobdnex.contact=obdnex@acpdk.com -Pobdnex.privacy=https://obdnex.com/privacy` y comprobar un envío real de extremo a extremo.
 
 ## 5. Play Console: cuenta y app
 
@@ -94,7 +94,7 @@ Siguiendo `server/README.md`, con lo que falta para producción:
 
 | Sección | Respuesta |
 |---|---|
-| Privacy policy | La URL del paso 3 |
+| Privacy policy | `https://obdnex.com/privacy` |
 | Ads | No contiene anuncios |
 | App access | Todo accesible sin cuenta. Añadir una nota para revisión: sin adaptador OBD solo se ven Code lookup, perfiles e historial; indicar que existe un simulador si lo piden |
 | Content rating (IARC) | Cuestionario: utilidad, sin contenido sensible. Saldrá PEGI 3 / Everyone |
@@ -133,7 +133,7 @@ No hay permisos que requieran formulario propio (ubicación, SMS, accesibilidad,
 | Capturas de teléfono | 2–8, de 320 a 3.840 px, 9:16 | `screenshots/` regeneradas tras el cambio de nombre. Elegir 6–8: Home, Quick scan, Full scan, Live cards, Live charts, Code lookup, Drive test, Settings |
 | Capturas de tablet (7" y 10") | Recomendadas | Añadir una configuración de tablet a `Screenshots` de Roborazzi |
 | Categoría | Auto & Vehicles | |
-| Contacto | Correo obligatorio; web acpdk.com | |
+| Contacto | `obdnex@acpdk.com`; web `https://obdnex.com` | |
 | Fichas traducidas | Opcional | Los 17 idiomas de la app; empezar por es, pt-BR, de, fr, it |
 
 Antes de fijar el nombre, buscar "ObdNex" en Play y en registros de marcas (EUIPO, USPTO) para evitar choques.
@@ -173,8 +173,8 @@ Antes de fijar el nombre, buscar "ObdNex" en Play y en registros de marcas (EUIP
 
 | Semana | Trabajo |
 |---|---|
-| 1 | §0 decisiones. Crear la cuenta de Play (en paralelo, por la verificación). §1 repo: rename, CI, Dependabot, compose. §2 keystore y release probado |
-| 2 | §3 política publicada. §4 servidor desplegado con backups y monitorización. §5 *App content* y Data safety. §6 ficha y recursos. Subida a prueba interna |
+| 1 | §0 decisiones pendientes y compra de `obdnex.com`. Crear la cuenta de Play (en paralelo, por la verificación). §1 repo: rename, CI, Dependabot, compose. §2 keystore y release probado |
+| 2 | §3 web de obdnex.com con privacidad y términos publicados. §4 servidor desplegado con backups y monitorización. §5 *App content* y Data safety. §6 ficha y recursos. Subida a prueba interna |
 | 3–4 | §7 prueba cerrada de 14 días, con correcciones sobre la marcha |
 | 5 | Solicitud de producción, revisión de Google y lanzamiento escalonado |
 
