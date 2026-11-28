@@ -1,0 +1,29 @@
+---
+import { siteName } from "#src/core/brand.ts";
+import { type Locale, localeParams } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { localePath } from "#src/core/seo/urls.ts";
+import Seal from "#src/core/ui/Seal.astro";
+import Base from "#src/layouts/Base.astro";
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.locale as Locale;
+const t = messages(locale);
+---
+
+<Base
+  locale={locale}
+  title={`${t.notfound_title} · ${siteName}`}
+  description={t.notfound_description}
+  path={localePath(locale, "404")}
+  alternates={{}}
+  noindex
+>
+  <div class="frame notfound"><div class="empty">
+    <Seal />
+    <h1>{t.notfound_title}</h1>
+    <p>{t.notfound_description}</p>
+    <div class="row"><a href={localePath(locale)} class="btn btn-primary">{t.notfound_back}</a></div>
+  </div></div>
+</Base>

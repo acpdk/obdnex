@@ -1,0 +1,104 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+(security) {
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests"
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-site
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+	}
+}
+
+(types) {
+	@text path *.txt
+	header @text Content-Type "text/plain; charset=utf-8"
+	@xml path *.xml
+	header @xml Content-Type "application/xml; charset=utf-8"
+	@markdown path *.md
+	header @markdown Content-Type "text/markdown; charset=utf-8"
+	@manifest path *.webmanifest
+	header @manifest Content-Type "application/manifest+json"
+	@rules path /speculation-rules.json
+	header @rules Content-Type "application/speculationrules+json"
+	@woff2 path *.woff2
+	header @woff2 Content-Type font/woff2
+}
+
+:{$PORT:8080} {
+	header -Server
+	root * {$SITE_ROOT:/srv}
+
+	route {
+		@unsafe not method GET HEAD
+		handle @unsafe {
+			header Allow "GET, HEAD"
+			header Cache-Control no-store
+			respond 405
+		}
+
+		@apex host {$APEX_HOST:example.com}
+		handle @apex {
+			redir https://{$SITE_HOST:www.example.com}{uri} 301
+		}
+
+		handle / {
+			header Vary Accept-Language
+			header Cache-Control "private, no-store"
+			redir * /en/ 302
+		}
+
+		# Short, stable links used by the app and the Play Console listing.
+		redir /privacy /en/legal/privacy/ 301
+		redir /terms /en/legal/terms/ 301
+		redir /legal /en/legal/notice/ 301
+
+		@index path_regexp index ^(.*/)index\.html$
+		handle @index {
+			redir {re.index.1} 308
+		}
+
+		handle /_astro/* {
+			import security
+			header >Cache-Control "public, max-age=31536000, immutable"
+			file_server {
+				precompressed br gzip
+			}
+		}
+
+		handle {
+			import security
+			import types
+			header >Cache-Control "public, max-age=0, must-revalidate"
+			header >CDN-Cache-Control "max-age=300, stale-while-revalidate=86400"
+			header Speculation-Rules "\"/speculation-rules.json\""
+			file_server {
+				precompressed br gzip
+			}
+		}
+	}
+
+	handle_errors 404 {
+		import security
+		header -Server
+		header -Speculation-Rules
+		header Content-Type "text/html; charset=utf-8"
+		header Cache-Control "public, max-age=0, must-revalidate"
+		header CDN-Cache-Control "max-age=60"
+		rewrite /en/404/index.html
+		file_server {
+			precompressed br gzip
+		}
+	}
+
+	handle_errors {
+		header -Server
+		header Cache-Control no-store
+		respond "{err.status_code} {err.status_text}"
+	}
+}

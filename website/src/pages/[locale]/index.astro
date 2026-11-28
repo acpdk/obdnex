@@ -1,0 +1,36 @@
+---
+import Home from "#src/app/Home.astro";
+import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
+import { type Locale, localeParams, locales } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { faqPage, mobileApplication, organization, webPage, website } from "#src/core/seo/schema.ts";
+import { absolute, alternatesFor, localePath } from "#src/core/seo/urls.ts";
+import Base from "#src/layouts/Base.astro";
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.locale as Locale;
+const t = messages(locale);
+const origin = Astro.site ?? Astro.url;
+const path = localePath(locale);
+const url = absolute(origin, path);
+const title = t.product_title;
+const graph = [
+  organization(origin),
+  website(origin, locale),
+  webPage(origin, { url, name: title, description: t.product_description, locale }),
+  mobileApplication(origin, {
+    name: siteName,
+    description: t.product_description,
+    locale,
+    features: t.product_features.map((feature) => feature.title),
+    ...(site.links.googlePlay === undefined ? {} : { store: site.links.googlePlay }),
+  }),
+  faqPage(url, t.product_faq),
+];
+---
+
+<Base locale={locale} title={title} description={t.product_description} path={path} alternates={alternatesFor(locales, "")} graph={graph}>
+  <Home locale={locale} />
+</Base>

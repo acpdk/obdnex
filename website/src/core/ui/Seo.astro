@@ -1,0 +1,73 @@
+---
+import { SITE_INDEXABLE } from "astro:env/server";
+import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
+import { type Locale, locales, ogLocales } from "#src/core/i18n/locales.ts";
+import { serialize } from "#src/core/seo/schema.ts";
+import { type Alternates, absolute, xDefault } from "#src/core/seo/urls.ts";
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  path: string;
+  alternates: Alternates;
+  type?: "website" | "article";
+  image?: { src: string; alt: string; width: number; height: number };
+  published?: Date;
+  modified?: Date;
+  noindex?: boolean;
+  graph?: readonly Record<string, unknown>[];
+  markdown?: string;
+}
+
+const {
+  locale,
+  title,
+  description,
+  path,
+  alternates,
+  type = "website",
+  image = { src: "/og.png", alt: siteName, width: 1200, height: 630 },
+  published,
+  modified,
+  noindex = false,
+  graph = [],
+  markdown,
+} = Astro.props;
+
+const origin = Astro.site ?? new URL(Astro.url.origin);
+const canonical = absolute(origin, path);
+const indexable = SITE_INDEXABLE && !noindex;
+const fallback = xDefault(alternates);
+const languages = locales.flatMap((code) => {
+  const href = alternates[code];
+  return href === undefined ? [] : [{ code, href: absolute(origin, href) }];
+});
+const otherLocales = languages.filter((language) => language.code !== locale);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={indexable ? "index, follow, max-image-preview:large, max-snippet:-1" : "noindex, nofollow"} />
+<link rel="canonical" href={canonical} />
+{languages.map((language) => <link rel="alternate" hreflang={language.code} href={language.href} />)}
+{fallback !== undefined && <link rel="alternate" hreflang="x-default" href={absolute(origin, fallback)} />}
+{markdown !== undefined && <link rel="alternate" type="text/markdown" href={absolute(origin, markdown)} />}
+{!site.ai.training && <meta name="tdm-reservation" content="1" />}
+<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={ogLocales[locale]} />
+{otherLocales.map((language) => <meta property="og:locale:alternate" content={ogLocales[language.code]} />)}
+<meta property="og:image" content={absolute(origin, image.src)} />
+<meta property="og:image:width" content={String(image.width)} />
+<meta property="og:image:height" content={String(image.height)} />
+<meta property="og:image:alt" content={image.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+{published !== undefined && <meta property="article:published_time" content={published.toISOString()} />}
+{modified !== undefined && <meta property="article:modified_time" content={modified.toISOString()} />}
+{graph.length > 0 && <script is:inline type="application/ld+json" set:html={serialize(graph)} />}

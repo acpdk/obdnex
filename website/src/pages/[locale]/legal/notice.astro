@@ -1,0 +1,78 @@
+---
+import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
+import { type Locale, localeParams, locales } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { breadcrumbs, organization, webPage } from "#src/core/seo/schema.ts";
+import { absolute, alternatesFor, localePath } from "#src/core/seo/urls.ts";
+import Breadcrumbs from "#src/core/ui/Breadcrumbs.astro";
+import Base from "#src/layouts/Base.astro";
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.locale as Locale;
+const t = messages(locale);
+const origin = Astro.site ?? Astro.url;
+const path = localePath(locale, "legal/notice");
+const url = absolute(origin, path);
+const { organization: org } = site;
+const address = org.address;
+const country =
+  address === undefined
+    ? ""
+    : (new Intl.DisplayNames([locale], { type: "region" }).of(address.country) ?? address.country);
+const optional = (label: string, value: string | undefined) => (value === undefined ? [] : [{ label, value }]);
+const rows: { label: string; value: string; href?: string }[] = [
+  { label: t.notice_owner, value: org.legalName },
+  ...optional(t.notice_tax_id, org.taxId),
+  ...optional(t.notice_registry, org.registry),
+  ...optional(
+    t.notice_address,
+    address === undefined
+      ? undefined
+      : `${address.street}, ${address.postalCode} ${address.locality}, ${address.region}, ${country}`,
+  ),
+  { label: t.notice_email, value: org.email, href: `mailto:${org.email}` },
+  ...(org.phone === undefined ? [] : [{ label: t.notice_phone, value: org.phone, href: `tel:${org.phone}` }]),
+  ...(site.links.developer === undefined
+    ? []
+    : [{ label: t.notice_developer, value: site.links.developer.url.replace(/^https?:\/\//, ""), href: site.links.developer.url }]),
+  { label: t.notice_authority, value: site.supervisoryAuthority.name, href: site.supervisoryAuthority.url },
+];
+const crumbs = [
+  { name: t.nav_home, path: localePath(locale) },
+  { name: t.legal_notice, path },
+];
+const graph = [
+  organization(origin),
+  webPage(origin, { url, name: t.legal_notice, description: t.notice_description, locale }),
+  breadcrumbs(origin, crumbs),
+];
+---
+
+<Base
+  locale={locale}
+  title={`${t.legal_notice} · ${siteName}`}
+  description={`${t.notice_description} ${org.legalName}.`}
+  path={path}
+  alternates={alternatesFor(locales, "legal/notice")}
+  graph={graph}
+>
+  <article class="frame article">
+    <header class="article-head">
+      <Breadcrumbs locale={locale} crumbs={crumbs} />
+      <h1>{t.legal_notice}</h1>
+      <p class="intro">{t.notice_description}</p>
+    </header>
+    <dl class="kv notice">
+      {
+        rows.map((row) => (
+          <>
+            <dt>{row.label}</dt>
+            <dd>{row.href === undefined ? row.value : <a href={row.href}>{row.value}</a>}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </article>
+</Base>

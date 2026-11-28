@@ -1,0 +1,60 @@
+---
+import { render } from "astro:content";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { siteName } from "#src/core/brand.ts";
+import { legalPages, translations } from "#src/core/content/entries.ts";
+import { formatDate, messages } from "#src/core/i18n/messages.ts";
+import { breadcrumbs, webPage } from "#src/core/seo/schema.ts";
+import { absolute, alternatesFor, localePath } from "#src/core/seo/urls.ts";
+import Breadcrumbs from "#src/core/ui/Breadcrumbs.astro";
+import Base from "#src/layouts/Base.astro";
+
+export const getStaticPaths = (async () => {
+  const all = await legalPages();
+  return all.map((page) => ({
+    params: { locale: page.locale, slug: page.slug },
+    props: { page, available: translations(all, page.slug) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page, available } = Astro.props;
+const { locale, slug, entry } = page;
+const t = messages(locale);
+const origin = Astro.site ?? Astro.url;
+const path = localePath(locale, `legal/${slug}`);
+const url = absolute(origin, path);
+const { Content } = await render(entry);
+const crumbs = [
+  { name: t.nav_home, path: localePath(locale) },
+  { name: entry.data.title, path },
+];
+const graph = [
+  webPage(origin, { url, name: entry.data.title, description: entry.data.description, locale }),
+  breadcrumbs(origin, crumbs),
+];
+---
+
+<Base
+  locale={locale}
+  title={`${entry.data.title} · ${siteName}`}
+  description={entry.data.description}
+  path={path}
+  alternates={alternatesFor(available, `legal/${slug}`)}
+  graph={graph}
+  markdown={`/${locale}/legal/${slug}.md`}
+>
+  <article class="frame article">
+    <header class="article-head">
+      <Breadcrumbs locale={locale} crumbs={crumbs} />
+      <h1>{entry.data.title}</h1>
+      <p class="byline">
+        <time datetime={entry.data.updated.toISOString()}>{t.legal_updated(formatDate(locale, entry.data.updated))}</time>
+      </p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>

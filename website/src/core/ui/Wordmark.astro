@@ -1,0 +1,15 @@
+---
+import { site } from "#src/app/site.ts";
+import Seal from "./Seal.astro";
+
+interface Props {
+  href: string;
+}
+
+const { prefix, product } = site.brand;
+---
+
+<a href={Astro.props.href} class="wm">
+  <Seal />
+  <span>{prefix !== "" && `${prefix} `}<b>{product}</b></span>
+</a>

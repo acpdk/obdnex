@@ -1,0 +1,4 @@
+Hanken Grotesk — Copyright The Hanken Grotesk Project Authors. SIL Open Font License 1.1.
+IBM Plex Mono — Copyright IBM Corp. SIL Open Font License 1.1.
+Texto completo de la licencia: https://openfontlicense.org
+Archivos obtenidos de los paquetes de Fontsource (subconjunto latino).

@@ -1,0 +1,65 @@
+---
+import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
+import type { Locale } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { legalLinks } from "#src/core/seo/legal.ts";
+import { localePath } from "#src/core/seo/urls.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages(locale);
+const year = new Date().getUTCFullYear();
+const { developer, patreon } = site.links;
+---
+
+<footer class="frame">
+  <div class="colophon">
+    <p class="chapter"><span class="mono">—</span>{siteName}</p>
+    <div class="stack">
+      <p><b>{t.footer_colophon(siteName)}</b></p>
+      {
+        developer !== undefined && (
+          <p>
+            {t.footer_made_by} <a href={developer.url}>{developer.name}</a>
+            {patreon !== undefined && (
+              <>
+                {" · "}
+                <a href={patreon} rel="noopener">
+                  {t.footer_support}
+                </a>
+              </>
+            )}
+          </p>
+        )
+      }
+      <p>
+        {t.footer_copyright(year, site.organization.legalName)} ·
+        <a href={`mailto:${site.organization.email}`}>{t.footer_contact}</a>
+      </p>
+    </div>
+    <nav aria-label={t.footer_legal}>
+      <ul>
+        {
+          legalLinks.map((link) => (
+            <li>
+              <a href={localePath(locale, `legal/${link.slug}`)}>{t[link.label]}</a>
+            </li>
+          ))
+        }
+        {
+          site.consent.purposes.length > 0 && (
+            <li>
+              <button type="button" data-consent-open>
+                {t.footer_privacy_choices}
+              </button>
+            </li>
+          )
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>

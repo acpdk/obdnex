@@ -44,6 +44,14 @@ The app talks to `server/` (see `SERVER_PLAN.md`): anonymous reports go to `POST
 
 The About screen links to [acpdk.com](https://acpdk.com), the Supporters page and, when `obdmain.privacy` is set, the privacy policy. The Supporters page shows the Patreon button only when `obdmain.patreon` is set; its names come from `app/src/main/assets/supporters.json`, `{"supporters": [{"name": "Ana", "tier": 1}]}`, with tier 1 to 3, and are updated with each release.
 
+## Website
+
+`website/` is the public site at `https://obdnex.com`: the landing page and the legal pages, including the privacy policy the app and the Play listing link to (`https://obdnex.com/privacy` redirects to it). It is built from `acpdk/web-boilerplate`; see `website/README.md`.
+
+```bash
+cd website && pnpm install && pnpm check && SITE_ORIGIN=https://obdnex.com pnpm build
+```
+
 ## Translations
 
 English is the base language, translated into Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Arabic, Hindi, Indonesian, Japanese, Korean and Chinese (Simplified). Every user-facing text lives in `app/src/main/res/values/strings.xml`; lint fails the build on hardcoded text or a missing translation. Add a language with `values-<code>/strings.xml`. Sensor names and trouble code descriptions come from the bundled data and stay in English.

@@ -1,0 +1,60 @@
+---
+import { site } from "#src/app/site.ts";
+import { type Locale, localeNames, locales } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { type Alternates, localePath } from "#src/core/seo/urls.ts";
+import Wordmark from "./Wordmark.astro";
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+
+const { locale, alternates } = Astro.props;
+const t = messages(locale);
+const home = localePath(locale);
+const sections = t.product_nav.map((item) => ({ label: item.label, href: `${home}#${item.id}` }));
+const languages = locales
+  .filter((code) => code !== locale)
+  .map((code) => ({ code, href: alternates[code] ?? localePath(code) }));
+const { googlePlay, patreon } = site.links;
+---
+
+<header class="topbar">
+  <div class="frame">
+    <Wordmark href={home} />
+    <nav aria-label={t.nav_primary}>
+      <ul>
+        {
+          sections.map((section) => (
+            <li class="wide">
+              <a href={section.href}>{section.label}</a>
+            </li>
+          ))
+        }
+        {
+          languages.map((language) => (
+            <li>
+              <a href={language.href} hreflang={language.code} lang={language.code}>
+                {localeNames[language.code]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      googlePlay !== undefined ? (
+        <a href={googlePlay} class="btn btn-secondary btn-sm">
+          {t.product_get_app}
+        </a>
+      ) : (
+        patreon !== undefined && (
+          <a href={patreon} class="btn btn-secondary btn-sm" rel="noopener">
+            {t.product_support_short}
+          </a>
+        )
+      )
+    }
+  </div>
+</header>

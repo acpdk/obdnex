@@ -1,0 +1,21 @@
+---
+import { site } from "#src/app/site.ts";
+
+interface Props {
+  class?: string;
+}
+
+const { glyph, seal } = site.brand;
+---
+
+<span class:list={["seal", Astro.props.class]} aria-hidden="true">
+  {
+    glyph === undefined ? (
+      seal
+    ) : (
+      <svg class="seal-glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        {glyph.map((d) => <path d={d} />)}
+      </svg>
+    )
+  }
+</span>

@@ -1,0 +1,43 @@
+name: website
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  site:
+    <<: *hardened
+    image: ${SITE_IMAGE:?}
+    environment:
+      SITE_HOST: ${SITE_HOST:?}
+      APEX_HOST: ${APEX_HOST:?}
+    tmpfs: [/tmp]
+    networks: [tunnel]
+    deploy:
+      replicas: 2
+      resources:
+        limits: { cpus: "0.5", memory: 64m }
+
+  cloudflared:
+    <<: *hardened
+    image: cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    command: [tunnel, --no-autoupdate, --config, /etc/cloudflared/config.yaml, run]
+    volumes: [./cloudflared/config.yaml:/etc/cloudflared/config.yaml:ro]
+    secrets: [cloudflared_credentials]
+    networks: [tunnel]
+    deploy:
+      replicas: 2
+      resources:
+        limits: { cpus: "0.5", memory: 128m }
+    depends_on: [site]
+
+networks:
+  tunnel: {}
+
+secrets:
+  cloudflared_credentials: { file: ./secrets/cloudflared_credentials.json }

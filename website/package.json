@@ -1,0 +1,31 @@
+{
+  "name": "web-boilerplate",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.19.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/verify-dist.ts && node scripts/precompress.ts",
+    "preview": "PORT=4321 SITE_ROOT=dist caddy run --config deploy/Caddyfile --adapter caddyfile",
+    "check": "biome ci && astro check && node --test \"scripts/*.test.ts\" \"src/**/*.test.ts\"",
+    "e2e": "playwright test",
+    "brand": "node scripts/brand-assets.ts"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/markdown-satteri": "0.4.9",
+    "@axe-core/playwright": "4.14.0",
+    "@biomejs/biome": "2.6.6",
+    "@playwright/test": "1.63.0",
+    "@types/node": "26.6.6",
+    "astro": "7.4.11",
+    "sharp": "0.35.5",
+    "typescript": "5.9.3"
+  }
+}

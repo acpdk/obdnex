@@ -1,0 +1,43 @@
+---
+import Seal from "#src/core/ui/Seal.astro";
+import "#src/core/ui/site.css";
+import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
+import { defaultLocale, localeNames, locales } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { localePath } from "#src/core/seo/urls.ts";
+
+const t = messages(defaultLocale);
+---
+
+<!doctype html>
+<html lang={defaultLocale} data-app={site.brand.color}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="refresh" content={`0;url=${localePath(defaultLocale)}`} />
+    <title>{siteName}</title>
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+  </head>
+  <body>
+    <main class="gate-page">
+      <div class="gate-inner">
+        <Seal class="seal-lg" />
+        <h1 class="display">{t.chooser_title}</h1>
+        <ul class="stack">
+          {
+            locales.map((locale) => (
+              <li>
+                <a href={localePath(locale)} hreflang={locale} lang={locale} class="btn btn-secondary">
+                  {localeNames[locale]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+---
+import "#src/core/ui/site.css";
+import { site } from "#src/app/site.ts";
+import { palette } from "#src/core/brand.ts";
+import type { Locale } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import ConsentBanner from "#src/core/ui/ConsentBanner.astro";
+import Footer from "#src/core/ui/Footer.astro";
+import Header from "#src/core/ui/Header.astro";
+import Seo from "#src/core/ui/Seo.astro";
+import hanken from "#src/dk/fonts/hanken-grotesk.woff2?url";
+
+type Props = Parameters<typeof Seo>[0];
+
+const props = Astro.props;
+const locale: Locale = props.locale;
+const t = messages(locale);
+---
+
+<!doctype html>
+<html lang={locale} dir="ltr" data-app={site.brand.color}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={palette.light.bg} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={palette.dark.bg} />
+    <link rel="preload" href={hanken} as="font" type="font/woff2" crossorigin />
+    <Seo {...props} />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <a href="#main" class="btn btn-secondary skip-link">{t.site_skip}</a>
+    <Header locale={locale} alternates={props.alternates} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <ConsentBanner locale={locale} />
+  </body>
+</html>

@@ -1,0 +1,5 @@
+minimumReleaseAge: 20160
+trustPolicy: no-downgrade
+strictDepBuilds: true
+blockExoticSubdeps: true
+engineStrict: true

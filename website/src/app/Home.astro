@@ -1,0 +1,198 @@
+---
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import "./home.css";
+import { site } from "#src/app/site.ts";
+import type { Locale } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { localePath } from "#src/core/seo/urls.ts";
+import Seal from "#src/core/ui/Seal.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages(locale);
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.png", { eager: true });
+const screen = (name: string) => {
+  const file = files[`../assets/screens/${name}.png`];
+  if (file === undefined) {
+    throw new Error(`Missing screenshot ${name}`);
+  }
+  return file.default;
+};
+const accentAt = t.product_hero_title.lastIndexOf(t.product_hero_accent);
+const lead = accentAt > 0 ? t.product_hero_title.slice(0, accentAt) : t.product_hero_title;
+const accent = accentAt > 0 ? t.product_hero_title.slice(accentAt) : "";
+const number = (index: number) => String(index + 1).padStart(2, "0");
+const { developer, googlePlay, patreon } = site.links;
+const sizes = "(min-width: 900px) 300px, 70vw";
+---
+
+<div class="frame">
+  <div class="hero">
+    <ul class="kicker">{t.product_kicker.map((item) => <li>{item}</li>)}</ul>
+    <div class="hero-grid app-hero">
+      <div class="hero-text">
+        <h1>{lead}{accent !== "" && <em>{accent}</em>}</h1>
+        <p class="intro">{t.product_hero_text}</p>
+        <div class="row">
+          {
+            googlePlay === undefined ? (
+              <a href="#features" class="btn btn-primary btn-lg">
+                {t.product_hero_primary}
+              </a>
+            ) : (
+              <a href={googlePlay} class="btn btn-primary btn-lg">
+                {t.product_get_app}
+              </a>
+            )
+          }
+          <a href="#privacy" class="btn btn-secondary btn-lg">{t.product_hero_secondary}</a>
+        </div>
+        {googlePlay === undefined && <p class="badge badge-ok">{t.product_coming_soon}</p>}
+      </div>
+      <figure class="phone">
+        <Picture
+          src={screen("live-cards")}
+          alt={t.product_hero_image_alt}
+          widths={[300, 600]}
+          sizes={sizes}
+          formats={["avif"]}
+          fallbackFormat="webp"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+    </div>
+  </div>
+
+  <section id="features" class="chapter-section" aria-labelledby="features-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(0)}</span>{t.product_features_label}</p>
+      <h2 id="features-title">{t.product_features_title}</h2>
+    </div>
+    <ul class="pillars sec-body">
+      {
+        t.product_features.map((feature, index) => (
+          <li>
+            <span class="n">{number(index)}</span>
+            <h3>{feature.title}</h3>
+            <p>{feature.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="extras sec-body">{t.product_extras.map((item) => <li>{item}</li>)}</ul>
+  </section>
+
+  <section id="screens" class="chapter-section" aria-labelledby="screens-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(1)}</span>{t.product_screens_label}</p>
+      <h2 id="screens-title">{t.product_screens_title}</h2>
+      <p class="intro">{t.product_screens_text}</p>
+    </div>
+    <ul class="screens">
+      {
+        t.product_screens.map((item) => (
+          <li class="phone">
+            <Picture
+              src={screen(item.file)}
+              alt={item.alt}
+              widths={[240, 480]}
+              sizes="(min-width: 1100px) 210px, 45vw"
+              formats={["avif"]}
+              fallbackFormat="webp"
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="how" class="chapter-section" aria-labelledby="how-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(2)}</span>{t.product_steps_label}</p>
+      <h2 id="how-title">{t.product_steps_title}</h2>
+    </div>
+    <ol class="how-steps sec-body">
+      {
+        t.product_steps.map((step, index) => (
+          <li>
+            <span class="step-n mono">{number(index)}</span>
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="privacy" class="chapter-section" aria-labelledby="privacy-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(3)}</span>{t.product_privacy_label}</p>
+      <h2 id="privacy-title">{t.product_privacy_title}</h2>
+      <p class="intro">{t.product_privacy_text}</p>
+    </div>
+    <ul class="pillars sec-body">
+      {
+        t.product_privacy_points.map((point) => (
+          <li>
+            <h3>{point.title}</h3>
+            <p>{point.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="sec-body more">
+      <a href={localePath(locale, "legal/privacy")} class="btn btn-ghost">{t.product_privacy_link} →</a>
+    </p>
+  </section>
+
+  <section id="faq" class="chapter-section" aria-labelledby="faq-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(4)}</span>{t.product_faq_label}</p>
+      <h2 id="faq-title">{t.product_faq_title}</h2>
+    </div>
+    <div class="faq sec-body">
+      {
+        t.product_faq.map((item) => (
+          <details class="disclosure">
+            <summary>{item.question}</summary>
+            <div class="disclosure-body">
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="support" class="chapter-section" aria-labelledby="support-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(5)}</span>{t.product_cta_label}</p>
+      <h2 id="support-title">{t.product_cta_title}</h2>
+      <p class="intro">{t.product_cta_text}</p>
+      <div class="row">
+        {
+          patreon !== undefined && (
+            <a href={patreon} class="btn btn-primary btn-lg" rel="noopener">
+              {t.product_cta_primary}
+            </a>
+          )
+        }
+        {
+          developer !== undefined && (
+            <a href={developer.url} class="btn btn-secondary btn-lg">
+              {t.product_cta_secondary}
+            </a>
+          )
+        }
+      </div>
+    </div>
+    <p class="disclaimer sec-body"><Seal class="seal-sm" />{t.product_disclaimer}</p>
+  </section>
+</div>

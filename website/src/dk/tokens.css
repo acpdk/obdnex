@@ -1,0 +1,233 @@
+:root {
+  color-scheme: light;
+
+  --acp-bg:            #F3F5F7;
+  --acp-surface:       #FFFFFF;
+  --acp-surface-sunk:  #E8ECF0;
+  --acp-line:          #D5DBE2;
+  --acp-line-strong:   #B4BDC8;
+
+  --acp-text:          #1A2233;
+  --acp-text-muted:    #5B6677;
+  --acp-text-faint:    #8A94A3;
+
+  --acp-accent:        #1F7A6B;
+  --acp-accent-hover:  #186457;
+  --acp-accent-soft:   #E8F3F0;
+  --acp-on-accent:     #FFFFFF;
+  --acp-on-seal:       #FFFFFF;
+  --acp-knob:          #FFFFFF;
+
+  --acp-ok:            #1F7A6B;
+  --acp-warn:          #945D0B;
+  --acp-warn-soft:     #F6EAD3;
+  --acp-danger:        #B23A33;
+  --acp-danger-soft:   #F6DFDC;
+
+  --acp-app-auth:      #1F7A6B;
+  --acp-app-mail:      #3F4FB8;
+  --acp-app-drive:     #A86A0C;
+  --acp-app-pass:      #2D6A9F;
+  --acp-app-notes:     #8A3F7A;
+  --acp-app-cal:       #5E7A2A;
+  --acp-app-calc:      #9C5A2C;
+  --acp-app-send:      #A8355E;
+  --acp-app-chat:      #56637A;
+  --acp-app-draw:      #B3412B;
+  --acp-app-books:     #6447A8;
+  --acp-app-tube:      #7D6B12;
+  --acp-app-pdf:       #8E2B3A;
+
+  --acp-ink-0:        #1A2233;
+  --acp-ink-1:        #B23A33;
+  --acp-ink-2:        #5E7A2A;
+  --acp-ink-3:        #2D6A9F;
+  --acp-ink-4:        #A86A0C;
+  --acp-ink-5:        #8A3F7A;
+  --acp-wash-1:       #F6DFDC;
+  --acp-wash-2:       #E3ECD3;
+  --acp-wash-3:       #DBE8F4;
+  --acp-wash-4:       #F6EAD3;
+  --acp-wash-5:       #F0DFEC;
+
+  --acp-cal-0:        #5E7A2A;
+  --acp-cal-1:        #3F4FB8;
+  --acp-cal-2:        #A86A0C;
+  --acp-cal-3:        #2D6A9F;
+  --acp-cal-4:        #8A3F7A;
+  --acp-cal-5:        #A8355E;
+  --acp-cal-6:        #56637A;
+  --acp-cal-7:        #1F7A6B;
+
+  --acp-font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --acp-font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --acp-font-serif: "Noto Serif", "Iowan Old Style", Georgia, serif;
+
+  --acp-read-sepia-bg:     #F4ECD8;
+  --acp-read-sepia-text:   #3B2F22;
+  --acp-read-sepia-muted:  #6E5D49;
+  --acp-read-sepia-line:   #DDCFAF;
+  --acp-read-paper-bg:     #FFFFFF;
+  --acp-read-paper-text:   #1A2233;
+  --acp-read-night-bg:     #10151D;
+  --acp-read-night-text:   #E6EBF0;
+
+  --acp-fs-xs:   0.8125rem;
+  --acp-fs-sm:   0.875rem;
+  --acp-fs-base: 1rem;
+  --acp-fs-md:   1.1875rem;
+  --acp-fs-lg:   1.4375rem;
+  --acp-fs-xl:   1.75rem;
+  --acp-fs-2xl:  2.5rem;
+  --acp-fs-3xl:  3.5rem;
+  --acp-fs-4xl:  5rem;
+
+  --acp-fw-regular: 400;
+  --acp-fw-medium:  500;
+  --acp-fw-strong:  650;
+
+  --acp-lh-display: 1.04;
+  --acp-lh-tight: 1.15;
+  --acp-lh-snug:  1.3;
+  --acp-lh-body:  1.55;
+
+  --acp-tracking-tight:  -0.035em;
+  --acp-tracking-display: -0.02em;
+  --acp-tracking-code:     0.08em;
+
+  --acp-space-1: 4px;
+  --acp-space-2: 8px;
+  --acp-space-3: 12px;
+  --acp-space-4: 16px;
+  --acp-space-5: 24px;
+  --acp-space-6: 32px;
+  --acp-space-7: 48px;
+  --acp-space-8: 64px;
+  --acp-space-9: 96px;
+
+  --acp-radius-inner:   4px;
+  --acp-radius-control: 6px;
+  --acp-radius-panel:   10px;
+  --acp-radius-seal:    28%;
+
+  --acp-control-sm: 32px;
+  --acp-control-md: 40px;
+  --acp-control-lg: 48px;
+
+  --acp-shadow-float: 0 1px 2px rgb(26 34 51 / 0.06), 0 8px 24px rgb(26 34 51 / 0.10);
+  --acp-scrim:        rgb(16 21 29 / 0.45);
+  --acp-edge:         inset 0 1px 0 rgb(255 255 255 / 0.7);
+
+  --acp-dur-fast: 120ms;
+  --acp-dur-base: 200ms;
+  --acp-dur-slow: 320ms;
+  --acp-ease:     cubic-bezier(0.2, 0, 0, 1);
+  --acp-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --acp-ease-in:  cubic-bezier(0.4, 0, 1, 1);
+  --acp-stagger:  30ms;
+  --acp-press:    0.97;
+
+  --acp-focus: 0 0 0 2px var(--acp-bg), 0 0 0 4px var(--acp-accent);
+
+  --acp-measure: 68ch;
+  --acp-gutter: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --acp-bg:            #10151D;
+    --acp-surface:       #171E28;
+    --acp-surface-sunk:  #0B0F15;
+    --acp-line:          #263040;
+    --acp-line-strong:   #3A4658;
+    --acp-text:          #E6EBF0;
+    --acp-text-muted:    #93A0B2;
+    --acp-text-faint:    #5E6A7C;
+    --acp-accent:        #4DB6A2;
+    --acp-accent-hover:  #6CC8B6;
+    --acp-accent-soft:   #16322E;
+    --acp-on-accent:     #08201C;
+    --acp-on-seal:       #0B0F15;
+    --acp-ok:            #4DB6A2;
+    --acp-warn:          #E0A548;
+    --acp-warn-soft:     #33270F;
+    --acp-danger:        #EE7A70;
+    --acp-danger-soft:   #3A1B19;
+    --acp-app-auth:      #4DB6A2;
+    --acp-app-mail:      #8C98EC;
+    --acp-app-drive:     #E0A548;
+    --acp-app-pass:      #72A9DA;
+    --acp-app-notes:     #CF86C0;
+    --acp-app-cal:       #A3C267;
+    --acp-app-calc:      #D99A6C;
+    --acp-app-send:      #E57FA3;
+    --acp-app-chat:      #9AA8BD;
+    --acp-app-draw:      #EE8A72;
+    --acp-app-books:     #A891E6;
+    --acp-app-tube:      #D6C25A;
+  --acp-app-pdf:       #E58A95;
+
+    --acp-cal-0:        #A3C267;
+    --acp-cal-1:        #8C98EC;
+    --acp-cal-2:        #E0A548;
+    --acp-cal-3:        #72A9DA;
+    --acp-cal-4:        #CF86C0;
+    --acp-cal-5:        #E57FA3;
+    --acp-cal-6:        #9AA8BD;
+    --acp-cal-7:        #4DB6A2;
+    --acp-shadow-float:  0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+    --acp-scrim:         rgb(0 0 0 / 0.6);
+    --acp-edge:          inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --acp-bg:            #10151D;
+  --acp-surface:       #171E28;
+  --acp-surface-sunk:  #0B0F15;
+  --acp-line:          #263040;
+  --acp-line-strong:   #3A4658;
+  --acp-text:          #E6EBF0;
+  --acp-text-muted:    #93A0B2;
+  --acp-text-faint:    #5E6A7C;
+  --acp-accent:        #4DB6A2;
+  --acp-accent-hover:  #6CC8B6;
+  --acp-accent-soft:   #16322E;
+  --acp-on-accent:     #08201C;
+  --acp-on-seal:       #0B0F15;
+  --acp-ok:            #4DB6A2;
+  --acp-warn:          #E0A548;
+  --acp-warn-soft:     #33270F;
+  --acp-danger:        #EE7A70;
+  --acp-danger-soft:   #3A1B19;
+  --acp-app-auth:      #4DB6A2;
+  --acp-app-mail:      #8C98EC;
+  --acp-app-drive:     #E0A548;
+  --acp-app-pass:      #72A9DA;
+  --acp-app-notes:     #CF86C0;
+  --acp-app-cal:       #A3C267;
+  --acp-app-calc:      #D99A6C;
+  --acp-app-send:      #E57FA3;
+  --acp-app-chat:      #9AA8BD;
+  --acp-app-draw:      #EE8A72;
+  --acp-app-books:     #A891E6;
+  --acp-app-tube:      #D6C25A;
+  --acp-app-pdf:       #E58A95;
+  --acp-shadow-float:  0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+  --acp-scrim:         rgb(0 0 0 / 0.6);
+  --acp-edge:          inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --acp-cal-0:        #A3C267;
+  --acp-cal-1:        #8C98EC;
+  --acp-cal-2:        #E0A548;
+  --acp-cal-3:        #72A9DA;
+  --acp-cal-4:        #CF86C0;
+  --acp-cal-5:        #E57FA3;
+  --acp-cal-6:        #9AA8BD;
+  --acp-cal-7:        #4DB6A2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --acp-dur-fast: 0ms; --acp-dur-base: 0ms; --acp-dur-slow: 0ms; --acp-stagger: 0ms; --acp-press: 1; }
+}

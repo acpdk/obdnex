@@ -1,0 +1,24 @@
+---
+import type { Locale } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import type { Crumb } from "#src/core/seo/schema.ts";
+
+interface Props {
+  locale: Locale;
+  crumbs: readonly Crumb[];
+}
+
+const { locale, crumbs } = Astro.props;
+const t = messages(locale);
+const last = crumbs.length - 1;
+---
+
+<nav aria-label={t.breadcrumb_label} class="crumbs">
+  <ol>
+    {
+      crumbs.map((crumb, index) =>
+        index === last ? <li aria-current="page">{crumb.name}</li> : <li><a href={crumb.path}>{crumb.name}</a></li>,
+      )
+    }
+  </ol>
+</nav>

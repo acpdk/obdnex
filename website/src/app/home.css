@@ -1,0 +1,113 @@
+/* Landing-only layout. Colours come from DK tokens; kit classes are used as they are. */
+
+@media (min-width: 900px) {
+  .app-hero {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: center;
+  }
+}
+
+.phone {
+  overflow: hidden;
+  border: 1px solid var(--acp-line);
+  border-radius: 28px;
+  background: var(--acp-surface);
+  box-shadow: var(--acp-edge);
+}
+
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.app-hero > .phone {
+  justify-self: center;
+  width: min(280px, 72vw);
+  border-width: 6px;
+  border-color: var(--acp-surface-sunk);
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acp-space-2);
+  margin-top: var(--acp-space-7);
+}
+
+.extras li {
+  padding: 4px 12px;
+  border: 1px solid var(--acp-line);
+  border-radius: 999px;
+  font-size: var(--acp-fs-sm);
+  color: var(--acp-text-muted);
+}
+
+.screens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--acp-space-4);
+}
+
+@media (min-width: 720px) {
+  .screens {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .screens {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--acp-space-5);
+  }
+}
+
+.how-steps {
+  display: grid;
+  gap: var(--acp-space-6);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.how-steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--acp-space-4);
+  align-items: start;
+}
+
+.step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--acp-accent-soft);
+  color: var(--acp-accent);
+  font-size: var(--acp-fs-xs);
+}
+
+.how-steps h3 {
+  font-size: var(--acp-fs-lg);
+  font-weight: var(--acp-fw-strong);
+  line-height: var(--acp-lh-snug);
+  margin-bottom: var(--acp-space-1);
+}
+
+.how-steps p {
+  max-width: 38ch;
+  font-size: var(--acp-fs-sm);
+  color: var(--acp-text-muted);
+}
+
+.more {
+  margin-top: var(--acp-space-6);
+}
+
+.disclaimer {
+  display: flex;
+  gap: var(--acp-space-3);
+  align-items: center;
+  max-width: 70ch;
+  font-size: var(--acp-fs-sm);
+  color: var(--acp-text-muted);
+}

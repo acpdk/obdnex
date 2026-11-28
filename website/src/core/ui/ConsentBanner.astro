@@ -1,0 +1,69 @@
+---
+import { site } from "#src/app/site.ts";
+import type { Locale } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = messages(Astro.props.locale);
+const { purposes, gpcPurposes } = site.consent;
+const label = (purpose: string) => {
+  const key = `consent_purpose_${purpose}`;
+  const value = key in t ? t[key as keyof typeof t] : undefined;
+  return typeof value === "string" ? value : purpose;
+};
+---
+
+{
+  purposes.length > 0 && (
+    <section
+      id="consent"
+      hidden
+      aria-labelledby="consent-title"
+      data-version={site.privacyPolicyVersion}
+      data-purposes={purposes.join(" ")}
+      data-gpc-purposes={gpcPurposes.join(" ")}
+      class="consent"
+    >
+      <h2 id="consent-title" tabindex="-1">
+        {t.consent_title}
+      </h2>
+      <p class="hint">{t.consent_description}</p>
+      <form class="stack">
+        <fieldset>
+          <legend class="sr-only">{t.consent_title}</legend>
+          {purposes.map((purpose) => (
+            <label class="check-box">
+              <input type="checkbox" name="purpose" value={purpose} />
+              <span class="check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+              <span>{label(purpose)}</span>
+            </label>
+          ))}
+        </fieldset>
+        <p data-consent-gpc hidden class="banner banner-ok">
+          {t.consent_gpc}
+        </p>
+        <div class="row">
+          <button type="button" data-consent-reject class="btn btn-secondary">
+            {t.consent_reject}
+          </button>
+          <button type="button" data-consent-accept class="btn btn-secondary">
+            {t.consent_accept}
+          </button>
+          <button type="submit" class="btn btn-ghost">
+            {t.consent_save}
+          </button>
+        </div>
+      </form>
+      <script>
+        import "#src/core/consent/consent.ts";
+      </script>
+    </section>
+  )
+}
