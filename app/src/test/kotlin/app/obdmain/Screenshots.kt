@@ -6,7 +6,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import app.obdmain.R
 import app.obdmain.core.BuiltIn
@@ -115,6 +124,24 @@ class Screenshots {
         ReadScreen(app.obdmain.R.string.quick_scan, Load.Ready(Report(quick, TITLES)), {}) { (scan, titles) ->
             quickScanReport(scan, titles, {}, ScanTab.Faults, {}, onClear = {})
         }
+    }
+
+    @Test
+    fun clearConfirmKeepsItsButton() {
+        val context = ApplicationProvider.getApplicationContext<ObdApplication>()
+        val clear = context.getString(R.string.clear_codes)
+        val understood = context.getString(R.string.clear_codes_understood)
+        val buttons = hasText(clear) and hasClickAction()
+        shot("21-full-scan-faults", screen = true) { Full(ScanTab.Faults) }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(clear))
+        compose.onNode(buttons).performClick()
+        compose.waitForIdle()
+        captureScreenRoboImage("$OUT/22-clear-confirm.png")
+        compose.onNodeWithText(understood).performClick()
+        compose.waitForIdle()
+        captureScreenRoboImage("$OUT/23-clear-confirm-checked.png")
+        compose.onAllNodes(buttons).assertCountEquals(2)
+        compose.onAllNodes(buttons)[1].assertIsDisplayed().assertIsEnabled()
     }
 
     @Test
