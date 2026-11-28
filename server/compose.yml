@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
-      DATABASE_URL: postgres://obdmain:${POSTGRES_PASSWORD:?}@db/obdmain
+      DATABASE_URL: postgres://obdnex:${POSTGRES_PASSWORD:?}@db/obdnex
       CALLER_HEADER: CF-Connecting-IP
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     depends_on:
@@ -25,13 +25,13 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
-      POSTGRES_USER: obdmain
+      POSTGRES_USER: obdnex
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
-      POSTGRES_DB: obdmain
+      POSTGRES_DB: obdnex
     volumes:
       - db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "obdmain"]
+      test: ["CMD", "pg_isready", "-U", "obdnex"]
       interval: 5s
       retries: 10
 
