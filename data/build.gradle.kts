@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "app.obdmain.data"
+    namespace = "com.acpdk.obdnex.data"
     compileSdk = 37
 
     defaultConfig {

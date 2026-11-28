@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "app.obdmain"
+    namespace = "com.acpdk.obdnex"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.obdmain"
+        applicationId = "com.acpdk.obdnex"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

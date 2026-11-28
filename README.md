@@ -23,7 +23,7 @@ Release builds are signed when `keystore.properties` (with `storeFile`, `storePa
 Screenshots of the main screens, drawn on the JVM with sample data and no emulator, are refreshed into `app/build/outputs/roborazzi/`; copy them to `screenshots/` when the UI changes:
 
 ```bash
-./gradlew :app:testDebugUnitTest -Pobdnex.server= -Pobdnex.patreon=https://www.patreon.com/example --tests 'app.obdmain.Screenshots'
+./gradlew :app:testDebugUnitTest -Pobdnex.server= -Pobdnex.patreon=https://www.patreon.com/example --tests 'com.acpdk.obdnex.Screenshots'
 ```
 
 ## Trying it without a car
