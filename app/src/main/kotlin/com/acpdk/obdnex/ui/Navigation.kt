@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -27,7 +29,10 @@ import androidx.navigation3.ui.NavDisplay
 import com.acpdk.obdnex.core.DriveTestKind
 import com.acpdk.obdnex.drive.DriveTestScreen
 import com.acpdk.obdnex.drive.DriveTestsScreen
+import com.acpdk.obdnex.R
 import com.acpdk.obdnex.live.LiveScreen
+import com.acpdk.obdnex.live.RecordingScreen
+import com.acpdk.obdnex.live.Saved
 import com.acpdk.obdnex.ui.kit.DkMotion
 import com.acpdk.obdnex.ui.kit.DkTheme
 import com.acpdk.obdnex.ui.kit.ToastHost
@@ -78,6 +83,9 @@ data object HistoryRoute : NavKey
 data class SessionRoute(val id: Long) : NavKey
 
 @Serializable
+data class RecordingRoute(val id: Long) : NavKey
+
+@Serializable
 data class CompareRoute(val id: Long) : NavKey
 
 @Serializable
@@ -103,6 +111,16 @@ fun App() {
     fun close(key: NavKey): () -> Unit = { if (backStack.size > 1 && backStack.lastOrNull() == key) backStack.removeLastOrNull() }
     val openCode: (String) -> Unit = { backStack.add(FaultRoute(it)) }
     val toast = rememberToastState()
+    val recorder = app().recorder
+    val resources = LocalResources.current
+    LaunchedEffect(recorder) {
+        recorder.saved.collect { saved ->
+            when (saved) {
+                is Saved.Done -> toast.show(resources.getString(R.string.recording_saved))
+                Saved.Failed -> toast.show(resources.getString(R.string.recording_failed), error = true)
+            }
+        }
+    }
     val shift = with(LocalDensity.current) { SHIFT.dp.roundToPx() }
     val push = ContentTransform(
         slideInHorizontally(tween(DkMotion.SLOW, easing = DkMotion.easeOut)) { shift } + fadeIn(tween(DkMotion.SLOW, easing = DkMotion.easeOut)),
@@ -134,6 +152,7 @@ fun App() {
                     entry<ProfileEditRoute> { key -> ProfileEditScreen(key.id, close(key)) }
                     entry<HistoryRoute> { key -> HistoryScreen(close(key)) { id -> backStack.add(SessionRoute(id)) } }
                     entry<SessionRoute> { key -> SessionScreen(key.id, close(key), openCode) { id -> backStack.add(CompareRoute(id)) } }
+                    entry<RecordingRoute> { key -> RecordingScreen(key.id, close(key)) }
                     entry<CompareRoute> { key -> CompareScreen(key.id, close(key), openCode) }
                     entry<SettingsRoute> { key -> SettingsScreen(close(key), { backStack.add(SharedDataRoute) }) { backStack.add(AboutRoute) } }
                     entry<AboutRoute> { key -> AboutScreen(close(key), { backStack.add(SharedDataRoute) }) { backStack.add(SupportersRoute) } }

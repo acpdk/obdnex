@@ -38,8 +38,11 @@ interface HistoryDao {
     @Insert
     suspend fun insert(session: Session): Long
 
-    @Query("UPDATE Session SET payload = :payload WHERE id = :id AND kind = 'Live'")
+    @Query("UPDATE Session SET payload = :payload WHERE id = :id AND kind IN ('Live', 'Recording')")
     suspend fun updateLive(id: Long, payload: String): Int
+
+    @Query("SELECT payload FROM Session WHERE kind = 'Recording'")
+    suspend fun recordingPayloads(): List<String>
 
     @Query("UPDATE Session SET profileId = :profileId WHERE id = :id")
     suspend fun move(id: Long, profileId: Long?)

@@ -17,6 +17,8 @@ import com.acpdk.obdnex.data.Session
 import com.acpdk.obdnex.data.analysis
 import com.acpdk.obdnex.drive.driveTestReport
 import com.acpdk.obdnex.live.shareCsv
+import com.acpdk.obdnex.ui.kit.BtnKind
+import com.acpdk.obdnex.ui.kit.DkButton
 import com.acpdk.obdnex.ui.kit.ChooseSheet
 import com.acpdk.obdnex.ui.kit.ConfirmSheet
 import com.acpdk.obdnex.ui.kit.DkIcons
@@ -44,7 +46,13 @@ fun SessionScreen(id: Long, onBack: () -> Unit, onCode: (String) -> Unit, onComp
             is Analysis.Quick -> quickScanReport(analysis.scan, titles, onCode, tab, { tab = it })
             is Analysis.Full -> fullScanReport(analysis.scan, titles, onCode, tab, { tab = it })
             is Analysis.Freeze -> freezeFrameReport(analysis.frames, titles, onCode)
-            is Analysis.Live -> liveReport(analysis.recording)
+            is Analysis.Live -> {
+                item {
+                    val navigate = LocalNavigate.current
+                    DkButton(stringResource(R.string.view_charts), { navigate(RecordingRoute(session.id)) }, kind = BtnKind.Secondary, icon = DkIcons.Chart, block = true)
+                }
+                liveReport(analysis.recording)
+            }
             is Analysis.Drive -> driveTestReport(analysis.result)
         }
     }
@@ -74,7 +82,7 @@ private fun SessionActions(saved: SavedAnalysis, onBack: () -> Unit, onCompare: 
             listOfNotNull(
                 MenuItem(compare, DkIcons.History) { onCompare(session.id) }.takeIf { analysis is Analysis.Quick || analysis is Analysis.Full },
                 MenuItem(share, DkIcons.Upload) { sharing = true }.takeIf { analysis is Analysis.Full },
-                (analysis as? Analysis.Live)?.let { live -> MenuItem(export, DkIcons.Download) { scope.launch { shareCsv(context, live.recording).onFailure { toast.show(failed, error = true) } } } },
+                (analysis as? Analysis.Live)?.let { live -> MenuItem(export, DkIcons.Download) { scope.launch { shareCsv(context, app.history.full(live)).onFailure { toast.show(failed, error = true) } } } },
                 MenuItem(move, DkIcons.Folder, separatorBefore = true) { moving = true }.takeIf { profiles.isNotEmpty() },
                 MenuItem(delete, DkIcons.Trash, danger = true, separatorBefore = true) { deleting = true },
             ),

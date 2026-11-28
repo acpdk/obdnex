@@ -25,7 +25,7 @@ sealed interface Analysis {
 
     @Serializable
     @SerialName("live")
-    data class Live(val recording: LiveRecording) : Analysis
+    data class Live(val recording: LiveRecording, val file: String? = null) : Analysis
 
     @Serializable
     @SerialName("drive")
@@ -41,7 +41,7 @@ fun Analysis.session(profileId: Long?, time: Long) = Session(
         is Analysis.Quick -> Kind.QuickScan
         is Analysis.Full -> Kind.FullScan
         is Analysis.Freeze -> Kind.FreezeFrame
-        is Analysis.Live -> Kind.Live
+        is Analysis.Live -> if (file == null) Kind.Live else Kind.Recording
         is Analysis.Drive -> Kind.DriveTest
     },
     verdict = when (this) {
@@ -61,7 +61,7 @@ fun Analysis.session(profileId: Long?, time: Long) = Session(
 )
 
 private fun Analysis.stored() = when (this) {
-    is Analysis.Live -> Analysis.Live(recording.compact())
+    is Analysis.Live -> copy(recording = recording.compact())
     is Analysis.Drive -> Analysis.Drive(result.copy(recording = result.recording.compact()))
     else -> this
 }

@@ -60,6 +60,7 @@ val Kind.label
         Kind.FreezeFrame -> R.string.freeze_frame
         Kind.Live -> R.string.live_data
         Kind.DriveTest -> R.string.drive_tests
+        Kind.Recording -> R.string.recording
     }
 
 val Kind.icon
@@ -69,6 +70,7 @@ val Kind.icon
         Kind.FreezeFrame -> DkIcons.Snow
         Kind.Live -> DkIcons.Pulse
         Kind.DriveTest -> DkIcons.Road
+        Kind.Recording -> DkIcons.Record
     }
 
 fun Session.date(): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(time))
