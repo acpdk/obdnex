@@ -8,7 +8,7 @@ Built from [`acpdk/web-boilerplate`](https://github.com/acpdk/web-boilerplate) a
 
 | Path | Purpose |
 |---|---|
-| `src/app/site.ts` | Brand (ObdNex, gauge seal, teal `auth` colour), operator (same as acpdk.com), links to acpdk.com, Patreon and, once published, Google Play |
+| `src/app/site.ts` | Brand (ObdNex, gauge seal, teal `auth` colour), operator (same as acpdk.com), links to acpdk.com and, once they exist, Patreon and Google Play |
 | `src/app/Home.astro`, `home.css` | The landing page |
 | `src/app/messages/en.ts` | Every text on the landing page |
 | `src/assets/screens/` | App screenshots from `../screenshots/`, converted to AVIF and WebP at build time |

@@ -175,7 +175,7 @@ const sizes = "(min-width: 900px) 300px, 70vw";
     <div class="sec-head">
       <p class="chapter"><span class="mono">{number(5)}</span>{t.product_cta_label}</p>
       <h2 id="support-title">{t.product_cta_title}</h2>
-      <p class="intro">{t.product_cta_text}</p>
+      <p class="intro">{patreon === undefined ? t.product_cta_text_no_support : t.product_cta_text}</p>
       <div class="row">
         {
           patreon !== undefined && (

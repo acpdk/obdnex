@@ -132,7 +132,7 @@ export const en = {
     {
       question: "Is it really free?",
       answer:
-        "Yes. There are no ads, no in-app purchases and no subscriptions. Development is funded by people who choose to support it on Patreon.",
+        "Yes. There are no ads, no in-app purchases and no subscriptions, and every feature is available to everyone.",
     },
     {
       question: "Can clearing codes fix my car?",
@@ -151,10 +151,12 @@ export const en = {
     },
   ],
 
-  product_cta_label: "Support",
-  product_cta_title: "Made by one developer, funded by its users",
+  product_cta_label: "Developer",
+  product_cta_title: "Made by one independent developer",
   product_cta_text:
     "ObdNex is built by acpdk, an independent developer. It has no ads and no paywall. If it saves you a trip to the garage, consider supporting its development.",
+  product_cta_text_no_support:
+    "ObdNex is built by acpdk, an independent developer. It has no ads and no paywall. If it saves you a trip to the garage, tell a friend who drives.",
   product_cta_primary: "Support on Patreon",
   product_cta_secondary: "Visit acpdk.com",
   product_disclaimer:

@@ -8,7 +8,7 @@ This policy covers the ObdNex app for Android and this website. In short: ObdNex
 
 ## Who is responsible
 
-ObdNex is developed by ACPDK, as identified in the [legal notice](/en/legal/notice/). For any privacy question, write to [obdnex@acpdk.com](mailto:obdnex@acpdk.com).
+ObdNex is developed by Iván Martínez Muñoz (acpdk), as identified in the [legal notice](/en/legal/notice/). For any privacy question, write to [obdnex@acpdk.com](mailto:obdnex@acpdk.com).
 
 ## What stays on your phone
 

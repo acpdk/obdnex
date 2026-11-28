@@ -10,8 +10,16 @@ export const site: Site = {
     color: "auth",
   },
   organization: {
-    // Same operator details as acpdk.com.
-    legalName: "ACPDK",
+    // Same operator details as acpdk.com (acpdk/web-acpdk), with the ObdNex contact address.
+    legalName: "Iván Martínez Muñoz",
+    taxId: "45857972C",
+    address: {
+      street: "Calle de Pau Claris, 162",
+      postalCode: "08037",
+      locality: "Eixample",
+      region: "Barcelona",
+      country: "ES",
+    },
     email: "obdnex@acpdk.com",
   },
   supervisoryAuthority: { name: "Agencia Española de Protección de Datos", url: "https://www.aepd.es" },
@@ -19,14 +27,9 @@ export const site: Site = {
   privacyPolicyVersion: "2026-11-28",
   ai: { search: true, training: false },
   consent: { purposes: [], gpcPurposes: [] },
-  sameAs: [
-    "https://acpdk.com",
-    "https://github.com/acpdk",
-    "https://twitter.com/acpdk",
-    "https://linkedin.com/in/acpdk",
-  ],
+  sameAs: ["https://acpdk.com", "https://www.linkedin.com/in/acpdk"],
   links: {
     developer: { name: "acpdk", url: "https://acpdk.com" },
-    patreon: "https://www.patreon.com/acpdk",
+    // Patreon: add the page URL here to show the support buttons. acpdk.com has none yet.
   },
 };

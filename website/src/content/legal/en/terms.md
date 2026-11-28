@@ -25,11 +25,11 @@ The app and this website are provided as they are, without warranties of any kin
 
 ## Licences and intellectual property
 
-The ObdNex source code is released under the MIT licence. Bundled data keeps its own licence (CC BY-SA 4.0 and CC0) and is credited on the app's **Open-source licenses** screen. The ObdNex name, logo, texts and design of this website belong to ACPDK, as identified in the [legal notice](/en/legal/notice/). Vehicle makes and models are trademarks of their owners and are used only to identify vehicles.
+The ObdNex source code is released under the MIT licence. Bundled data keeps its own licence (CC BY-SA 4.0 and CC0) and is credited on the app's **Open-source licenses** screen. The ObdNex name, logo, texts and design of this website belong to Iván Martínez Muñoz (acpdk), as identified in the [legal notice](/en/legal/notice/). Vehicle makes and models are trademarks of their owners and are used only to identify vehicles.
 
 ## Support
 
-Supporting ObdNex on Patreon is voluntary and does not unlock any feature. Payments and memberships there are governed by Patreon's terms.
+Supporting ObdNex financially, where offered (for example on Patreon), is voluntary and does not unlock any feature. Payments made on another platform are governed by that platform's terms.
 
 ## Changes and termination
 
