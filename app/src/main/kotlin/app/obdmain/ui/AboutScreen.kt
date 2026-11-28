@@ -127,4 +127,4 @@ private fun Header() = Panel {
 
 private const val MIT = "https://opensource.org/license/mit"
 private const val WEBSITE_NAME = "acpdk.com"
-const val WEBSITE = "https://acpdk.com/?utm_source=obdmain"
+const val WEBSITE = "https://acpdk.com/?utm_source=obdnex"

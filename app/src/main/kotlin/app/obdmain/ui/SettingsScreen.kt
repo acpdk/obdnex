@@ -171,4 +171,4 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
     }
 }
 
-private const val BACKUP_NAME = "obdmain-backup.json"
+private const val BACKUP_NAME = "obdnex-backup.json"

@@ -1,4 +1,4 @@
-# obdmain server
+# obdnex server
 
 The app's only link to everyone else's: it receives anonymous reports, stores them, and sends back the knowledge learned from them. See `../SERVER_PLAN.md` for the design.
 
@@ -81,7 +81,7 @@ No port is published; the tunnel dials out.
 
 It only helps the server; no user ever talks to it, and it only sees the fault catalogue and aggregates.
 
-- **Ontology.** `obdmain-server ontology <faults.jsonl>` maps each catalogue cause to a repair id, `component.action` (such as `ignition_coil.replace`), and proposes the components. Answers are checked before they are kept, and a run picks up where the last one stopped.
+- **Ontology.** `obdnex-server ontology <faults.jsonl>` maps each catalogue cause to a repair id, `component.action` (such as `ignition_coil.replace`), and proposes the components. Answers are checked before they are kept, and a run picks up where the last one stopped.
 
   ```bash
   docker compose run --rm -v "$PWD/../app/src/main/assets/faults.jsonl:/faults.jsonl:ro" server ontology /faults.jsonl

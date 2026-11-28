@@ -1,4 +1,4 @@
-# obdmain: plan de la app de análisis OBD
+# obdnex: plan de la app de análisis OBD
 
 App Android (Google Play) centrada **solo en diagnóstico OBD de coches**. Sin anuncios, sin pagos y sin cuentas. Datos anónimos opcionales. Enlace a acpdk.com y su newsletter. Idioma base inglés y preparada para traducir.
 
@@ -18,7 +18,7 @@ App Android (Google Play) centrada **solo en diagnóstico OBD de coches**. Sin a
 ## 2. Arquitectura
 
 ```
-obdmain/
+obdnex/
 ├─ core/        Kotlin puro: ELM327, protocolos, PIDs, DTC, VIN, reglas de diagnóstico (con tests y sin Android)
 ├─ data/        Room: perfiles, sesiones, lecturas
 ├─ transport/   BT clásico · BLE · Wi-Fi · USB

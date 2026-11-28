@@ -22,7 +22,7 @@ use tokio::{
     signal::unix::{SignalKind, signal},
 };
 
-const USAGE: &str = "usage: obdmain-server [ontology <faults.jsonl>]";
+const USAGE: &str = "usage: obdnex-server [ontology <faults.jsonl>]";
 
 #[tokio::main]
 async fn main() {

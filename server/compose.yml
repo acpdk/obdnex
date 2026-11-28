@@ -6,7 +6,7 @@ x-logging: &logging
 services:
   server:
     build: .
-    image: obdmain-server
+    image: obdnex-server
     restart: unless-stopped
     logging: *logging
     environment:

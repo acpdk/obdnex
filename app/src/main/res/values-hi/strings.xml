@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OBD Main</string>
+    <string name="app_name">ObdNex</string>
     <string name="back">वापस</string>
     <string name="retry">दोबारा कोशिश करें</string>
     <string name="on">चालू</string>
@@ -264,7 +264,7 @@
 
     <string name="share_report">रिपोर्ट शेयर करें</string>
     <string name="share_report_vin">PDF में VIN शामिल है, जिससे इस गाड़ी की पहचान होती है। इसे सिर्फ़ भरोसेमंद लोगों से शेयर करें।</string>
-    <string name="report_title">OBD Main फुल स्कैन रिपोर्ट</string>
+    <string name="report_title">ObdNex फुल स्कैन रिपोर्ट</string>
     <string name="report_fact">%1$s: %2$s</string>
     <string name="report_code">%1$s %2$s (%3$s)</string>
     <string name="report_test">%1$s, %2$s: %3$s, %4$s</string>
@@ -342,7 +342,7 @@
     <string name="theme_dark">डार्क</string>
     <string name="your_data_hint">आपका डेटा इसी फ़ोन पर रहता है। बैकअप वहीं सेव होते हैं जहाँ आप चुनें।</string>
     <string name="about">जानकारी</string>
-    <string name="about_app">OBD Main के बारे में</string>
+    <string name="about_app">ObdNex के बारे में</string>
     <string name="version_build">वर्शन %1$s (%2$d)</string>
     <string name="about_tagline">आपकी गाड़ी के लिए OBD-II डायग्नोस्टिक्स। न विज्ञापन, न पेमेंट, न अकाउंट।</string>
     <string name="whats_new">नया क्या है</string>
@@ -359,12 +359,12 @@
     <string name="change_adapters">Bluetooth, Bluetooth LE, Wi-Fi और USB पर ELM327 अडैप्टर।</string>
     <string name="change_sharing">वैकल्पिक गुमनाम शेयरिंग, जो दिखाती है कि हर फॉल्ट आम तौर पर किससे ठीक होता है।</string>
     <string name="maker">बनाने वाले की ओर से</string>
-    <string name="maker_hint">OBD Main को acpdk ने बनाया है, गाड़ियों पर लागू की गई तकनीक। न विज्ञापन, न पेमेंट, न अकाउंट।</string>
+    <string name="maker_hint">ObdNex को acpdk ने बनाया है, गाड़ियों पर लागू की गई तकनीक। न विज्ञापन, न पेमेंट, न अकाउंट।</string>
     <string name="website">वेबसाइट</string>
     <string name="supporters">समर्थक</string>
     <string name="supporters_row">वे लोग जो इन ऐप्स को मुफ़्त रखते हैं</string>
     <string name="supporters_title">मुफ़्त, बिना किसी चाल के</string>
-    <string name="supporters_intro">मेरे बनाए और प्रकाशित सभी ऐप्स पूरी तरह मुफ़्त हैं: न विज्ञापन, न भुगतान, न खाता, न डेटा की बिक्री। अगर OBD Main आपकी मदद करता है, तो आप Patreon पर इसका समर्थन कर सकते हैं और हर अपडेट में आपका नाम यहाँ दिखेगा।</string>
+    <string name="supporters_intro">मेरे बनाए और प्रकाशित सभी ऐप्स पूरी तरह मुफ़्त हैं: न विज्ञापन, न भुगतान, न खाता, न डेटा की बिक्री। अगर ObdNex आपकी मदद करता है, तो आप Patreon पर इसका समर्थन कर सकते हैं और हर अपडेट में आपका नाम यहाँ दिखेगा।</string>
     <string name="support_patreon">Patreon पर समर्थन करें</string>
     <string name="thanks_to">धन्यवाद</string>
     <string name="supporters_empty">अभी कोई नाम नहीं है। आपका नाम पहला हो सकता है।</string>
@@ -377,7 +377,7 @@
     <string name="contact">संपर्क</string>
     <string name="licenses">लाइसेंस</string>
     <string name="copyright">© 2026 Ivan Martinez (acpdk)</string>
-    <string name="notice_app">OBD Main</string>
+    <string name="notice_app">ObdNex</string>
     <string name="notice_faults">फॉल्ट कोड कैटलॉग, OBDex से</string>
     <string name="notice_sensors">सेंसर परिभाषाएँ, OBDb SAE J1979 से</string>
     <string name="notice_vehicles">निर्माता के सेंसर, OBDb वाहन सिग्नल सेट से</string>

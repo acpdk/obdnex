@@ -1,4 +1,4 @@
-# obdmain-server: plan
+# obdnex-server: plan
 
 Servidor mínimo y único punto de contacto entre las instalaciones de la app. Hace cuatro cosas: **recibir** datos anónimos, **guardarlos**, **mejorar** el conocimiento y **enviar** a todas las apps lo aprendido. Rust, Docker en un VPS y túnel de Cloudflare. Cumple `PLAN.md` §6b: sin cuentas, opt-in, sin VIN ni IP, un ID aleatorio por envío, fechas con solo el mes, servidor en la UE y nada publicado con menos de 10 casos (k ≥ 10).
 
