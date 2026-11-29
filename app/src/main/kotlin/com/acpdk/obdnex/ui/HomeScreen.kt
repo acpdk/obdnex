@@ -67,7 +67,7 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
     val connected = state is ConnectionState.Connected
     val permissions = rememberLauncherForActivityResult(RequestMultiplePermissions()) { connection.connect() }
     val wanted = remember(connection) {
-        (connection.permissions.toList() + listOfNotNull(Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU })).toTypedArray()
+        (connection.permissions.toList() + listOfNotNull(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.POST_NOTIFICATIONS else null)).toTypedArray()
     }
     val active by app.history.active.collectAsStateWithLifecycle()
     val profile by produceState<String?>(null, active) { value = active?.let { app.history.profile(it)?.name } }
