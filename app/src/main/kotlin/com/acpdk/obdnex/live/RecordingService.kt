@@ -45,11 +45,9 @@ class RecordingService : Service() {
     }
 
     private fun notification() = run {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            getSystemService<NotificationManager>()?.createNotificationChannel(
-                NotificationChannel(CHANNEL, getString(R.string.recording), NotificationManager.IMPORTANCE_LOW),
-            )
-        }
+        getSystemService<NotificationManager>()?.createNotificationChannel(
+            NotificationChannel(CHANNEL, getString(R.string.recording), NotificationManager.IMPORTANCE_LOW),
+        )
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let { PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE) }
         val stop = PendingIntent.getService(this, 1, Intent(this, RecordingService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
         NotificationCompat.Builder(this, CHANNEL)
