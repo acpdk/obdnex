@@ -1,0 +1,153 @@
+package com.acpdk.obdnex.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+
+class ScannerTest {
+
+    private val catalog = listOf(
+        Pid("05", 1, listOf(Sensor("05", 1, "ECT", "Engine coolant temperature", "°C", add = -40f))),
+        Pid("0C", 2, listOf(Sensor("0C", 2, "RPM", "Engine speed", "rpm", bits = 16, div = 4f))),
+    )
+
+    private fun connected(replies: Map<String, String> = CAN_CAR) = Scanner(FakeAdapter(replies), catalog).also {
+        assertTrue(runBlocking { it.connect() })
+    }
+
+    @Test
+    fun detectsProtocol() {
+        assertEquals('6', connected().protocol)
+    }
+
+    @Test
+    fun noAnswerMeansNoVehicle() {
+        val scanner = Scanner(FakeAdapter(CAN_CAR - "0100"))
+        assertEquals(false, runBlocking { scanner.connect() })
+    }
+
+    @Test
+    fun quickScanReadsLightCodesAndBattery() {
+        val scan = runBlocking { connected().quickScan() }
+        assertEquals(true, scan.status?.engineLight)
+        assertEquals(listOf(TroubleCode("P0301", CodeKind.Stored, Module("7E8", ModuleRole.Engine))), scan.codes)
+        assertEquals(12.4f, scan.battery)
+        assertEquals(Verdict.Fault, scan.verdict)
+    }
+
+    @Test
+    fun vehicleInfoJoinsMultiFrameVin() {
+        val info = runBlocking { connected().vehicleInfo() }
+        assertEquals("WVWZZZ1KZAM690111", info.vin)
+        assertEquals(FuelType.Petrol, info.fuel)
+        assertEquals("ISO 15765-4 (CAN 11/500)", info.protocol)
+        assertEquals(listOf(Module("7E8", ModuleRole.Engine)), info.modules)
+    }
+
+    @Test
+    fun fullScanAddsModuleCodesAndMonitorTests() {
+        val scan = runBlocking { connected().fullScan() }
+        assertEquals(listOf("P0301", "P0420"), scan.codes.map { it.code })
+        assertEquals(0x0D, scan.codes.last().failure)
+        val test = scan.tests.first { it.target.kind == TestKind.OxygenSensor }
+        assertEquals(TestTarget(TestKind.OxygenSensor, 1, 2), test.target)
+        assertEquals("mV", test.unit)
+        assertEquals(true, test.passed)
+    }
+
+    @Test
+    fun scanProgressOnlyMovesForwardAndEndsComplete() {
+        val seen = mutableListOf<Progress>()
+        runBlocking { connected().fullScan { seen += it } }
+        assertEquals(seen.map { it.fraction }.sorted(), seen.map { it.fraction })
+        assertEquals(Progress(ScanStep.Vehicle, 1f), seen.last())
+        assertTrue(ScanStep.Modules in seen.map { it.step })
+    }
+
+    @Test
+    fun findsModulesThatAnswerOnTheirOwnIdAndAsksOnlyKnownOnes() {
+        val replies = CAN_CAR + mapOf("H3E00" to "77A027E00", "H19020D" to "77A075902FF04200D08")
+        val sent = mutableListOf<String>()
+        val adapter = FakeAdapter(replies)
+        val scanner = Scanner(object : ObdTransport by adapter {
+            override suspend fun send(command: String) = adapter.send(command).also { sent += command }
+        }, catalog)
+        val scan = runBlocking {
+            scanner.connect()
+            scanner.fullScan(listOf("710"))
+        }
+        assertTrue("77A" in scan.codes.mapNotNull { it.module?.id })
+        assertTrue("ATFCSH710" in sent)
+        assertTrue(sent.count { it.startsWith("ATSH7") } < 20)
+    }
+
+    @Test
+    fun freezeFrameDecodesSensors() {
+        val frames = runBlocking { connected().freezeFrames() }
+        val frame = frames.single()
+        assertEquals("P0301", frame.code)
+        assertEquals(listOf(83f), frame.readings.filter { it.sensor.id == "ECT" }.map { it.value })
+    }
+
+    @Test
+    fun clearsCodes() {
+        assertTrue(runBlocking { connected().clearCodes() })
+    }
+
+    @Test
+    fun readsSeveralSensorsInOneRequest() {
+        val readings = runBlocking { connected().read(catalog) }
+        assertEquals(mapOf("ECT" to 83f, "RPM" to 1726f), readings.associate { it.sensor.id to it.value })
+    }
+
+    @Test
+    fun asksTheEngineOnlyAndStopsAfterOneAnswer() {
+        val replies = CAN_CAR - "01050C" + mapOf("01001" to "4100BE3FA813", "01050C1" to "41057B0C1AF8")
+        val readings = runBlocking { connected(replies).read(catalog) }
+        assertEquals(mapOf("ECT" to 83f, "RPM" to 1726f), readings.associate { it.sensor.id to it.value })
+    }
+
+    @Test
+    fun fallsBackToOneSensorPerRequest() {
+        val replies = CAN_CAR - "01050C" + mapOf("0105" to "41057B", "010C" to "410C1AF8")
+        val readings = runBlocking { connected(replies).read(catalog) }
+        assertEquals(2, readings.size)
+    }
+
+    @Test
+    fun readsMisfireCountsPerCylinder() {
+        assertEquals(mapOf(1 to 5), runBlocking { connected().misfires() })
+    }
+
+    @Test
+    fun picksOneVinWhenSeveralModulesAnswer() {
+        val replies = CAN_CAR + ("0902" to "014\n0:490201575657\n1:5A5A5A314B5A41\n2:4D363930313131\n014\n0:490201575657\n1:5A5A5A314B5A41\n2:4D363930313131")
+        assertEquals("WVWZZZ1KZAM690111", runBlocking { connected(replies).vin() })
+    }
+
+    @Test
+    fun joinsMessagesLongerThanSixteenFrames() {
+        val payload = (0 until 130).joinToString("") { "%02X".format(if (it == 0) 0x46 else 0x01) }
+        val frames = listOf(payload.take(12)) + payload.drop(12).chunked(14)
+        val lines = listOf("082") + frames.mapIndexed { index, frame -> "%X:%s".format(index % 16, frame) }
+        val replies = CAN_CAR + ("0601" to lines.joinToString("\n"))
+        val reply = runBlocking { connected(replies).let { Elm327(FakeAdapter(replies)).request("0601") } }
+        assertEquals(129, reply.single().size)
+    }
+
+    @Test
+    fun keepsBatchingAfterASilentReply() {
+        val replies = (CAN_CAR - "01050C").toMutableMap()
+        val scanner = connected(replies)
+        assertEquals(0, runBlocking { scanner.read(catalog) }.size)
+        replies["01050C"] = CAN_CAR.getValue("01050C")
+        assertEquals(2, runBlocking { scanner.read(catalog) }.size)
+    }
+
+    @Test
+    fun readsMissingSensorsWhenABatchReplyIsPartial() {
+        val replies = CAN_CAR + mapOf("01050C" to "41057B", "010C" to "410C1AF8")
+        assertEquals(2, runBlocking { connected(replies).read(catalog) }.size)
+    }
+}

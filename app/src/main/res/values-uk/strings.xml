@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OBD Main</string>
+    <string name="app_name">ObdNex</string>
     <string name="back">Назад</string>
     <string name="retry">Повторити</string>
     <string name="on">Увімк.</string>
@@ -268,7 +268,7 @@
 
     <string name="share_report">Поділитися звітом</string>
     <string name="share_report_vin">У PDF вказано VIN, за яким можна визначити це авто. Надсилайте файл лише тим, кому довіряєте.</string>
-    <string name="report_title">Звіт про повне сканування OBD Main</string>
+    <string name="report_title">Звіт про повне сканування ObdNex</string>
     <string name="report_fact">%1$s: %2$s</string>
     <string name="report_code">%1$s %2$s (%3$s)</string>
     <string name="report_test">%1$s, %2$s: %3$s, %4$s</string>
@@ -346,7 +346,7 @@
     <string name="theme_dark">Темна</string>
     <string name="your_data_hint">Ваші дані залишаються на цьому телефоні. Резервні копії зберігаються там, де ви вкажете.</string>
     <string name="about">Про застосунок</string>
-    <string name="about_app">Про OBD Main</string>
+    <string name="about_app">Про ObdNex</string>
     <string name="version_build">Версія %1$s (%2$d)</string>
     <string name="about_tagline">Діагностика OBD-II для вашого авто. Без реклами, без платежів, без акаунта.</string>
     <string name="whats_new">Що нового</string>
@@ -363,12 +363,12 @@
     <string name="change_adapters">Адаптери ELM327 через Bluetooth, Bluetooth LE, Wi-Fi та USB.</string>
     <string name="change_sharing">Необов’язкове анонімне надсилання даних, яке показує, що зазвичай допомагає за кожної несправності.</string>
     <string name="maker">Від автора</string>
-    <string name="maker_hint">OBD Main створено acpdk — технологіями для авто. Без реклами, без платежів, без акаунта.</string>
+    <string name="maker_hint">ObdNex створено acpdk — технологіями для авто. Без реклами, без платежів, без акаунта.</string>
     <string name="website">Сайт</string>
     <string name="supporters">Підтримка</string>
     <string name="supporters_row">Люди, завдяки яким ці застосунки безкоштовні</string>
     <string name="supporters_title">Безкоштовно, без підступу</string>
-    <string name="supporters_intro">Усі застосунки, які я створюю й публікую, повністю безкоштовні: без реклами, без платежів, без акаунта й без продажу даних. Якщо OBD Main вам допомагає, підтримайте її на Patreon, і ваше ім\'я з\'явиться тут у кожному оновленні.</string>
+    <string name="supporters_intro">Усі застосунки, які я створюю й публікую, повністю безкоштовні: без реклами, без платежів, без акаунта й без продажу даних. Якщо ObdNex вам допомагає, підтримайте її на Patreon, і ваше ім\'я з\'явиться тут у кожному оновленні.</string>
     <string name="support_patreon">Підтримати на Patreon</string>
     <string name="thanks_to">Дякуємо</string>
     <string name="supporters_empty">Поки що імен немає. Ваше може бути першим.</string>
@@ -381,7 +381,7 @@
     <string name="contact">Зв’язатися</string>
     <string name="licenses">Ліцензії</string>
     <string name="copyright">© 2026 Ivan Martinez (acpdk)</string>
-    <string name="notice_app">OBD Main</string>
+    <string name="notice_app">ObdNex</string>
     <string name="notice_faults">Каталог кодів помилок, з OBDex</string>
     <string name="notice_sensors">Описи датчиків, з OBDb SAE J1979</string>
     <string name="notice_vehicles">Датчики виробників, з наборів сигналів авто OBDb</string>

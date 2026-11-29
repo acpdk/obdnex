@@ -1,4 +1,4 @@
-# obdmain: plan de la app de análisis OBD
+# obdnex: plan de la app de análisis OBD
 
 App Android (Google Play) centrada **solo en diagnóstico OBD de coches**. Sin anuncios, sin pagos y sin cuentas. Datos anónimos opcionales. Enlace a acpdk.com y su newsletter. Idioma base inglés y preparada para traducir.
 
@@ -18,7 +18,7 @@ App Android (Google Play) centrada **solo en diagnóstico OBD de coches**. Sin a
 ## 2. Arquitectura
 
 ```
-obdmain/
+obdnex/
 ├─ core/        Kotlin puro: ELM327, protocolos, PIDs, DTC, VIN, reglas de diagnóstico (con tests y sin Android)
 ├─ data/        Room: perfiles, sesiones, lecturas
 ├─ transport/   BT clásico · BLE · Wi-Fi · USB
@@ -116,7 +116,7 @@ Cada prueba devuelve: ✓ OK / ⚠ revisar / ✗ posible avería + la explicaci�
 | **3. Live** (2 sem) | Tarjetas y gráficas a 5–10 Hz con filtro de picos, CSV |
 | **4. Perfiles e historial** (1 sem) | Room, sesiones, comparación, copia de seguridad |
 | **5. Pruebas en marcha** (2–3 sem) | Las 6 pruebas, validadas con el simulador y luego en coche real |
-| **6. Publicación** (1 sem) | Ficha de Play, capturas (generadas por la galería de tests), pruebas internas y cerradas (12 testers × 14 días si la cuenta es personal nueva) |
+| **6. Publicación** (1 sem) | Ficha de Play, capturas (generadas por la galería de tests), pruebas internas y cerradas (12 testers × 14 días si la cuenta es personal nueva). Detalle en `PUBLISH_PLAN.md` |
 
 **Total: unas 11–12 semanas.**
 

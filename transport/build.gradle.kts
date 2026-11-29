@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "app.obdmain.transport"
+    namespace = "com.acpdk.obdnex.transport"
     compileSdk = 37
 
     defaultConfig {
