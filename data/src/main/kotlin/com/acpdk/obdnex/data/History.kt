@@ -2,10 +2,15 @@ package com.acpdk.obdnex.data
 
 import android.content.Context
 import androidx.core.content.edit
+import com.acpdk.obdnex.core.LiveRecording
+import com.acpdk.obdnex.core.readRecording
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -22,6 +27,9 @@ class History(private val context: Context) {
     private val dao = database.dao()
     private val preferences = context.getSharedPreferences("history", Context.MODE_PRIVATE)
     private val _active = MutableStateFlow(preferences.getLong(ACTIVE, NONE).takeIf { it != NONE })
+
+    /** Recordings are kept as files next to the database, too large for a row. */
+    val recordings = File(context.filesDir, "recordings")
 
     val active = _active.asStateFlow()
     val profiles = dao.profiles()
@@ -57,7 +65,24 @@ class History(private val context: Context) {
 
     suspend fun move(session: Session, profileId: Long?) = dao.move(session.id, profileId)
 
-    suspend fun delete(session: Session) = dao.deleteSession(session.id)
+    suspend fun delete(session: Session) {
+        dao.deleteSession(session.id)
+        session.analysis.let { it as? Analysis.Live }?.file?.let { withContext(Dispatchers.IO) { File(recordings, it).delete() } }
+    }
+
+    /** The whole recording when its file is still there, else the shortened copy kept in the database. */
+    suspend fun full(live: Analysis.Live): LiveRecording = live.file
+        ?.let { name -> withContext(Dispatchers.IO) { File(recordings, name).takeIf { it.isFile }?.readText()?.let(::readRecording) } }
+        ?: live.recording
+
+    /** Deletes recording files no session points to any more, after a vehicle was deleted or a backup restored. */
+    suspend fun prune() {
+        val kept = dao.recordingPayloads().mapNotNullTo(mutableSetOf()) { payload ->
+            runCatching { JSON.decodeFromString(Analysis.serializer(), payload) }.getOrNull().let { it as? Analysis.Live }?.file
+        }
+        val recent = System.currentTimeMillis() - RECENT
+        withContext(Dispatchers.IO) { recordings.listFiles()?.filter { it.name !in kept && it.lastModified() < recent }?.forEach { it.delete() } }
+    }
 
     suspend fun connected(vin: String?) {
         if (vin == null) return
@@ -96,10 +121,12 @@ class History(private val context: Context) {
         database.outbox().clear()
         activate(null)
         context.cacheDir.resolve("reports").deleteRecursively()
+        withContext(Dispatchers.IO) { recordings.deleteRecursively() }
     }
 
     private companion object {
         const val ACTIVE = "active"
         const val NONE = -1L
+        const val RECENT = 10 * 60 * 1000L
     }
 }
