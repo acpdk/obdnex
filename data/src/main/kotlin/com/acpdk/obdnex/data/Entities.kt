@@ -19,7 +19,7 @@ data class Profile(
     val vin: String? = null,
 )
 
-enum class Kind { QuickScan, FullScan, FreezeFrame, Live, DriveTest }
+enum class Kind { QuickScan, FullScan, FreezeFrame, Live, DriveTest, Recording }
 
 @Serializable
 @Entity(

@@ -20,6 +20,7 @@ import com.acpdk.obdnex.core.testReport
 import com.acpdk.obdnex.data.Analysis
 import com.acpdk.obdnex.data.History
 import com.acpdk.obdnex.data.Profile
+import com.acpdk.obdnex.live.Recorder
 import com.acpdk.obdnex.sharing.Sharing
 import com.acpdk.obdnex.transport.Transports
 import java.time.Year
@@ -35,6 +36,7 @@ class ObdApplication : Application() {
     val catalog by lazy { pids(asset("sensors.json")) }
     val connection by lazy { Connection(Transports(this), catalog, scope) }
     val history by lazy { History(this) }
+    val recorder by lazy { Recorder(this, history, scope) }
     val sharing by lazy { Sharing(this, history, scope) }
     val settings by lazy { AppSettings(this) }
     val vins by lazy { VinDecoder(asset("vin.json"), asset("vin_types.tsv"), asset("vin_patterns.tsv")) }
@@ -44,6 +46,7 @@ class ObdApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         scope.launch(Dispatchers.IO) { cacheDir.resolve(EXPORTS).deleteRecursively() }
+        scope.launch { runCatching { history.prune() } }
         scope.launch(Dispatchers.IO) {
             sharing.load()
             sharing.schedule()

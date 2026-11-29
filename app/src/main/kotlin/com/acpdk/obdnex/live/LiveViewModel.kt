@@ -25,6 +25,7 @@ import com.acpdk.obdnex.core.readTemplates
 import com.acpdk.obdnex.data.Analysis
 import com.acpdk.obdnex.data.History
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +53,7 @@ data class LiveState(
     val failed: Boolean = false,
     val derived: Map<Derived, List<String>> = emptyMap(),
     val commands: List<Command> = emptyList(),
+    val capture: Capture? = null,
 ) {
     val sensors get() = available.orEmpty().flatMap { it.sensors } + derived.keys.map { it.sensor } + commands.flatMap { it.sensors }
 
@@ -77,6 +79,7 @@ class LiveViewModel(
     private val scope: CoroutineScope,
     private val share: suspend (Analysis) -> Unit,
     private val manufacturer: suspend () -> List<Command>,
+    private val recorder: Recorder,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LiveState(large = store.getStringSet(LARGE, null).orEmpty()))
@@ -90,8 +93,16 @@ class LiveViewModel(
     private val latest = HashMap<String, Float>()
     private var fuel: FuelType? = null
     private var litres: Float? = null
+    private var visible = false
+    private var polling: Job? = null
 
     init {
+        viewModelScope.launch {
+            recorder.capture.collect { capture ->
+                _state.update { it.copy(capture = capture) }
+                refresh()
+            }
+        }
         viewModelScope.launch {
             val available = connection.read { liveSensors() }
             if (available == null) return@launch _state.update { it.copy(failed = true) }
@@ -105,7 +116,34 @@ class LiveViewModel(
         }
     }
 
-    suspend fun poll() {
+    /** Reads while the screen shows, and also behind it while a recording runs. */
+    fun visible(shown: Boolean) {
+        visible = shown
+        refresh()
+    }
+
+    private fun refresh() {
+        val wanted = visible || recorder.capture.value != null
+        if (wanted && polling?.isActive != true) {
+            polling = viewModelScope.launch {
+                while (true) {
+                    poll()
+                    delay(RETRY)
+                }
+            }
+        } else if (!wanted) {
+            polling?.cancel()
+            polling = null
+        }
+    }
+
+    fun record() = recorder.start(seconds())
+
+    fun stopRecording() = recorder.stop()
+
+    private fun seconds() = (System.nanoTime() - start) / NANOS
+
+    private suspend fun poll() {
         var cycle = 0
         while (true) {
             val begun = System.nanoTime()
@@ -123,10 +161,11 @@ class LiveViewModel(
             if (pids.isNotEmpty() || commands.isNotEmpty()) {
                 val readings = connection.read { read(pids) + if (commands.isEmpty()) emptyList() else readCommands(commands) }
                     ?: return _state.update { it.copy(failed = true) }
-                val seconds = (System.nanoTime() - start) / NANOS
+                val seconds = seconds()
                 val passed = filter.pass(readings, seconds)
                 passed.forEach { latest[it.sensor.id] = it.value }
                 val all = passed + derived.compute(latest, fuel, litres)
+                recorder.write(seconds, all.filter { it.sensor in state.selected })
                 _state.update { it.record(all, seconds).copy(failed = false) }
             }
             delay((PERIOD - (System.nanoTime() - begun) / MILLIS).coerceAtLeast(0))
@@ -182,6 +221,7 @@ class LiveViewModel(
     }
 
     override fun onCleared() {
+        recorder.stop()
         save()
         val recording = _state.value.recording
         if (recording.tracks.isNotEmpty()) scope.launch { share(Analysis.Live(recording)) }
@@ -192,6 +232,7 @@ class LiveViewModel(
         const val LARGE = "large"
         const val TEMPLATES = "templates"
         const val PERIOD = 100L
+        const val RETRY = 2000L
         const val SLOW_EVERY = 10
         const val CYCLES_PER_SECOND = 10
         const val NANOS = 1e9

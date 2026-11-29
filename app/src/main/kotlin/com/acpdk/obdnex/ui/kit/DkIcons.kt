@@ -55,5 +55,7 @@ object DkIcons {
     val Car: ImageVector by lazy { icon("M5 16h14v-4l-2-5H7l-2 5v4Z", "M5 12h14M7.5 19v-3M16.5 19v-3") }
     val Resize: ImageVector by lazy { icon("M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6") }
     val Road: ImageVector by lazy { icon("M8 3 5 21M16 3l3 18M12 4v3M12 11v3M12 18v2") }
+    val Record: ImageVector by lazy { icon("M4.0 12.0a8.0 8.0 0 1 0 16.0 0a8.0 8.0 0 1 0 -16.0 0Z", "M9.0 12.0a3.0 3.0 0 1 0 6.0 0a3.0 3.0 0 1 0 -6.0 0Z") }
+    val Chart: ImageVector by lazy { icon("M4 4v16h16", "m7 15 4-5 3 3 5-6") }
     val History: ImageVector by lazy { icon("M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5", "M12 8v4l3 2") }
 }
