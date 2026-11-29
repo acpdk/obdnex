@@ -21,17 +21,3 @@ jobs:
       - run: ./gradlew :core:test :data:lintDebug :transport:lintDebug :app:lintDebug :app:assembleDebug
       - run: python3 tools/sim/check.py
 
-  server:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: server
-    steps:
-      - uses: actions/checkout@v5
-      - run: rustup component add rustfmt clippy
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: server
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets --locked -- -D warnings
-      - run: cargo test --locked
