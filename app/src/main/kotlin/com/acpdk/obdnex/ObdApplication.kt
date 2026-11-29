@@ -2,6 +2,7 @@ package com.acpdk.obdnex
 
 import android.app.Application
 import androidx.core.content.edit
+import androidx.work.Configuration
 import com.acpdk.obdnex.connection.Connection
 import com.acpdk.obdnex.connection.ConnectionState
 import com.acpdk.obdnex.core.Command
@@ -32,7 +33,9 @@ import kotlinx.coroutines.withContext
 
 data class Identity(val make: String, val model: String?, val year: Int?)
 
-class ObdApplication : Application() {
+class ObdApplication : Application(), Configuration.Provider {
+    override val workManagerConfiguration: Configuration get() = Configuration.Builder().build()
+
     val scope = MainScope()
     val catalog by lazy { pids(asset("sensors.json")) }
     val connection by lazy { Connection(Transports(this), catalog, scope) }
