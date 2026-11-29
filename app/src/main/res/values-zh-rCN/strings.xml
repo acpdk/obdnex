@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OBD Main</string>
+    <string name="app_name">ObdNex</string>
     <string name="back">返回</string>
     <string name="retry">重试</string>
     <string name="on">开</string>
@@ -277,7 +277,7 @@
 
     <string name="share_report">分享报告</string>
     <string name="share_report_vin">PDF 中包含可识别这辆车的 VIN，请只分享给你信任的人。</string>
-    <string name="report_title">OBD Main 完整扫描报告</string>
+    <string name="report_title">ObdNex 完整扫描报告</string>
     <string name="report_fact">%1$s：%2$s</string>
     <string name="report_code">%1$s %2$s（%3$s）</string>
     <string name="report_test">%1$s，%2$s：%3$s，%4$s</string>
@@ -355,7 +355,7 @@
     <string name="theme_dark">深色</string>
     <string name="your_data_hint">你的数据只保存在这部手机上。备份会保存到你选择的位置。</string>
     <string name="about">关于</string>
-    <string name="about_app">关于 OBD Main</string>
+    <string name="about_app">关于 ObdNex</string>
     <string name="version_build">版本 %1$s (%2$d)</string>
     <string name="about_tagline">为你的爱车提供 OBD-II 诊断。无广告、无付费、无需账号。</string>
     <string name="whats_new">新功能</string>
@@ -372,12 +372,12 @@
     <string name="change_adapters">支持通过蓝牙、低功耗蓝牙、Wi-Fi 和 USB 连接的 ELM327 适配器。</string>
     <string name="change_sharing">可选的匿名分享，显示各类故障通常如何修好。</string>
     <string name="maker">开发者</string>
-    <string name="maker_hint">OBD Main 由 acpdk 制作，致力于把技术用在汽车上。无广告、无付费、无需账号。</string>
+    <string name="maker_hint">ObdNex 由 acpdk 制作，致力于把技术用在汽车上。无广告、无付费、无需账号。</string>
     <string name="website">网站</string>
     <string name="supporters">支持者</string>
     <string name="supporters_row">让这些应用保持免费的人</string>
     <string name="supporters_title">免费，没有套路</string>
-    <string name="supporters_intro">我开发和发布的所有应用都完全免费：没有广告、没有付费、无需账号，也不出售数据。如果 OBD Main 对你有帮助，可以在 Patreon 上支持它，你的名字会在每次更新中出现在这里。</string>
+    <string name="supporters_intro">我开发和发布的所有应用都完全免费：没有广告、没有付费、无需账号，也不出售数据。如果 ObdNex 对你有帮助，可以在 Patreon 上支持它，你的名字会在每次更新中出现在这里。</string>
     <string name="support_patreon">在 Patreon 上支持</string>
     <string name="thanks_to">感谢</string>
     <string name="supporters_empty">还没有名字。你的名字可以成为第一个。</string>
@@ -390,7 +390,7 @@
     <string name="contact">联系我们</string>
     <string name="licenses">许可证</string>
     <string name="copyright">© 2026 Ivan Martinez (acpdk)</string>
-    <string name="notice_app">OBD Main</string>
+    <string name="notice_app">ObdNex</string>
     <string name="notice_faults">故障码库，来自 OBDex</string>
     <string name="notice_sensors">传感器定义，来自 OBDb SAE J1979</string>
     <string name="notice_vehicles">厂家专用传感器，来自 OBDb 车辆信号集</string>

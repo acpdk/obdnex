@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OBD Main</string>
+    <string name="app_name">ObdNex</string>
     <string name="back">رجوع</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="on">مفعّل</string>
@@ -287,7 +287,7 @@
 
     <string name="share_report">مشاركة التقرير</string>
     <string name="share_report_vin">يتضمن ملف PDF رقم VIN الذي يحدّد هوية هذه السيارة. شاركه فقط مع من تثق بهم.</string>
-    <string name="report_title">تقرير الفحص الكامل من OBD Main</string>
+    <string name="report_title">تقرير الفحص الكامل من ObdNex</string>
     <string name="report_fact">%1$s: %2$s</string>
     <string name="report_code">%1$s %2$s (%3$s)</string>
     <string name="report_test">%1$s، %2$s: %3$s، %4$s</string>
@@ -365,7 +365,7 @@
     <string name="theme_dark">داكنة</string>
     <string name="your_data_hint">تبقى بياناتك على هذا الهاتف. تُحفظ النسخ الاحتياطية حيث تختار.</string>
     <string name="about">حول</string>
-    <string name="about_app">حول OBD Main</string>
+    <string name="about_app">حول ObdNex</string>
     <string name="version_build">الإصدار %1$s (%2$d)</string>
     <string name="about_tagline">تشخيص OBD-II لسيارتك. بلا إعلانات ولا مدفوعات ولا حساب.</string>
     <string name="whats_new">ما الجديد</string>
@@ -382,12 +382,12 @@
     <string name="change_adapters">محوّلات ELM327 عبر Bluetooth وBluetooth LE وWi-Fi وUSB.</string>
     <string name="change_sharing">مشاركة مجهولة اختيارية تُظهر ما يُصلح عادةً كل عطل.</string>
     <string name="maker">من المطوّر</string>
-    <string name="maker_hint">يطوّر OBD Main فريق acpdk، التقنية المطبّقة على السيارات. بلا إعلانات ولا مدفوعات ولا حساب.</string>
+    <string name="maker_hint">يطوّر ObdNex فريق acpdk، التقنية المطبّقة على السيارات. بلا إعلانات ولا مدفوعات ولا حساب.</string>
     <string name="website">الموقع</string>
     <string name="supporters">الداعمون</string>
     <string name="supporters_row">الأشخاص الذين يبقون هذه التطبيقات مجانية</string>
     <string name="supporters_title">مجاني، بلا خدع</string>
-    <string name="supporters_intro">كل التطبيقات التي أصنعها وأنشرها مجانية تمامًا: بلا إعلانات ولا مدفوعات ولا حساب ولا بيع للبيانات. إذا كان OBD Main يساعدك يمكنك دعمه على Patreon وسيظهر اسمك هنا في كل تحديث.</string>
+    <string name="supporters_intro">كل التطبيقات التي أصنعها وأنشرها مجانية تمامًا: بلا إعلانات ولا مدفوعات ولا حساب ولا بيع للبيانات. إذا كان ObdNex يساعدك يمكنك دعمه على Patreon وسيظهر اسمك هنا في كل تحديث.</string>
     <string name="support_patreon">ادعم على Patreon</string>
     <string name="thanks_to">شكرًا لـ</string>
     <string name="supporters_empty">لا توجد أسماء بعد. قد يكون اسمك الأول.</string>
@@ -400,7 +400,7 @@
     <string name="contact">اتصل بنا</string>
     <string name="licenses">التراخيص</string>
     <string name="copyright">© 2026 Ivan Martinez (acpdk)</string>
-    <string name="notice_app">OBD Main</string>
+    <string name="notice_app">ObdNex</string>
     <string name="notice_faults">دليل رموز الأعطال، من OBDex</string>
     <string name="notice_sensors">تعريفات الحساسات، من OBDb SAE J1979</string>
     <string name="notice_vehicles">حساسات الشركات المصنّعة، من مجموعات إشارات مركبات OBDb</string>

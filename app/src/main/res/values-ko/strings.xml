@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OBD Main</string>
+    <string name="app_name">ObdNex</string>
     <string name="back">뒤로</string>
     <string name="retry">다시 시도</string>
     <string name="on">켜짐</string>
@@ -277,7 +277,7 @@
 
     <string name="share_report">리포트 공유</string>
     <string name="share_report_vin">PDF에는 이 차량을 식별할 수 있는 VIN이 포함돼요. 믿을 수 있는 사람에게만 공유하세요.</string>
-    <string name="report_title">OBD Main 전체 스캔 리포트</string>
+    <string name="report_title">ObdNex 전체 스캔 리포트</string>
     <string name="report_fact">%1$s: %2$s</string>
     <string name="report_code">%1$s %2$s (%3$s)</string>
     <string name="report_test">%1$s, %2$s: %3$s, %4$s</string>
@@ -355,7 +355,7 @@
     <string name="theme_dark">어둡게</string>
     <string name="your_data_hint">데이터는 이 휴대폰에만 있어요. 백업은 선택한 위치에 저장돼요.</string>
     <string name="about">정보</string>
-    <string name="about_app">OBD Main 정보</string>
+    <string name="about_app">ObdNex 정보</string>
     <string name="version_build">버전 %1$s (%2$d)</string>
     <string name="about_tagline">내 차를 위한 OBD-II 진단. 광고도, 결제도, 계정도 없어요.</string>
     <string name="whats_new">새로운 기능</string>
@@ -372,12 +372,12 @@
     <string name="change_adapters">Bluetooth, Bluetooth LE, Wi-Fi, USB로 연결되는 ELM327 어댑터.</string>
     <string name="change_sharing">선택 사항인 익명 공유로, 각 고장을 보통 어떻게 고치는지 보여줘요.</string>
     <string name="maker">만든 사람</string>
-    <string name="maker_hint">OBD Main은 자동차에 기술을 적용하는 acpdk가 만들었어요. 광고도, 결제도, 계정도 없어요.</string>
+    <string name="maker_hint">ObdNex는 자동차에 기술을 적용하는 acpdk가 만들었어요. 광고도, 결제도, 계정도 없어요.</string>
     <string name="website">웹사이트</string>
     <string name="supporters">후원자</string>
     <string name="supporters_row">이 앱들을 무료로 지켜 주는 분들</string>
     <string name="supporters_title">무료, 숨은 조건 없음</string>
-    <string name="supporters_intro">제가 만들고 출시하는 모든 앱은 완전히 무료예요. 광고도, 결제도, 계정도 없고 데이터도 팔지 않아요. OBD Main이 도움이 된다면 Patreon에서 후원할 수 있고, 업데이트마다 여기에 이름이 표시돼요.</string>
+    <string name="supporters_intro">제가 만들고 출시하는 모든 앱은 완전히 무료예요. 광고도, 결제도, 계정도 없고 데이터도 팔지 않아요. ObdNex가 도움이 된다면 Patreon에서 후원할 수 있고, 업데이트마다 여기에 이름이 표시돼요.</string>
     <string name="support_patreon">Patreon에서 후원하기</string>
     <string name="thanks_to">고마운 분들</string>
     <string name="supporters_empty">아직 이름이 없어요. 첫 번째가 되어 주세요.</string>
@@ -390,7 +390,7 @@
     <string name="contact">문의</string>
     <string name="licenses">라이선스</string>
     <string name="copyright">© 2026 Ivan Martinez (acpdk)</string>
-    <string name="notice_app">OBD Main</string>
+    <string name="notice_app">ObdNex</string>
     <string name="notice_faults">고장 코드 카탈로그, OBDex 제공</string>
     <string name="notice_sensors">센서 정의, OBDb SAE J1979 제공</string>
     <string name="notice_vehicles">제조사 전용 센서, OBDb 차량 신호 세트 제공</string>

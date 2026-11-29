@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "obdmain"
+rootProject.name = "obdnex"
 include(":core", ":transport", ":data", ":app")

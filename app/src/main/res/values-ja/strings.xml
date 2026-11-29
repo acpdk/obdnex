@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OBD Main</string>
+    <string name="app_name">ObdNex</string>
     <string name="back">戻る</string>
     <string name="retry">再試行</string>
     <string name="on">オン</string>
@@ -277,7 +277,7 @@
 
     <string name="share_report">レポートを共有</string>
     <string name="share_report_vin">PDFには、この車両を特定できるVINが含まれます。信頼できる相手にのみ共有してください。</string>
-    <string name="report_title">OBD Main フルスキャンレポート</string>
+    <string name="report_title">ObdNex フルスキャンレポート</string>
     <string name="report_fact">%1$s: %2$s</string>
     <string name="report_code">%1$s %2$s (%3$s)</string>
     <string name="report_test">%1$s、%2$s: %3$s、%4$s</string>
@@ -355,7 +355,7 @@
     <string name="theme_dark">ダーク</string>
     <string name="your_data_hint">データはこのスマートフォンにのみ保存されます。バックアップは選んだ場所に保存されます。</string>
     <string name="about">アプリについて</string>
-    <string name="about_app">OBD Main について</string>
+    <string name="about_app">ObdNex について</string>
     <string name="version_build">バージョン %1$s (%2$d)</string>
     <string name="about_tagline">愛車のためのOBD-II診断。広告なし、課金なし、アカウント不要。</string>
     <string name="whats_new">新機能</string>
@@ -372,12 +372,12 @@
     <string name="change_adapters">Bluetooth、Bluetooth LE、Wi-Fi、USB接続のELM327アダプターに対応。</string>
     <string name="change_sharing">任意の匿名共有で、各故障によく効く修理方法を表示します。</string>
     <string name="maker">制作者より</string>
-    <string name="maker_hint">OBD Mainは、クルマにテクノロジーを活かすacpdkが作っています。広告なし、課金なし、アカウント不要。</string>
+    <string name="maker_hint">ObdNexは、クルマにテクノロジーを活かすacpdkが作っています。広告なし、課金なし、アカウント不要。</string>
     <string name="website">ウェブサイト</string>
     <string name="supporters">サポーター</string>
     <string name="supporters_row">これらのアプリを無料で支えてくれる人たち</string>
     <string name="supporters_title">無料、裏はありません</string>
-    <string name="supporters_intro">私が作って公開しているアプリはすべて完全無料です。広告なし、課金なし、アカウント不要、データの販売もありません。OBD Main が役に立ったら Patreon で支援できます。お名前はアップデートごとにここに掲載されます。</string>
+    <string name="supporters_intro">私が作って公開しているアプリはすべて完全無料です。広告なし、課金なし、アカウント不要、データの販売もありません。ObdNex が役に立ったら Patreon で支援できます。お名前はアップデートごとにここに掲載されます。</string>
     <string name="support_patreon">Patreon で支援する</string>
     <string name="thanks_to">感謝を込めて</string>
     <string name="supporters_empty">まだ名前はありません。あなたが最初の一人になれます。</string>
@@ -390,7 +390,7 @@
     <string name="contact">お問い合わせ</string>
     <string name="licenses">ライセンス</string>
     <string name="copyright">© 2026 Ivan Martinez (acpdk)</string>
-    <string name="notice_app">OBD Main</string>
+    <string name="notice_app">ObdNex</string>
     <string name="notice_faults">故障コードカタログ (OBDex)</string>
     <string name="notice_sensors">センサー定義 (OBDb SAE J1979)</string>
     <string name="notice_vehicles">メーカー固有センサー (OBDb 車両シグナルセット)</string>
