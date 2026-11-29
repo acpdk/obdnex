@@ -7,20 +7,20 @@ plugins {
 }
 
 android {
-    namespace = "app.obdmain"
+    namespace = "com.acpdk.obdnex"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.obdmain"
+        applicationId = "com.acpdk.obdnex"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "CONTACT", "\"${providers.gradleProperty("obdmain.contact").getOrElse("")}\"")
-        buildConfigField("String", "PATREON", "\"${providers.gradleProperty("obdmain.patreon").getOrElse("")}\"")
-        buildConfigField("String", "PRIVACY", "\"${providers.gradleProperty("obdmain.privacy").getOrElse("")}\"")
-        check(providers.gradleProperty("obdmain.server").getOrElse("").isBlank() || providers.gradleProperty("obdmain.contact").getOrElse("").isNotBlank()) {
-            "Set obdmain.contact, who answers for the shared data, when obdmain.server is set"
+        buildConfigField("String", "CONTACT", "\"${providers.gradleProperty("obdnex.contact").getOrElse("")}\"")
+        buildConfigField("String", "PATREON", "\"${providers.gradleProperty("obdnex.patreon").getOrElse("")}\"")
+        buildConfigField("String", "PRIVACY", "\"${providers.gradleProperty("obdnex.privacy").getOrElse("")}\"")
+        check(providers.gradleProperty("obdnex.server").getOrElse("").isBlank() || providers.gradleProperty("obdnex.contact").getOrElse("").isNotBlank()) {
+            "Set obdnex.contact, who answers for the shared data, when obdnex.server is set"
         }
     }
 
@@ -39,10 +39,10 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "SERVER", "\"${providers.gradleProperty("obdmain.server").getOrElse("http://10.0.2.2:8080")}\"")
+            buildConfigField("String", "SERVER", "\"${providers.gradleProperty("obdnex.server").getOrElse("http://10.0.2.2:8080")}\"")
         }
         release {
-            buildConfigField("String", "SERVER", "\"${providers.gradleProperty("obdmain.server").getOrElse("")}\"")
+            buildConfigField("String", "SERVER", "\"${providers.gradleProperty("obdnex.server").getOrElse("")}\"")
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true

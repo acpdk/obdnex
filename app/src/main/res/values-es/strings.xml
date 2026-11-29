@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OBD Main</string>
+    <string name="app_name">ObdNex</string>
     <string name="back">Atrás</string>
     <string name="retry">Reintentar</string>
     <string name="on">Activado</string>
@@ -266,7 +266,7 @@
 
     <string name="share_report">Compartir informe</string>
     <string name="share_report_vin">El PDF incluye el VIN, que identifica a este vehículo. Compártelo solo con personas de confianza.</string>
-    <string name="report_title">Informe de escaneo completo de OBD Main</string>
+    <string name="report_title">Informe de escaneo completo de ObdNex</string>
     <string name="report_fact">%1$s: %2$s</string>
     <string name="report_code">%1$s %2$s (%3$s)</string>
     <string name="report_test">%1$s, %2$s: %3$s, %4$s</string>
@@ -344,7 +344,7 @@
     <string name="theme_dark">Oscuro</string>
     <string name="your_data_hint">Tus datos se quedan en este teléfono. Las copias de seguridad se guardan donde tú elijas.</string>
     <string name="about">Acerca de</string>
-    <string name="about_app">Acerca de OBD Main</string>
+    <string name="about_app">Acerca de ObdNex</string>
     <string name="version_build">Versión %1$s (%2$d)</string>
     <string name="about_tagline">Diagnosis OBD-II para tu coche. Sin anuncios, sin pagos, sin cuenta.</string>
     <string name="whats_new">Novedades</string>
@@ -361,12 +361,12 @@
     <string name="change_adapters">Adaptadores ELM327 por Bluetooth, Bluetooth LE, Wi-Fi y USB.</string>
     <string name="change_sharing">Compartir de forma anónima, opcional, que muestra qué suele arreglar cada avería.</string>
     <string name="maker">De parte del autor</string>
-    <string name="maker_hint">OBD Main está hecha por acpdk, tecnología aplicada a los coches. Sin anuncios, sin pagos, sin cuenta.</string>
+    <string name="maker_hint">ObdNex está hecha por acpdk, tecnología aplicada a los coches. Sin anuncios, sin pagos, sin cuenta.</string>
     <string name="website">Sitio web</string>
     <string name="supporters">Mecenas</string>
     <string name="supporters_row">Las personas que mantienen estas apps gratis</string>
     <string name="supporters_title">Gratis, sin trampa</string>
-    <string name="supporters_intro">Todas las apps que creo y publico son completamente gratis: sin anuncios, sin pagos, sin cuentas y sin vender datos. Si OBD Main te ayuda, puedes apoyarla en Patreon y tu nombre aparecerá aquí, en cada actualización.</string>
+    <string name="supporters_intro">Todas las apps que creo y publico son completamente gratis: sin anuncios, sin pagos, sin cuentas y sin vender datos. Si ObdNex te ayuda, puedes apoyarla en Patreon y tu nombre aparecerá aquí, en cada actualización.</string>
     <string name="support_patreon">Apoyar en Patreon</string>
     <string name="thanks_to">Gracias a</string>
     <string name="supporters_empty">Aún no hay nombres. El tuyo puede ser el primero.</string>
@@ -379,7 +379,7 @@
     <string name="contact">Contacto</string>
     <string name="licenses">Licencias</string>
     <string name="copyright">© 2026 Ivan Martinez (acpdk)</string>
-    <string name="notice_app">OBD Main</string>
+    <string name="notice_app">ObdNex</string>
     <string name="notice_faults">Catálogo de códigos de avería, de OBDex</string>
     <string name="notice_sensors">Definiciones de sensores, de OBDb SAE J1979</string>
     <string name="notice_vehicles">Sensores del fabricante, de los conjuntos de señales de vehículos de OBDb</string>

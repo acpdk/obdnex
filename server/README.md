@@ -1,4 +1,4 @@
-# obdmain server
+# obdnex server
 
 The app's only link to everyone else's: it receives anonymous reports, stores them, and sends back the knowledge learned from them. See `../SERVER_PLAN.md` for the design.
 
@@ -58,8 +58,8 @@ Once a day, and on start, one instance deletes reports older than 24 months and 
 ## Develop
 
 ```bash
-docker run -d --name obdmain-db -e POSTGRES_USER=obdmain -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=obdmain -p 5432:5432 postgres:18
-DATABASE_URL=postgres://obdmain:dev@localhost/obdmain cargo run
+docker run -d --name obdnex-db -e POSTGRES_USER=obdnex -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=obdnex -p 5432:5432 postgres:18
+DATABASE_URL=postgres://obdnex:dev@localhost/obdnex cargo run
 cargo test
 ```
 
@@ -81,7 +81,7 @@ No port is published; the tunnel dials out.
 
 It only helps the server; no user ever talks to it, and it only sees the fault catalogue and aggregates.
 
-- **Ontology.** `obdmain-server ontology <faults.jsonl>` maps each catalogue cause to a repair id, `component.action` (such as `ignition_coil.replace`), and proposes the components. Answers are checked before they are kept, and a run picks up where the last one stopped.
+- **Ontology.** `obdnex-server ontology <faults.jsonl>` maps each catalogue cause to a repair id, `component.action` (such as `ignition_coil.replace`), and proposes the components. Answers are checked before they are kept, and a run picks up where the last one stopped.
 
   ```bash
   docker compose run --rm -v "$PWD/../app/src/main/assets/faults.jsonl:/faults.jsonl:ro" server ontology /faults.jsonl
@@ -90,7 +90,7 @@ It only helps the server; no user ever talks to it, and it only sees the fault c
   Proposals wait in `proposals` until a person approves them. Approved ones go into the bundle as `components` and `repairs`, the closed list the app asks "What fixed it?" with.
 
   ```bash
-  docker compose exec db psql -U obdmain -c "UPDATE proposals SET state = 'approved' WHERE kind = 'component' AND subject = 'ignition_coil'"
+  docker compose exec db psql -U obdnex -c "UPDATE proposals SET state = 'approved' WHERE kind = 'component' AND subject = 'ignition_coil'"
   ```
 
 - **Review.** Each new knowledge candidate is reviewed: flags for what looks implausible and mechanical hypotheses for the strongest findings, kept in `knowledge.metrics` for whoever publishes it.
@@ -100,6 +100,6 @@ It only helps the server; no user ever talks to it, and it only sees the fault c
 The server writes candidates; publishing one is a deliberate step. The app gets the highest published version, so rolling back is rejecting the newest:
 
 ```bash
-docker compose exec db psql -U obdmain -c "UPDATE knowledge SET state = 'published' WHERE version = 7"
-docker compose exec db psql -U obdmain -c "UPDATE knowledge SET state = 'rejected' WHERE version = 7"
+docker compose exec db psql -U obdnex -c "UPDATE knowledge SET state = 'published' WHERE version = 7"
+docker compose exec db psql -U obdnex -c "UPDATE knowledge SET state = 'rejected' WHERE version = 7"
 ```

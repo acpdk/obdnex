@@ -940,7 +940,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "obdmain-server"
+name = "obdnex-server"
 version = "0.1.0"
 dependencies = [
  "axum",

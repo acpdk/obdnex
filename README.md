@@ -1,4 +1,4 @@
-# OBD Main
+# ObdNex
 
 An Android app for OBD-II car diagnostics: quick and full scans, freeze frames, live data, drive tests and an offline trouble code lookup. No ads, no payments.
 
@@ -23,7 +23,7 @@ Release builds are signed when `keystore.properties` (with `storeFile`, `storePa
 Screenshots of the main screens, drawn on the JVM with sample data and no emulator, are refreshed into `app/build/outputs/roborazzi/`; copy them to `screenshots/` when the UI changes:
 
 ```bash
-./gradlew :app:testDebugUnitTest -Pobdmain.server= -Pobdmain.patreon=https://www.patreon.com/example --tests 'app.obdmain.Screenshots'
+./gradlew :app:testDebugUnitTest -Pobdnex.server= -Pobdnex.patreon=https://www.patreon.com/example --tests 'com.acpdk.obdnex.Screenshots'
 ```
 
 ## Trying it without a car
@@ -36,13 +36,13 @@ Then press Connect in the app on the emulator. On Android 17 the app needs the l
 
 ## Server
 
-The app talks to `server/` (see `SERVER_PLAN.md`): anonymous reports go to `POST /v1/reports` only when the user turns on "Share anonymous data", and `GET /v1/knowledge` brings back what usually fixes each code. The address comes from the Gradle property `obdmain.server`; debug builds default to `http://10.0.2.2:8080`, the host as seen from the emulator, and release builds send nothing unless it is set:
+The app talks to `server/` (see `SERVER_PLAN.md`): anonymous reports go to `POST /v1/reports` only when the user turns on "Share anonymous data", and `GET /v1/knowledge` brings back what usually fixes each code. The address comes from the Gradle property `obdnex.server`; debug builds default to `http://10.0.2.2:8080`, the host as seen from the emulator, and release builds send nothing unless it is set:
 
 ```bash
-./gradlew :app:assembleRelease -Pobdmain.server=https://api.example.com
+./gradlew :app:assembleRelease -Pobdnex.server=https://api.example.com
 ```
 
-The About screen links to [acpdk.com](https://acpdk.com), the Supporters page and, when `obdmain.privacy` is set, the privacy policy. The Supporters page shows the Patreon button only when `obdmain.patreon` is set; its names come from `app/src/main/assets/supporters.json`, `{"supporters": [{"name": "Ana", "tier": 1}]}`, with tier 1 to 3, and are updated with each release.
+The About screen links to [acpdk.com](https://acpdk.com), the Supporters page and, when `obdnex.privacy` is set, the privacy policy. The Supporters page shows the Patreon button only when `obdnex.patreon` is set; its names come from `app/src/main/assets/supporters.json`, `{"supporters": [{"name": "Ana", "tier": 1}]}`, with tier 1 to 3, and are updated with each release.
 
 ## Translations
 
