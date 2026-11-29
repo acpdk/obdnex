@@ -170,6 +170,21 @@
     <string name="clear_codes_title">¿Borrar los códigos de avería?</string>
     <string name="clear_codes_warning">Esto apaga el testigo del motor y borra los códigos y los datos congelados. Los monitores de preparación vuelven a empezar, así que puede que el vehículo no pase la ITV hasta haber circulado un tiempo. Si la avería sigue ahí, el código volverá a aparecer.</string>
     <string name="clear_codes_understood">He anotado los códigos y entiendo que los monitores se reiniciarán</string>
+    <string name="clear_done_title">Códigos borrados</string>
+    <string name="clear_done_text">El vehículo ha confirmado el borrado.</string>
+    <string name="clear_partial_title">No se ha borrado todo</string>
+    <string name="clear_partial_text">Siguen quedando códigos. Mira los detalles abajo.</string>
+    <string name="clear_failed_title">Códigos no borrados</string>
+    <string name="clear_failed_text">El vehículo no ha aceptado el borrado. Mira los detalles abajo.</string>
+    <string name="clear_obd">Motor (OBD)</string>
+    <string name="clear_silent">No hubo respuesta a la orden de borrado.</string>
+    <string name="clear_reason_conditions">Rechazado en este momento. Apaga el motor, deja el contacto puesto y vuelve a intentarlo.</string>
+    <string name="clear_reason_tool">Este módulo solo deja borrar sus códigos con una herramienta de concesionario.</string>
+    <string name="clear_reason_unsupported">Este módulo no admite borrar códigos de esta forma.</string>
+    <string name="clear_reason_pending">El módulo no lo confirmó a tiempo. Vuelve a escanear para comprobarlo.</string>
+    <string name="clear_reason_other">Rechazado (código 0x%1$02X).</string>
+    <string name="clear_codes_back">Algunos códigos han vuelto enseguida, así que la avería sigue ahí. Repárala antes de volver a borrar.</string>
+    <string name="clear_codes_permanent">Los códigos permanentes no se pueden borrar con una herramienta. Desaparecen solos tras unos cuantos trayectos una vez reparada la avería.</string>
 
     <string name="no_freeze_frame">No hay datos congelados guardados.</string>
     <string name="freeze_frame_for">Guardado con</string>

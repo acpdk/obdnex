@@ -166,6 +166,21 @@
     <string name="clear_codes_title">Hapus kode kerusakan?</string>
     <string name="clear_codes_warning">Ini mematikan lampu check engine dan menghapus kode serta freeze frame. Monitor kesiapan dimulai dari awal, sehingga kendaraan mungkin belum lulus uji emisi sampai dikendarai beberapa saat. Jika kerusakannya masih ada, kodenya akan muncul lagi.</string>
     <string name="clear_codes_understood">Saya sudah mencatat kodenya dan paham monitor akan diatur ulang</string>
+    <string name="clear_done_title">Kode dihapus</string>
+    <string name="clear_done_text">Kendaraan mengonfirmasi penghapusan.</string>
+    <string name="clear_partial_title">Tidak semua terhapus</string>
+    <string name="clear_partial_text">Beberapa kode masih ada. Lihat detail di bawah.</string>
+    <string name="clear_failed_title">Kode tidak terhapus</string>
+    <string name="clear_failed_text">Kendaraan tidak menerima penghapusan. Lihat detail di bawah.</string>
+    <string name="clear_obd">Mesin (OBD)</string>
+    <string name="clear_silent">Tidak ada jawaban atas permintaan hapus.</string>
+    <string name="clear_reason_conditions">Ditolak saat ini. Matikan mesin, biarkan kunci kontak menyala, lalu coba lagi.</string>
+    <string name="clear_reason_tool">Modul ini hanya mengizinkan kodenya dihapus dengan alat diler.</string>
+    <string name="clear_reason_unsupported">Modul ini tidak mendukung penghapusan kode dengan cara ini.</string>
+    <string name="clear_reason_pending">Modul tidak mengonfirmasi tepat waktu. Pindai lagi untuk memeriksa.</string>
+    <string name="clear_reason_other">Ditolak (kode 0x%1$02X).</string>
+    <string name="clear_codes_back">Beberapa kode langsung muncul lagi, jadi kerusakannya masih ada. Perbaiki dulu sebelum menghapus lagi.</string>
+    <string name="clear_codes_permanent">Kode permanen tidak bisa dihapus dengan alat. Kode ini hilang sendiri setelah beberapa perjalanan setelah kerusakan diperbaiki.</string>
 
     <string name="no_freeze_frame">Tidak ada freeze frame yang tersimpan.</string>
     <string name="freeze_frame_for">Tersimpan bersama</string>

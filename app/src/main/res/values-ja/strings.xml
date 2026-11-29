@@ -166,6 +166,21 @@
     <string name="clear_codes_title">故障コードを消去しますか?</string>
     <string name="clear_codes_warning">エンジン警告灯が消え、コードとフリーズフレームが削除されます。レディネスモニターは最初からやり直しになるため、しばらく走行するまで車検に通らない場合があります。故障が残っている場合、コードは再び表示されます。</string>
     <string name="clear_codes_understood">コードを控えました。モニターがリセットされることを理解しました</string>
+    <string name="clear_done_title">コードを消去しました</string>
+    <string name="clear_done_text">車両が消去を確認しました。</string>
+    <string name="clear_partial_title">一部が消去されませんでした</string>
+    <string name="clear_partial_text">まだ残っているコードがあります。詳細は下をご覧ください。</string>
+    <string name="clear_failed_title">コードを消去できませんでした</string>
+    <string name="clear_failed_text">車両が消去を受け付けませんでした。詳細は下をご覧ください。</string>
+    <string name="clear_obd">エンジン（OBD）</string>
+    <string name="clear_silent">消去要求に応答がありません。</string>
+    <string name="clear_reason_conditions">現在は拒否されています。エンジンを止め、イグニッションをオンにしたまま再度お試しください。</string>
+    <string name="clear_reason_tool">このモジュールはディーラー用ツールでのみコードを消去できます。</string>
+    <string name="clear_reason_unsupported">このモジュールはこの方法でのコード消去に対応していません。</string>
+    <string name="clear_reason_pending">モジュールが時間内に確認しませんでした。再スキャンして確認してください。</string>
+    <string name="clear_reason_other">拒否されました（コード 0x%1$02X）。</string>
+    <string name="clear_codes_back">一部のコードがすぐに再発しました。故障はまだ残っています。修理してから再度消去してください。</string>
+    <string name="clear_codes_permanent">パーマネントコードはツールでは消去できません。故障を修理すると、数回の走行後に自動で消えます。</string>
 
     <string name="no_freeze_frame">フリーズフレームは記録されていません。</string>
     <string name="freeze_frame_for">記録時のコード:</string>

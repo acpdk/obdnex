@@ -34,6 +34,8 @@ python3 tools/sim city --fault P0301 --wait 600
 
 Then press Connect in the app on the emulator. On Android 17 the app needs the local network permission to reach a Wi-Fi adapter.
 
+Add `--refuse-clear` to see how the app reports a car that turns down clearing the codes.
+
 ## Server
 
 The app talks to the server in [acpdk/obdnex-server](https://github.com/acpdk/obdnex-server): anonymous reports go to `POST /v1/reports` only when the user turns on "Share anonymous data", and `GET /v1/knowledge` brings back what usually fixes each code. The address comes from the Gradle property `obdnex.server`; debug builds default to `http://10.0.2.2:8080`, the host as seen from the emulator, and release builds send nothing unless it is set:

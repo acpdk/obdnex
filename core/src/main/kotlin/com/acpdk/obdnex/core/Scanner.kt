@@ -139,9 +139,15 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         }
     }
 
-    suspend fun clearCodes() = mutex.withLock {
+    suspend fun clearCodes(modules: List<Module> = emptyList()): List<ClearReply> = mutex.withLock {
         functional()
-        elm.request("04").isNotEmpty()
+        val obd = if (elm.can) {
+            headed { elm.frames("04") }.mapNotNull { (id, data) -> clearReply(module(id), data, OBD_CLEAR) }
+        } else {
+            elm.replies("04").mapNotNull { clearReply(null, it, OBD_CLEAR) }
+        }
+        val answered = obd.mapNotNull { it.module?.id }.toSet()
+        obd.ifEmpty { listOf(ClearReply(null, ClearOutcome.Silent)) } + clearModules(modules.filter { it.id !in answered }.distinctBy { it.id })
     }
 
     suspend fun readCommands(commands: List<Command>): List<Reading> = mutex.withLock {
@@ -246,7 +252,28 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
                 if (!paired) listOf("ATFCSH$request", "ATFCSD300000", "ATFCSM1").forEach { elm.send(it) }
                 val reply = elm.frames("19020D")[response].orEmpty()
                 if (!paired) elm.send("ATFCSM0")
-                if (reply.take(2) == listOf(0x59, 0x02)) moduleCodes(reply, module(response)) else emptyList()
+                if (reply.take(2) == listOf(0x59, 0x02)) moduleCodes(reply, module(response).copy(request = request)) else emptyList()
+            }
+        } finally {
+            withContext(NonCancellable) { runCatching { elm.init(elm.protocol) } }
+        }
+    }
+
+    private suspend fun clearModules(modules: List<Module>): List<ClearReply> {
+        val extended = elm.protocol == '7' || elm.protocol == '9'
+        val targets = modules.filter { it.request != null && it.id.length == (if (extended) EXTENDED_ID else STANDARD_ID) }
+        if (targets.isEmpty() || !elm.can) return emptyList()
+        try {
+            (if (extended) EXTENDED_SETUP else STANDARD_SETUP).forEach { elm.send(it) }
+            elm.send(CLEAR_TIMEOUT)
+            return targets.mapNotNull { module ->
+                val request = module.request ?: return@mapNotNull null
+                elm.send("ATSH$request")
+                val paired = extended || module.id == "%03X".format(request.toInt(16) + RESPONSE_OFFSET)
+                if (!paired) listOf("ATFCSH$request", "ATFCSD300000", "ATFCSM1").forEach { elm.send(it) }
+                val reply = elm.frames("14FFFFFF")[module.id].orEmpty()
+                if (!paired) elm.send("ATFCSM0")
+                clearReply(module, reply, UDS_CLEAR) ?: ClearReply(module, ClearOutcome.Silent)
             }
         } finally {
             withContext(NonCancellable) { runCatching { elm.init(elm.protocol) } }
@@ -314,6 +341,9 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         val FULL_TESTS = 0.8f..0.9f
         const val MAX_FRAMES = 4
         const val RESPONSE_OFFSET = 8
+        const val STANDARD_ID = 3
+        const val EXTENDED_ID = 8
+        const val CLEAR_TIMEOUT = "ATSTFF"
         const val VIN_INFO = "02"
         const val VIN_LENGTH = 17
         const val CALIBRATION_INFO = "04"
