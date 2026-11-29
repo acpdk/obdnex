@@ -72,7 +72,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -117,6 +116,8 @@ private val Control = RoundedCornerShape(DkRadius.control)
 private val Inner = RoundedCornerShape(DkRadius.inner)
 private val PanelShape = RoundedCornerShape(DkRadius.panel)
 private const val DISABLED = 0.45f
+
+fun Modifier.dim(enabled: Boolean) = graphicsLayer { alpha = if (enabled) 1f else DISABLED }
 
 @Composable
 fun Modifier.press(interaction: MutableInteractionSource): Modifier {
@@ -221,11 +222,11 @@ fun DkButton(
             .border(1.dp, border, Control)
             .then(if (kind == BtnKind.Primary || kind == BtnKind.Secondary) Modifier.edge(c.edge, DkRadius.control) else Modifier)
             .clickable(interaction, null, enabled && !loading, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else DISABLED)
+            .dim(enabled)
             .padding(horizontal = padding),
         Alignment.Center,
     ) {
-        Row(Modifier.alpha(if (loading) 0f else 1f), Arrangement.spacedBy(DkSpace.s2), Alignment.CenterVertically) {
+        Row(Modifier.graphicsLayer { alpha = if (loading) 0f else 1f }, Arrangement.spacedBy(DkSpace.s2), Alignment.CenterVertically) {
             if (icon != null) Icon(icon, null, Modifier.size(16.dp), tint = content)
             Text(text, style = style, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -259,7 +260,7 @@ fun IconBtn(
             .clip(Control)
             .clickable(interaction, null, enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label }
-            .alpha(if (enabled) 1f else DISABLED),
+            .dim(enabled),
         Alignment.Center,
     ) {
         Icon(icon, null, Modifier.size(if (small) 16.dp else 18.dp), tint = c.textMuted)
@@ -526,7 +527,7 @@ fun Tile(title: String, icon: ImageVector, modifier: Modifier = Modifier, sub: S
     Column(
         modifier.press(interaction).clip(PanelShape).background(c.surface).border(1.dp, c.line, PanelShape)
             .clickable(interaction, LocalIndication.current, enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else DISABLED)
+            .dim(enabled)
             .padding(DkSpace.s4),
         Arrangement.spacedBy(DkSpace.s1),
     ) {
@@ -589,7 +590,7 @@ fun RowsScope.actionRow(label: String, danger: Boolean = false, enabled: Boolean
     Box(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else DISABLED)
+            .dim(enabled)
             .padding(horizontal = DkSpace.s4),
         Alignment.CenterStart,
     ) { Text(label, style = MaterialTheme.typography.titleSmall, color = if (danger) c.danger else c.accent) }

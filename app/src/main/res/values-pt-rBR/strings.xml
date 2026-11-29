@@ -170,6 +170,21 @@
     <string name="clear_codes_title">Apagar os códigos de falha?</string>
     <string name="clear_codes_warning">Isso apaga a luz de injeção e elimina os códigos e os quadros congelados. Os monitores de prontidão recomeçam, então o veículo pode não passar na vistoria até ser rodado por um tempo. Se a falha continuar, o código voltará.</string>
     <string name="clear_codes_understood">Anotei os códigos e entendo que os monitores serão reiniciados</string>
+    <string name="clear_done_title">Códigos apagados</string>
+    <string name="clear_done_text">O veículo confirmou a limpeza.</string>
+    <string name="clear_partial_title">Nem tudo foi apagado</string>
+    <string name="clear_partial_text">Ainda há códigos. Veja os detalhes abaixo.</string>
+    <string name="clear_failed_title">Códigos não apagados</string>
+    <string name="clear_failed_text">O veículo não aceitou a limpeza. Veja os detalhes abaixo.</string>
+    <string name="clear_obd">Motor (OBD)</string>
+    <string name="clear_silent">Sem resposta ao pedido de limpeza.</string>
+    <string name="clear_reason_conditions">Recusado no momento. Desligue o motor, deixe a ignição ligada e tente de novo.</string>
+    <string name="clear_reason_tool">Este módulo só permite apagar os códigos com uma ferramenta de concessionária.</string>
+    <string name="clear_reason_unsupported">Este módulo não permite apagar códigos dessa forma.</string>
+    <string name="clear_reason_pending">O módulo não confirmou a tempo. Faça uma nova leitura para conferir.</string>
+    <string name="clear_reason_other">Recusado (código 0x%1$02X).</string>
+    <string name="clear_codes_back">Alguns códigos voltaram na hora, então a falha continua. Corrija antes de apagar de novo.</string>
+    <string name="clear_codes_permanent">Códigos permanentes não podem ser apagados com uma ferramenta. Eles somem sozinhos após alguns trajetos, depois que a falha é corrigida.</string>
 
     <string name="no_freeze_frame">Nenhum quadro congelado armazenado.</string>
     <string name="freeze_frame_for">Armazenado com</string>

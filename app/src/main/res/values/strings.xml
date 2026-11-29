@@ -168,6 +168,21 @@
     <string name="clear_codes_title">Clear trouble codes?</string>
     <string name="clear_codes_warning">This turns the engine light off and erases the codes and freeze frames. The readiness monitors start again, so the vehicle may not pass an inspection until it has been driven for a while. If the fault is still there, the code will come back.</string>
     <string name="clear_codes_understood">I have noted the codes and understand the monitors will reset</string>
+    <string name="clear_done_title">Codes cleared</string>
+    <string name="clear_done_text">The vehicle confirmed the clear.</string>
+    <string name="clear_partial_title">Not everything was cleared</string>
+    <string name="clear_partial_text">Some codes are still there. See the details below.</string>
+    <string name="clear_failed_title">Codes not cleared</string>
+    <string name="clear_failed_text">The vehicle did not accept the clear. See the details below.</string>
+    <string name="clear_obd">Engine (OBD)</string>
+    <string name="clear_silent">No answer to the clear request.</string>
+    <string name="clear_reason_conditions">Refused right now. Turn the engine off, leave the ignition on and try again.</string>
+    <string name="clear_reason_tool">This module only lets a dealer tool clear its codes.</string>
+    <string name="clear_reason_unsupported">This module does not support clearing codes this way.</string>
+    <string name="clear_reason_pending">The module did not confirm in time. Scan again to check.</string>
+    <string name="clear_reason_other">Refused (code 0x%1$02X).</string>
+    <string name="clear_codes_back">Some codes came back straight away, so the fault is still there. Fix it before clearing again.</string>
+    <string name="clear_codes_permanent">Permanent codes cannot be cleared with a tool. They go away on their own after a few drives once the fault is fixed.</string>
 
     <string name="no_freeze_frame">No freeze frame stored.</string>
     <string name="freeze_frame_for">Stored with</string>
