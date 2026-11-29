@@ -40,7 +40,12 @@ import com.acpdk.obdnex.core.TestTarget
 import com.acpdk.obdnex.core.TroubleCode
 import com.acpdk.obdnex.core.VehicleInfo
 import com.acpdk.obdnex.core.pids
+import com.acpdk.obdnex.core.Baseline
+import com.acpdk.obdnex.core.Learner
+import com.acpdk.obdnex.core.Reading
 import com.acpdk.obdnex.live.LiveGrid
+import com.acpdk.obdnex.live.ProfilePickSheet
+import com.acpdk.obdnex.live.RecordingsScreen
 import com.acpdk.obdnex.live.LiveState
 import com.acpdk.obdnex.live.LiveView
 import com.acpdk.obdnex.live.Sample
@@ -204,12 +209,34 @@ class Screenshots {
     }
 
     @Composable
-    private fun Live(view: LiveView, template: BuiltIn = BuiltIn.Standard) {
-        val state = remember { liveState(template) }
+    private fun Live(view: LiveView, template: BuiltIn = BuiltIn.Standard, learned: Boolean = false) {
+        val state = remember { liveState(template).let { if (learned) it.copy(learned = learned(it)) else it } }
         PageScaffold(stringResource(com.acpdk.obdnex.R.string.live_data), {}) {
-            LiveGrid(state, view, {}, null, {}, {}, onMove = { _, _ -> })
+            LiveGrid(state, view, {}, null, {}, {}, onMove = { _, _ -> }, onRecord = {}.takeIf { learned })
         }
     }
+
+    /** What a few drives taught: the same waves, with a charge a little higher than today's so the battery reads low. */
+    private fun learned(state: LiveState): Map<String, Baseline> {
+        val learner = Learner()
+        (0 until SAMPLES * 4).forEach { index ->
+            val seconds = index / RATE
+            val readings = state.selected.map { sensor ->
+                Reading(sensor, if (sensor.id == "VPWR") 14.6f + 0.1f * sin(seconds).toFloat() else wave(sensor.id, seconds) * 0.97f)
+            }
+            learner.add(readings, 2000f)
+        }
+        return learner.drain().mapValues { it.value.copy(sessions = 3) }
+    }
+
+    @Test
+    fun liveLearned() = shot("21-live-learned") { Live(LiveView.Cards, learned = true) }
+
+    @Test
+    fun recordings() = shot("22-recordings") { RecordingsScreen({}) {} }
+
+    @Test
+    fun pickProfile() = shot("23-pick-profile", screen = true) { ProfilePickSheet({}) {} }
 
     private fun liveState(template: BuiltIn = BuiltIn.Standard): LiveState {
         val derived = derived(sensors.mapTo(mutableSetOf()) { it.id }, FuelType.Petrol, 1.6f)
@@ -221,7 +248,7 @@ class Screenshots {
             }
             Track(samples, samples.minOf { it.value }, samples.maxOf { it.value })
         }
-        return LiveState(available = pids(json()), selected = selected, large = setOf("RPM", "C_ECONOMY"), tracks = tracks, derived = derived)
+        return LiveState(available = pids(json()), selected = selected, large = setOf("RPM", "C_ECONOMY"), tracks = tracks, derived = derived, profile = 1L)
     }
 
     private fun json() = ApplicationProvider.getApplicationContext<ObdApplication>().assets.open("sensors.json").bufferedReader().use { it.readText() }

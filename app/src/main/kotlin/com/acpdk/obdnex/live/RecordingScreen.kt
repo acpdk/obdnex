@@ -47,7 +47,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.acpdk.obdnex.R
+import com.acpdk.obdnex.core.Baseline
+import com.acpdk.obdnex.core.Gauge
 import com.acpdk.obdnex.core.LiveRecording
+import com.acpdk.obdnex.core.fitted
 import com.acpdk.obdnex.core.SensorTrack
 import com.acpdk.obdnex.core.end
 import com.acpdk.obdnex.core.gauge
@@ -63,6 +66,7 @@ import com.acpdk.obdnex.ui.app
 import com.acpdk.obdnex.ui.date
 import com.acpdk.obdnex.ui.kit.BtnKind
 import com.acpdk.obdnex.ui.kit.BtnSize
+import com.acpdk.obdnex.ui.kit.ConfirmSheet
 import com.acpdk.obdnex.ui.kit.DkButton
 import com.acpdk.obdnex.ui.kit.DkIcons
 import com.acpdk.obdnex.ui.kit.DkSpace
@@ -75,7 +79,7 @@ import com.acpdk.obdnex.ui.label
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
-data class Opened(val session: Session, val recording: LiveRecording)
+data class Opened(val session: Session, val recording: LiveRecording, val learned: Map<String, Baseline> = emptyMap())
 
 /** The whole of a saved live session, every sensor on one time line, to zoom into and read back value by value. */
 @Composable
@@ -84,7 +88,11 @@ fun RecordingScreen(id: Long, onBack: () -> Unit) {
     val state by produceState<Load<Opened>>(Load.Loading, id) {
         val session = app.history.session(id)
         val live = session?.analysis as? Analysis.Live
-        value = if (session == null || live == null) Load.Failed else Load.Ready(Opened(session, app.history.full(live)))
+        value = if (session == null || live == null) {
+            Load.Failed
+        } else {
+            Load.Ready(Opened(session, app.history.full(live), session.profileId?.let { app.history.baselines(it) }.orEmpty()))
+        }
     }
     val ready = (state as? Load.Ready)?.value
     val duration = ready?.recording?.let { it.end - it.start } ?: 0.0
@@ -96,7 +104,7 @@ fun RecordingScreen(id: Long, onBack: () -> Unit) {
         from = it.from
         to = it.to
     }
-    ReadScreen(R.string.recording, state, onBack, actions = { RecordingActions(it.recording) }) { (session, recording) ->
+    ReadScreen(R.string.recording, state, onBack, actions = { RecordingActions(it, onBack) }) { (session, recording, learned) ->
         item { SectionTitle(session.date(), style = MaterialTheme.typography.headlineSmall) }
         if (recording.tracks.isEmpty()) {
             item { Empty(stringResource(R.string.recording_empty_title), stringResource(R.string.recording_empty), icon = DkIcons.Record) }
@@ -122,14 +130,18 @@ fun RecordingScreen(id: Long, onBack: () -> Unit) {
         }
         recording.tracks.forEach { track ->
             item(key = track.sensor.id) {
-                TrackChart(track, origin, window, cursor, onWindow) { cursor = it }
+                val gauge = remember(track.sensor, learned) { track.sensor.gauge.fitted(learned[track.sensor.id]) }
+                TrackChart(track, gauge, origin, window, cursor, onWindow) { cursor = it }
             }
         }
     }
 }
 
 @Composable
-private fun RecordingActions(recording: LiveRecording) {
+private fun RecordingActions(opened: Opened, onBack: () -> Unit) {
+    val recording = opened.recording
+    val app = app()
+    var deleting by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val toast = LocalToast.current
     val scope = rememberCoroutineScope()
@@ -141,6 +153,20 @@ private fun RecordingActions(recording: LiveRecording) {
     val name = stringResource(R.string.recording_file)
     IconBtn(DkIcons.Archive, stringResource(R.string.save_to_phone), { save.launch("$name.csv") }, enabled = recording.tracks.isNotEmpty())
     IconBtn(DkIcons.Upload, stringResource(R.string.export_csv), { scope.launch { shareCsv(context, recording).onFailure { toast.show(failed, error = true) } } }, enabled = recording.tracks.isNotEmpty())
+    IconBtn(DkIcons.Trash, stringResource(R.string.delete_forever), { deleting = true })
+    if (deleting) {
+        ConfirmSheet(
+            stringResource(R.string.delete_recording_title),
+            stringResource(R.string.delete_recording_warning),
+            stringResource(R.string.delete_forever),
+            {
+                app.scope.launch { app.history.delete(opened.session) }
+                onBack()
+            },
+            { deleting = false },
+            danger = true,
+        )
+    }
 }
 
 /** The visible stretch of a recording, in seconds from its start, kept inside the recording and never shorter than [SHORTEST]. */
@@ -202,13 +228,12 @@ private fun Overview(track: SensorTrack, origin: Double, window: Window, onWindo
 }
 
 @Composable
-private fun TrackChart(track: SensorTrack, origin: Double, window: Window, cursor: Double?, onWindow: (Window) -> Unit, onCursor: (Double?) -> Unit) {
+private fun TrackChart(track: SensorTrack, gauge: Gauge, origin: Double, window: Window, cursor: Double?, onWindow: (Window) -> Unit, onCursor: (Double?) -> Unit) {
     val sensor = track.sensor
     val c = DkTheme.colors
     val typography = MaterialTheme.typography
     val measurer = rememberTextMeasurer()
     val label = typography.labelSmall.copy(color = c.textFaint, fontFeatureSettings = "tnum")
-    val gauge = remember(sensor) { sensor.gauge }
     val current by rememberUpdatedState(window)
     val range = remember(track, window.from, window.to) { indices(track, origin, window.from, window.to) }
     val visible = if (range.isEmpty()) emptyList() else track.values.subList(range.first, range.last + 1)
@@ -222,7 +247,7 @@ private fun TrackChart(track: SensorTrack, origin: Double, window: Window, curso
         Column(Modifier.padding(DkSpace.s4), verticalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DkSpace.s3)) {
                 Text(sensor.label(), Modifier.weight(1f), style = typography.titleSmall, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                ValueText(sensor, at?.let { track.values[it] } ?: visible.takeIf { it.isNotEmpty() }?.average()?.toFloat(), typography.titleLarge)
+                ValueText(sensor, at?.let { track.values[it] } ?: visible.takeIf { it.isNotEmpty() }?.average()?.toFloat(), typography.titleLarge, gauge = gauge)
             }
             if (visible.isNotEmpty()) {
                 MutedText(
@@ -234,6 +259,7 @@ private fun TrackChart(track: SensorTrack, origin: Double, window: Window, curso
                     ),
                 )
             }
+            UsualText(sensor, gauge, at?.let { track.values[it] })
             var width by remember { mutableIntStateOf(0) }
             val axisPx = with(LocalDensity.current) { AXIS.dp.roundToPx() }
             val points = remember(track, window.from, window.to, width) { outline(track, origin, window.from, window.to, (width - axisPx).coerceAtLeast(1)) }
@@ -273,6 +299,11 @@ private fun TrackChart(track: SensorTrack, origin: Double, window: Window, curso
                     drawLine(c.line, Offset(axis, line), Offset(size.width, line), strokeWidth = 1.dp.toPx())
                     val text = measurer.measure(sensor.number(value), label)
                     drawText(text, topLeft = Offset(0f, (line - text.size.height / 2).coerceIn(0f, size.height - text.size.height)))
+                }
+                gauge.usual?.let { usual ->
+                    val upper = y(usual.endInclusive).coerceIn(0f, size.height)
+                    val lower = y(usual.start).coerceIn(0f, size.height)
+                    if (lower > upper) drawRect(c.accentSoft, Offset(axis, upper), Size(plot, lower - upper))
                 }
                 (1 until TICKS).forEach { tick ->
                     val x = axis + plot * tick / TICKS

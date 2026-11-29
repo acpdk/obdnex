@@ -6,16 +6,19 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acpdk.obdnex.BuildConfig
@@ -76,6 +79,22 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
                     theme,
                     app.settings::theme,
                 )
+            }
+        }
+        item {
+            val context = LocalContext.current
+            val awake by app.settings.awake.collectAsStateWithLifecycle()
+            val power = remember { context.getSystemService<PowerManager>() }
+            val free = power?.isIgnoringBatteryOptimizations(context.packageName) == true
+            Group(stringResource(R.string.in_the_car), hint = stringResource(R.string.in_the_car_hint)) {
+                switchRow(stringResource(R.string.keep_screen_on), awake, app.settings::awake, stringResource(R.string.keep_screen_on_hint))
+                if (!free) {
+                    linkRow(stringResource(R.string.battery_use), small = stringResource(R.string.battery_use_hint)) {
+                        runCatching {
+                            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
+                        }
+                    }
+                }
             }
         }
         item {

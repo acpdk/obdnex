@@ -2,7 +2,9 @@ package com.acpdk.obdnex.data
 
 import android.content.Context
 import androidx.core.content.edit
+import com.acpdk.obdnex.core.Baseline
 import com.acpdk.obdnex.core.LiveRecording
+import com.acpdk.obdnex.core.learn
 import com.acpdk.obdnex.core.readRecording
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -14,8 +16,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 
 private const val BACKUP_VERSION = 1
+private val BASELINES = MapSerializer(String.serializer(), Baseline.serializer())
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -31,11 +36,26 @@ class History(private val context: Context) {
     /** Recordings are kept as files next to the database, too large for a row. */
     val recordings = File(context.filesDir, "recordings")
 
+    /** What each vehicle usually reads, one file per profile, rewritten whole as it is small. */
+    private val learned = File(context.filesDir, "learned")
+    private val _learning = MutableStateFlow(0)
+
+    /** Bumps whenever what was learned changes, so open screens read it again. */
+    val learning = _learning.asStateFlow()
+
+    /** The VIN the connected car gave, kept for a new profile made while connected. */
+    var vin: String? = null
+        private set
+
     val active = _active.asStateFlow()
     val profiles = dao.profiles()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val sessions = _active.flatMapLatest { dao.sessions(it) }
+
+    /** The active vehicle's recordings and saved live sessions, newest first. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val recorded = _active.flatMapLatest { dao.recorded(it) }
 
     fun activate(id: Long?) {
         _active.value = id
@@ -44,11 +64,42 @@ class History(private val context: Context) {
 
     suspend fun profile(id: Long) = dao.profile(id)
 
+    suspend fun profileWithVin(vin: String) = dao.profileWithVin(vin)
+
     suspend fun save(profile: Profile): Long = dao.save(profile).takeIf { it > 0 } ?: profile.id
 
     suspend fun delete(profile: Profile) {
         dao.delete(profile)
         if (_active.value == profile.id) activate(null)
+        forget(profile.id)
+    }
+
+    suspend fun baselines(profileId: Long): Map<String, Baseline> = withContext(Dispatchers.IO) {
+        File(learned, "$profileId.json").takeIf { it.isFile }
+            ?.let { file -> runCatching { JSON.decodeFromString(BASELINES, file.readText()) }.getOrNull() }
+            .orEmpty()
+    }
+
+    /** Adds what a drive taught about a vehicle. [counted] are the sensors this drive was already counted for. */
+    suspend fun learn(profileId: Long, new: Map<String, Baseline>, counted: Set<String>) {
+        if (new.isEmpty()) return
+        val kept = baselines(profileId).learn(new, counted)
+        withContext(Dispatchers.IO) {
+            learned.mkdirs()
+            val file = File(learned, "$profileId.json")
+            val next = File(learned, "$profileId.json.new")
+            next.writeText(JSON.encodeToString(BASELINES, kept))
+            if (!next.renameTo(file)) {
+                file.delete()
+                next.renameTo(file)
+            }
+        }
+        _learning.value++
+    }
+
+    suspend fun forget(profileId: Long) {
+        withContext(Dispatchers.IO) { File(learned, "$profileId.json").delete() }
+        _learning.value++
     }
 
     suspend fun record(analysis: Analysis): Long = dao.insert(analysis.session(_active.value, System.currentTimeMillis()))
@@ -85,6 +136,7 @@ class History(private val context: Context) {
     }
 
     suspend fun connected(vin: String?) {
+        this.vin = vin
         if (vin == null) return
         val owner = dao.profileWithVin(vin)
         val current = _active.value?.let { dao.profile(it) }
@@ -121,7 +173,11 @@ class History(private val context: Context) {
         database.outbox().clear()
         activate(null)
         context.cacheDir.resolve("reports").deleteRecursively()
-        withContext(Dispatchers.IO) { recordings.deleteRecursively() }
+        withContext(Dispatchers.IO) {
+            recordings.deleteRecursively()
+            learned.deleteRecursively()
+        }
+        _learning.value++
     }
 
     private companion object {

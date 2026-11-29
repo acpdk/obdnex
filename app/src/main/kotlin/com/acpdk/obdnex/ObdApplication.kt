@@ -22,6 +22,8 @@ import com.acpdk.obdnex.core.testReport
 import com.acpdk.obdnex.data.Analysis
 import com.acpdk.obdnex.data.History
 import com.acpdk.obdnex.data.Profile
+import com.acpdk.obdnex.live.ConnectionService
+import com.acpdk.obdnex.live.LiveSession
 import com.acpdk.obdnex.live.Recorder
 import com.acpdk.obdnex.sharing.Sharing
 import com.acpdk.obdnex.transport.Transports
@@ -42,6 +44,7 @@ class ObdApplication : Application(), Configuration.Provider {
     val history by lazy { History(this) }
     val recorder by lazy { Recorder(this, history, scope) }
     val sharing by lazy { Sharing(this, history, scope) }
+    val live by lazy { LiveSession(connection, getSharedPreferences("live", MODE_PRIVATE), history, scope, ::share, ::manufacturer, recorder) }
     val settings by lazy { AppSettings(this) }
     val vins by lazy { VinDecoder(asset("vin.json"), asset("vin_types.tsv"), asset("vin_patterns.tsv")) }
     val models by lazy { asset("models.txt").lines().filter(String::isNotBlank) }
@@ -57,6 +60,7 @@ class ObdApplication : Application(), Configuration.Provider {
         }
         scope.launch {
             connection.state.collect { state ->
+                if (ConnectionService.needed(state, false)) ConnectionService.start(this@ObdApplication)
                 if (state !is ConnectionState.Connected) return@collect
                 sharing.healthy = null
                 sharing.fuel = null
@@ -118,6 +122,21 @@ class ObdApplication : Application(), Configuration.Provider {
             closest(models(models, make), decoded.model) ?: taught?.model ?: decoded.model,
             decoded.year ?: taught?.first?.takeIf { it == taught.last },
         )
+    }
+
+    /** Makes a profile for the connected car, named and filled in from its VIN where the app can read it, and makes it active. */
+    suspend fun profileForCar(fallback: String): Long {
+        val vin = history.vin
+        val known = vin?.let { history.profileWithVin(it) }
+        if (known != null) {
+            history.activate(known.id)
+            return known.id
+        }
+        val identity = identity(vin)
+        val name = listOfNotNull(identity?.make, identity?.model).joinToString(" ").ifBlank { fallback }
+        val id = history.save(Profile(name = name, make = identity?.make.orEmpty(), model = identity?.model.orEmpty(), year = identity?.year, vin = vin))
+        history.activate(id)
+        return id
     }
 
     suspend fun learnType(profile: Profile) {

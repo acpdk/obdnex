@@ -32,6 +32,7 @@ import com.acpdk.obdnex.drive.DriveTestsScreen
 import com.acpdk.obdnex.R
 import com.acpdk.obdnex.live.LiveScreen
 import com.acpdk.obdnex.live.RecordingScreen
+import com.acpdk.obdnex.live.RecordingsScreen
 import com.acpdk.obdnex.live.Saved
 import com.acpdk.obdnex.ui.kit.DkMotion
 import com.acpdk.obdnex.ui.kit.DkTheme
@@ -86,6 +87,9 @@ data class SessionRoute(val id: Long) : NavKey
 data class RecordingRoute(val id: Long) : NavKey
 
 @Serializable
+data object RecordingsRoute : NavKey
+
+@Serializable
 data class CompareRoute(val id: Long) : NavKey
 
 @Serializable
@@ -116,7 +120,7 @@ fun App() {
     LaunchedEffect(recorder) {
         recorder.saved.collect { saved ->
             when (saved) {
-                is Saved.Done -> toast.show(resources.getString(R.string.recording_saved))
+                is Saved.Done -> toast.show(resources.getString(R.string.recording_saved), action = resources.getString(R.string.view)) { backStack.add(RecordingRoute(saved.id)) }
                 Saved.Failed -> toast.show(resources.getString(R.string.recording_failed), error = true)
             }
         }
@@ -153,6 +157,7 @@ fun App() {
                     entry<HistoryRoute> { key -> HistoryScreen(close(key)) { id -> backStack.add(SessionRoute(id)) } }
                     entry<SessionRoute> { key -> SessionScreen(key.id, close(key), openCode) { id -> backStack.add(CompareRoute(id)) } }
                     entry<RecordingRoute> { key -> RecordingScreen(key.id, close(key)) }
+                    entry<RecordingsRoute> { key -> RecordingsScreen(close(key)) { id -> backStack.add(RecordingRoute(id)) } }
                     entry<CompareRoute> { key -> CompareScreen(key.id, close(key), openCode) }
                     entry<SettingsRoute> { key -> SettingsScreen(close(key), { backStack.add(SharedDataRoute) }) { backStack.add(AboutRoute) } }
                     entry<AboutRoute> { key -> AboutScreen(close(key), { backStack.add(SharedDataRoute) }) { backStack.add(SupportersRoute) } }

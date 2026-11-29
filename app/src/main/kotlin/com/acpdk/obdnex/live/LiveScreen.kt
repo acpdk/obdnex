@@ -7,6 +7,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -33,10 +38,21 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.acpdk.obdnex.R
+import com.acpdk.obdnex.ui.LocalNavigate
 import com.acpdk.obdnex.ui.LocalToast
+import com.acpdk.obdnex.ui.MutedText
+import com.acpdk.obdnex.ui.RecordingsRoute
+import com.acpdk.obdnex.ui.summary
 import com.acpdk.obdnex.ui.app
 import com.acpdk.obdnex.ui.dragToReorder
 import com.acpdk.obdnex.ui.kit.Banner
+import com.acpdk.obdnex.ui.kit.BtnKind
+import com.acpdk.obdnex.ui.kit.BtnSize
+import com.acpdk.obdnex.ui.kit.DkButton
+import com.acpdk.obdnex.ui.kit.RowItem
+import com.acpdk.obdnex.ui.kit.Sheet
+import com.acpdk.obdnex.ui.kit.SheetFoot
+import com.acpdk.obdnex.ui.kit.SheetHead
 import com.acpdk.obdnex.ui.kit.DkTheme
 import com.acpdk.obdnex.ui.kit.DkIcons
 import com.acpdk.obdnex.ui.kit.DkSpace
@@ -58,52 +74,96 @@ enum class LiveView(@StringRes val label: Int) { Cards(R.string.cards), Charts(R
 fun LiveScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val toast = LocalToast.current
+    val navigate = LocalNavigate.current
     val failed = stringResource(R.string.export_failed)
     val application = app()
-    val model = viewModel {
-        LiveViewModel(application.connection, application.getSharedPreferences("live", 0), application.history, application.scope, { application.share(it) }, { application.manufacturer() }, application.recorder)
-    }
+    val session = viewModel { LiveHandle(application.live) }.session
     val scope = rememberCoroutineScope()
-    val state by model.state.collectAsStateWithLifecycle()
+    val state by session.state.collectAsStateWithLifecycle()
     var view by rememberSaveable { mutableStateOf(LiveView.Cards) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     var templating by rememberSaveable { mutableStateOf(false) }
-    val templates by model.templates.collectAsStateWithLifecycle()
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val templates by session.templates.collectAsStateWithLifecycle()
     var pausedAt by rememberSaveable { mutableStateOf<Double?>(null) }
-    LifecycleStartEffect(model) {
-        model.visible(true)
-        onStopOrDispose { model.visible(false) }
+    LifecycleStartEffect(session) {
+        session.visible(true)
+        onStopOrDispose { session.visible(false) }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.save() }
-    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.record() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.save() }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { session.record() }
+    val start = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) else session.record()
+    }
     val record = {
         when {
-            state.capture != null -> model.stopRecording()
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-            else -> model.record()
+            state.capture != null -> session.stopRecording()
+            state.profile == null -> picking = true
+            else -> start()
         }
     }
     PageScaffold(
         stringResource(R.string.live_data),
         onBack,
         actions = {
-            IconBtn(
-                DkIcons.Record,
-                stringResource(if (state.capture == null) R.string.record else R.string.stop_recording),
-                record,
-                dot = DkTheme.colors.danger.takeIf { state.capture != null },
-                enabled = state.available != null,
-            )
+            IconBtn(DkIcons.Chart, stringResource(R.string.recordings), { navigate(RecordingsRoute) })
             IconBtn(DkIcons.Download, stringResource(R.string.export_csv), { scope.launch { shareCsv(context, state.recording).onFailure { toast.show(failed, error = true) } } }, enabled = state.tracks.isNotEmpty())
             IconBtn(DkIcons.Folder, stringResource(R.string.templates), { templating = true }, enabled = state.available != null)
             IconBtn(DkIcons.Edit, stringResource(R.string.choose_sensors), { choosing = true }, enabled = state.available != null)
         },
     ) {
-        LiveGrid(state, view, { view = it }, pausedAt, { pausedAt = it }, model::resize, model::move, model::stopRecording)
+        LiveGrid(state, view, { view = it }, pausedAt, { pausedAt = it }, session::resize, session::move, session::stopRecording, onRecord = record)
     }
     val sensors = remember(state.available) { state.sensors }
-    if (choosing) SensorSheet(sensors, state.selected, model::select) { choosing = false }
-    if (templating) TemplateSheet(templates, sensors, state.selected, model::apply, model::keep, model::forget) { templating = false }
+    if (choosing) SensorSheet(sensors, state.selected, session::select) { choosing = false }
+    if (templating) TemplateSheet(templates, sensors, state.selected, session::apply, session::keep, session::forget) { templating = false }
+    if (picking) {
+        ProfilePickSheet(
+            onPicked = {
+                picking = false
+                start()
+            },
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+/** Asks which car a recording belongs to before the first one, making a profile for the connected car when there is none. */
+@Composable
+fun ProfilePickSheet(onPicked: () -> Unit, onDismiss: () -> Unit) = Sheet(onDismiss) {
+    val app = app()
+    val scope = rememberCoroutineScope()
+    val profiles by app.history.profiles.collectAsStateWithLifecycle(emptyList())
+    val fallback = stringResource(R.string.my_car)
+    var making by remember { mutableStateOf(false) }
+    SheetHead(stringResource(R.string.pick_profile_title), stringResource(R.string.pick_profile_body))
+    Column(Modifier.padding(DkSpace.s3), Arrangement.spacedBy(2.dp)) {
+        profiles.forEach { profile ->
+            RowItem(
+                profile.name,
+                sub = profile.summary(),
+                leading = { Icon(DkIcons.Car, null, Modifier.size(18.dp), tint = DkTheme.colors.accent) },
+                onClick = {
+                    app.history.activate(profile.id)
+                    onPicked()
+                },
+            )
+        }
+    }
+    SheetFoot {
+        DkButton(stringResource(R.string.cancel), onDismiss, kind = BtnKind.Secondary)
+        DkButton(
+            stringResource(R.string.make_profile_for_car),
+            {
+                making = true
+                scope.launch {
+                    app.profileForCar(fallback)
+                    onPicked()
+                }
+            },
+            loading = making,
+        )
+    }
 }
 
 const val SENSOR = "sensor:"
@@ -121,6 +181,7 @@ fun LiveGrid(
     onResize: (String) -> Unit,
     onMove: (String, String) -> Unit,
     onStopRecording: () -> Unit = {},
+    onRecord: (() -> Unit)? = null,
 ) {
     val resources = LocalResources.current
     val grid = rememberLazyGridState()
@@ -149,8 +210,16 @@ fun LiveGrid(
                             Banner(stringResource(R.string.read_failed_hint), tone = Tone.Danger, title = stringResource(R.string.read_failed))
                         }
                     }
-                    state.capture?.let { capture ->
+                    val capture = state.capture
+                    if (capture != null) {
                         item(key = "recording", span = { GridItemSpan(maxLineSpan) }) { RecordingBanner(capture, onStopRecording) }
+                    } else if (onRecord != null) {
+                        item(key = "record", span = { GridItemSpan(maxLineSpan) }) { RecordButton(state.profile != null, onRecord) }
+                    }
+                    if (state.profile == null) {
+                        item(key = "learn", span = { GridItemSpan(maxLineSpan) }) {
+                            Banner(stringResource(R.string.learn_needs_profile), title = stringResource(R.string.learn_needs_profile_title))
+                        }
                     }
                     item(key = "view", span = { GridItemSpan(maxLineSpan) }) {
                         Seg(LiveView.entries.map { it to resources.getString(it.label) }, view, onView)
@@ -163,6 +232,12 @@ fun LiveGrid(
             }
         }
     }
+}
+
+@Composable
+private fun RecordButton(profiled: Boolean, onRecord: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
+    DkButton(stringResource(R.string.record), onRecord, icon = DkIcons.Record, block = true)
+    MutedText(stringResource(if (profiled) R.string.record_hint else R.string.record_hint_no_profile))
 }
 
 @Composable
@@ -180,6 +255,24 @@ private fun RecordingBanner(capture: Capture, onStop: () -> Unit) {
         action = stringResource(R.string.stop_recording),
         onAction = onStop,
     )
+}
+
+/** Shows on the home screen while a recording runs, wherever the person went since starting it. */
+@Composable
+fun RecordingStrip(capture: Capture, onOpen: () -> Unit, onStop: () -> Unit) {
+    val elapsed by produceState(0L, capture) {
+        while (true) {
+            value = (System.currentTimeMillis() - capture.since) / MILLIS_PER_SECOND
+            delay(MILLIS_PER_SECOND - (System.currentTimeMillis() - capture.since) % MILLIS_PER_SECOND)
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
+        Banner(stringResource(R.string.recording_hint), tone = Tone.Danger, title = stringResource(R.string.recording_since, clock(elapsed.toDouble())))
+        Row(horizontalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
+            DkButton(stringResource(R.string.open_live), onOpen, Modifier.weight(1f), kind = BtnKind.Secondary, size = BtnSize.Md)
+            DkButton(stringResource(R.string.stop_recording), onStop, Modifier.weight(1f), kind = BtnKind.DangerFill, size = BtnSize.Md, icon = DkIcons.Record)
+        }
+    }
 }
 
 /** Minutes and seconds, with hours in front once a recording runs that long. */

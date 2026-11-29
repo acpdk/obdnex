@@ -11,6 +11,9 @@ data class Gauge(
     val warn: Float? = null,
     val danger: Float? = null,
     val low: Float? = null,
+    val usual: ClosedFloatingPointRange<Float>? = null,
+    val above: Float? = null,
+    val below: Float? = null,
 ) {
     fun fraction(value: Float) = ((value - min) / (max - min)).coerceIn(0f, 1f)
 
@@ -18,9 +21,19 @@ data class Gauge(
         danger != null && (if (kind == GaugeKind.Center) abs(value) else value) >= danger -> Level.Danger
         warn != null && (if (kind == GaugeKind.Center) abs(value) else value) >= warn -> Level.Warn
         low != null && value <= low -> Level.Warn
+        unusual(value) != null -> Level.Warn
         else -> Level.Normal
     }
+
+    /** Whether a reading is past what this car usually reads, once the app has learned it. */
+    fun unusual(value: Float) = when {
+        above != null && value > above -> Unusual.High
+        below != null && value < below -> Unusual.Low
+        else -> null
+    }
 }
+
+enum class Unusual { High, Low }
 
 enum class Level { Normal, Warn, Danger }
 

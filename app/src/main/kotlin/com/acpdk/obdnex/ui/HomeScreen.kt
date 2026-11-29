@@ -1,5 +1,7 @@
 package com.acpdk.obdnex.ui
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.annotation.StringRes
@@ -17,16 +19,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.acpdk.obdnex.R
 import com.acpdk.obdnex.connection.ConnectionState
+import com.acpdk.obdnex.live.RecordingStrip
 import com.acpdk.obdnex.ui.kit.Banner
 import com.acpdk.obdnex.ui.kit.Bar
 import com.acpdk.obdnex.ui.kit.BtnKind
@@ -61,9 +66,14 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
     val state by connection.state.collectAsStateWithLifecycle()
     val connected = state is ConnectionState.Connected
     val permissions = rememberLauncherForActivityResult(RequestMultiplePermissions()) { connection.connect() }
+    val wanted = remember(connection) {
+        (connection.permissions.toList() + listOfNotNull(Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU })).toTypedArray()
+    }
     val active by app.history.active.collectAsStateWithLifecycle()
     val profile by produceState<String?>(null, active) { value = active?.let { app.history.profile(it)?.name } }
     val invite by app.sharing.invite.collectAsStateWithLifecycle()
+    val capture by app.recorder.capture.collectAsStateWithLifecycle()
+    val recorded by app.history.recorded.collectAsStateWithLifecycle(emptyList())
     var asking by rememberSaveable { mutableStateOf(false) }
     if (asking) ShareSheet({ asking = false })
     Column(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
@@ -72,6 +82,9 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
             IconBtn(DkIcons.Gear, stringResource(R.string.settings), { onOpen(SettingsRoute) })
         }
         PageBody {
+            capture?.let { running ->
+                item { RecordingStrip(running, { onOpen(LiveRoute) }, app.recorder::stop) }
+            }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(DkSpace.s3)) {
                     ConnectionBanner(state)
@@ -80,7 +93,7 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
                     } else {
                         DkButton(
                             stringResource(R.string.connect),
-                            { permissions.launch(connection.permissions) },
+                            { permissions.launch(wanted) },
                             loading = state == ConnectionState.Connecting,
                             block = true,
                         )
@@ -90,9 +103,18 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
             item {
                 val name = profile ?: stringResource(R.string.no_profile)
                 val summary = stringResource(R.string.no_profile_summary).takeIf { profile == null }
+                val count = recorded.size
                 Group(stringResource(R.string.profile)) {
                     linkRow(name, small = summary) {
                         onOpen(ProfilesRoute)
+                    }
+                    row {
+                        RowItem(
+                            stringResource(R.string.recordings),
+                            sub = if (count == 0) stringResource(R.string.recordings_none_summary) else pluralStringResource(R.plurals.recordings_count, count, count),
+                            leading = { FeatureIcon(DkIcons.Chart) },
+                            onClick = { onOpen(RecordingsRoute) },
+                        )
                     }
                 }
             }
