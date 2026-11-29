@@ -86,10 +86,14 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
             val awake by app.settings.awake.collectAsStateWithLifecycle()
             val power = remember { context.getSystemService<PowerManager>() }
             val free = power?.isIgnoringBatteryOptimizations(context.packageName) == true
+            val keepScreenOn = stringResource(R.string.keep_screen_on)
+            val keepScreenOnHint = stringResource(R.string.keep_screen_on_hint)
+            val batteryUse = stringResource(R.string.battery_use)
+            val batteryUseHint = stringResource(R.string.battery_use_hint)
             Group(stringResource(R.string.in_the_car), hint = stringResource(R.string.in_the_car_hint)) {
-                switchRow(stringResource(R.string.keep_screen_on), awake, app.settings::awake, stringResource(R.string.keep_screen_on_hint))
+                switchRow(keepScreenOn, awake, app.settings::awake, keepScreenOnHint)
                 if (!free) {
-                    linkRow(stringResource(R.string.battery_use), small = stringResource(R.string.battery_use_hint)) {
+                    linkRow(batteryUse, small = batteryUseHint) {
                         runCatching {
                             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
                         }
