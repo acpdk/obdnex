@@ -30,8 +30,9 @@ fun RecordingsScreen(onBack: () -> Unit, onOpen: (Long) -> Unit) {
     val profile by produceState<String?>(null, active) { value = active?.let { history.profile(it)?.name } }
     Page(stringResource(R.string.recordings), onBack) {
         item {
+            val noProfile = stringResource(R.string.no_profile)
             Group(stringResource(R.string.profile), hint = stringResource(R.string.recordings_profile_hint)) {
-                linkRow(profile ?: stringResource(R.string.no_profile)) { navigate(ProfilesRoute) }
+                linkRow(profile ?: noProfile) { navigate(ProfilesRoute) }
             }
         }
         if (recorded.isEmpty()) {
