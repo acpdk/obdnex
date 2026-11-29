@@ -94,7 +94,7 @@
     <string name="charts_hint">直近1分間。グラフを長押しして移動します。</string>
     <string name="charts_paused_hint">一時停止中。横にドラッグして過去を見られます。</string>
     <string name="choose_sensors">センサーを選択</string>
-    <string name="sensor_search_placeholder">rpm、冷却水、トリム、°C…</string>
+    <string name="sensor_search_placeholder">rpm、coolant、trim、°C…</string>
     <string name="no_sensors_found">一致するセンサーがありません。別の言葉をお試しください。</string>
     <string name="templates">テンプレート</string>
     <string name="templates_hint">テンプレートは、センサーとカードサイズの組み合わせです。この車両が報告しないセンサーはスキップされます。</string>
@@ -179,7 +179,7 @@
     <string name="trouble_code">故障コード</string>
     <string name="code_not_in_catalog">このコードはオフラインカタログにありません。</string>
     <string name="code_lookup_label">コードまたは言葉</string>
-    <string name="code_lookup_hint">P0301 や misfire のように、コードまたは言葉で検索します。</string>
+    <string name="code_lookup_hint">P0301 や misfire のように、コードまたは英単語で検索します。</string>
     <string name="no_codes_found">コードが見つかりません。</string>
 
     <string name="clear_codes">故障コードを消去</string>
@@ -273,7 +273,7 @@
     <string name="no_monitor_tests">この車両はモニターテストを報告しません。</string>
     <string name="test_passed">合格</string>
     <string name="test_failed">範囲外</string>
-    <string name="test_result">%1$s %4$s (範囲 %2$s ~ %3$s)</string>
+    <string name="test_result">%1$s %4$s（範囲 %2$s～%3$s）</string>
     <string name="test_number">テスト %1$02X</string>
     <string name="test_misfire_average">直近10回のドライブサイクルの平均失火数</string>
     <string name="test_misfire_current">今回のドライブサイクルの失火数</string>
@@ -455,7 +455,7 @@
     <string name="reading_now">現在の値</string>
     <string name="run_again">もう一度実行</string>
     <string name="done">完了</string>
-    <string name="findings">診断結果</string>
+    <string name="findings">所見</string>
     <string name="recorded_data">記録データ</string>
     <string name="test_not_supported">この車両ではこのテストを実行できません</string>
     <string name="test_not_supported_hint">報告されない項目: %1$s。</string>
@@ -472,7 +472,7 @@
     <string name="prompt_full_throttle">車の通りがなく安全な道で、2速か3速で、2,000 rpmから4,500 rpmまでアクセルを全開にし、その後ゆるめてください。</string>
     <string name="prompt_engine_off">エンジンを始動せずに、イグニッションをオンにしてください。</string>
     <string name="prompt_start_engine">今すぐエンジンを始動してください。</string>
-    <string name="prompt_loads_on">ヘッドライト、リアデフォッガー、ファンを最大にして、「続ける」をタップしてください。</string>
+    <string name="prompt_loads_on">ヘッドライト、リアデフォッガー、ファンを最大にして、「完了、次へ」をタップしてください。</string>
     <string name="prompt_drive_normally">5分間、普通に走行してください。</string>
     <string name="finding_not_measured">このテストを判定するための十分なデータを車両から受信できませんでした。エンジンが温まった状態でもう一度お試しください。</string>
     <string name="finding_engine_not_warm">エンジンが作動温度に達しなかったため、この結果の信頼性は低めです。</string>
@@ -519,7 +519,7 @@
     <string name="what_is_sent">送信される内容</string>
     <string name="sent_vehicle">プロフィールのメーカー、モデル、年式、エンジン排気量と、車両が報告する燃料</string>
     <string name="sent_types">アプリが認識できなかったVINのプロフィールでメーカーとモデルを選んだとき: VINの先頭8文字。これは車そのものではなく車の型式を表すもので、その型式をみんなが認識できるようにするために使います</string>
-    <string name="sent_results">故障コード、レディネス、走行テストの結果、センサー値。それぞれに新しいランダムIDが付き、アプリのバージョンとアダプターの種類も含まれます</string>
+    <string name="sent_results">故障コード、レディネス、ドライブテストの結果、センサー値。それぞれに新しいランダムIDが付き、アプリのバージョンとアダプターの種類も含まれます</string>
     <string name="never_sent">送信されないもの: VINの全桁、プロフィール名、位置情報、日付、レポート同士を結びつけるもの。</string>
     <string name="waiting_to_send">送信待ち</string>
     <string name="last_sent">最後に送信したバッチ</string>

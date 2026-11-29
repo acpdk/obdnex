@@ -21,7 +21,7 @@
     <string name="profiles">Perfis</string>
     <string name="no_profile">Sem perfil</string>
     <string name="no_profile_summary">As análises ficam em Análises não salvas. Você pode movê-las para um perfil depois.</string>
-    <string name="profiles_hint">Cada análise é salva no perfil selecionado. Quando um veículo se conecta, o perfil com o chassi dele é selecionado automaticamente.</string>
+    <string name="profiles_hint">Cada análise é salva no perfil selecionado. Quando um veículo se conecta, o perfil com o VIN dele é selecionado automaticamente.</string>
     <string name="add_profile">Adicionar perfil</string>
     <string name="edit_profile">Editar perfil</string>
     <string name="profile_name">Nome do perfil</string>
@@ -67,7 +67,7 @@
 
     <string name="connect">Conectar</string>
     <string name="disconnect">Desconectar</string>
-    <string name="not_connected">Sem conexão. Ligue o adaptador e vire a chave para ligar a ignição.</string>
+    <string name="not_connected">Sem conexão. Conecte o adaptador e ligue a ignição.</string>
     <string name="connecting">Procurando o adaptador…</string>
     <string name="connected_via">Conectado via %1$s</string>
     <string name="adapter_not_found">Nenhum adaptador respondeu. Verifique se ele está pareado ou na mesma rede Wi-Fi e se a ignição está ligada.</string>
@@ -96,7 +96,7 @@
     <string name="charts_hint">Último minuto. Mantenha um gráfico pressionado para movê-lo.</string>
     <string name="charts_paused_hint">Pausado. Arraste para o lado para ver o que passou.</string>
     <string name="choose_sensors">Escolher sensores</string>
-    <string name="sensor_search_placeholder">rpm, arrefecimento, correção, °C…</string>
+    <string name="sensor_search_placeholder">rpm, coolant, trim, °C…</string>
     <string name="no_sensors_found">Nenhum sensor encontrado. Tente outra palavra.</string>
     <string name="templates">Modelos</string>
     <string name="templates_hint">Um modelo é um conjunto de sensores e tamanhos de cartão. Os sensores que este veículo não informa são ignorados.</string>
@@ -134,7 +134,7 @@
     <string name="stop_recording">Parar</string>
     <string name="recording">Gravação</string>
     <string name="recording_since">Gravando · %1$s</string>
-    <string name="recording_hint">Continua com a tela desligada ou com outro app aberto. Pare para salvar no histórico.</string>
+    <string name="recording_hint">A gravação continua com a tela desligada ou com outro app aberto. Pare para salvar no histórico.</string>
     <string name="recording_notification">Gravando dados em tempo real</string>
     <string name="recording_notification_text">Toque para abrir o app.</string>
     <string name="recording_saved">Gravação salva no histórico</string>
@@ -143,7 +143,7 @@
     <string name="recording_window">%1$s – %2$s de %3$s</string>
     <string name="show_all">Ver tudo</string>
     <string name="recording_at">Em %1$s</string>
-    <string name="recording_hint_charts">Toque ou deslize num gráfico para ler os valores. Pinça para zoom, arraste a faixa para mover.</string>
+    <string name="recording_hint_charts">Toque ou deslize num gráfico para ler os valores. Faça pinça para dar zoom e arraste a faixa para mover.</string>
     <string name="recording_stats">Mín. %1$s · Média %2$s · Máx. %3$s</string>
     <string name="recording_empty_title">Nada gravado</string>
     <string name="recording_empty">Nenhuma leitura chegou durante a gravação.</string>
@@ -183,7 +183,7 @@
     <string name="trouble_code">Código de falha</string>
     <string name="code_not_in_catalog">Este código não está no catálogo off-line.</string>
     <string name="code_lookup_label">Código ou palavras</string>
-    <string name="code_lookup_hint">Busque por código ou por palavras, como P0301 ou falha de ignição.</string>
+    <string name="code_lookup_hint">Busque por código ou por palavras em inglês, como P0301 ou misfire.</string>
     <string name="no_codes_found">Nenhum código encontrado.</string>
 
     <string name="clear_codes">Apagar códigos de falha</string>
@@ -201,7 +201,7 @@
     <string name="clear_reason_conditions">Recusado no momento. Desligue o motor, deixe a ignição ligada e tente de novo.</string>
     <string name="clear_reason_tool">Este módulo só permite apagar os códigos com uma ferramenta de concessionária.</string>
     <string name="clear_reason_unsupported">Este módulo não permite apagar códigos dessa forma.</string>
-    <string name="clear_reason_pending">O módulo não confirmou a tempo. Faça uma nova leitura para conferir.</string>
+    <string name="clear_reason_pending">O módulo não confirmou a tempo. Faça uma nova varredura para conferir.</string>
     <string name="clear_reason_other">Recusado (código 0x%1$02X).</string>
     <string name="clear_codes_back">Alguns códigos voltaram na hora, então a falha continua. Corrija antes de apagar de novo.</string>
     <string name="clear_codes_permanent">Códigos permanentes não podem ser apagados com uma ferramenta. Eles somem sozinhos após alguns trajetos, depois que a falha é corrigida.</string>
@@ -350,7 +350,7 @@
     <string name="analyses">Análises</string>
     <string name="no_history_title">Nenhuma análise ainda</string>
     <string name="results">Resultados</string>
-    <string name="code_lookup_placeholder">P0301 ou falha de ignição</string>
+    <string name="code_lookup_placeholder">P0301 ou misfire</string>
     <string name="code_lookup_empty_title">Consulte qualquer código de falha</string>
     <string name="no_codes_found_hint">Tente outro código ou menos palavras.</string>
     <string name="code_not_in_catalog_hint">Pode ser específico do fabricante. Uma concessionária ou um mecânico pode consultar.</string>
@@ -401,7 +401,7 @@
     <string name="supporters">Apoiadores</string>
     <string name="supporters_row">As pessoas que mantêm estes apps gratuitos</string>
     <string name="supporters_title">Grátis, sem pegadinha</string>
-    <string name="supporters_intro">Todos os apps que eu crio e lanço são totalmente gratuitos: sem anúncios, sem pagamentos, sem conta e sem venda de dados. Se o ObdNex te ajuda, você pode apoiá-lo no Patreon e seu nome vai aparecer aqui, em cada atualização.</string>
+    <string name="supporters_intro">Todos os apps que eu crio e lanço são totalmente gratuitos: sem anúncios, sem pagamentos, sem conta e sem venda de dados. Se o ObdNex ajuda você, você pode apoiá-lo no Patreon e seu nome vai aparecer aqui, em cada atualização.</string>
     <string name="support_patreon">Apoiar no Patreon</string>
     <string name="thanks_to">Obrigado a</string>
     <string name="supporters_empty">Ainda não há nomes. O seu pode ser o primeiro.</string>
@@ -583,6 +583,6 @@
     <string name="deleting">Exclusão</string>
     <string name="deleting_text">Os relatórios enviados não podem ser encontrados de novo, já que nada os identifica. Desligar o compartilhamento exclui o que ainda está aguardando neste celular.</string>
     <string name="answers_download">Download de respostas</string>
-    <string name="answers_download_text">Uma vez por dia o app baixa as respostas compartilhadas, você compartilhe ou não. Como qualquer conexão, isso mostra o seu endereço IP; o servidor só o usa para impedir abusos e nunca o armazena.</string>
+    <string name="answers_download_text">Uma vez por dia o app baixa as respostas compartilhadas, quer você compartilhe ou não. Como qualquer conexão, isso mostra o seu endereço IP; o servidor só o usa para impedir abusos e nunca o armazena.</string>
     <string name="privacy_policy">Política de privacidade</string>
 </resources>

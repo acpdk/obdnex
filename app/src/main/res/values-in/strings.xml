@@ -94,7 +94,7 @@
     <string name="charts_hint">Satu menit terakhir. Tahan grafik untuk memindahkannya.</string>
     <string name="charts_paused_hint">Dijeda. Geser ke samping untuk melihat ke belakang.</string>
     <string name="choose_sensors">Pilih sensor</string>
-    <string name="sensor_search_placeholder">rpm, pendingin, trim, °C…</string>
+    <string name="sensor_search_placeholder">rpm, coolant, trim, °C…</string>
     <string name="no_sensors_found">Tidak ada sensor yang cocok. Coba kata lain.</string>
     <string name="templates">Templat</string>
     <string name="templates_hint">Templat adalah kumpulan sensor dan ukuran kartu. Sensor yang tidak dilaporkan kendaraan ini dilewati.</string>
@@ -140,7 +140,7 @@
     <string name="show_all">Tampilkan semua</string>
     <string name="recording_at">Pada %1$s</string>
     <string name="recording_hint_charts">Ketuk atau geser grafik untuk membaca nilai. Cubit untuk zoom, seret strip untuk bergeser.</string>
-    <string name="recording_stats">Min %1$s · Rata² %2$s · Maks %3$s</string>
+    <string name="recording_stats">Min %1$s · Rata-rata %2$s · Maks %3$s</string>
     <string name="recording_empty_title">Tidak ada yang terekam</string>
     <string name="recording_empty">Tidak ada pembacaan selama perekaman.</string>
     <string name="save_to_phone">Simpan ke ponsel</string>
@@ -179,7 +179,7 @@
     <string name="trouble_code">Kode kerusakan</string>
     <string name="code_not_in_catalog">Kode ini tidak ada di katalog offline.</string>
     <string name="code_lookup_label">Kode atau kata kunci</string>
-    <string name="code_lookup_hint">Cari dengan kode atau kata kunci, misalnya P0301 atau misfire.</string>
+    <string name="code_lookup_hint">Cari dengan kode atau kata dalam bahasa Inggris, misalnya P0301 atau misfire.</string>
     <string name="no_codes_found">Kode tidak ditemukan.</string>
 
     <string name="clear_codes">Hapus kode kerusakan</string>
@@ -223,7 +223,7 @@
     <string name="flag_engine_light">Menyalakan lampu check engine</string>
     <string name="flag_emissions">Memengaruhi emisi</string>
     <string name="flag_drive_cycle">Perlu siklus berkendara untuk memastikan perbaikan</string>
-    <string name="flag_limp_mode">Dapat membuat mesin masuk mode limp</string>
+    <string name="flag_limp_mode">Dapat membuat mesin masuk mode darurat</string>
     <string name="mechanic_disclaimer">Informasi ini membantu Anda memahami kerusakan. Ini tidak menggantikan mekanik profesional.</string>
 
     <string name="failure_electrical">Gangguan kelistrikan umum</string>
@@ -349,7 +349,7 @@
     <string name="code_lookup_placeholder">P0301 atau misfire</string>
     <string name="code_lookup_empty_title">Cari kode kerusakan apa pun</string>
     <string name="no_codes_found_hint">Coba kode lain atau kata yang lebih sedikit.</string>
-    <string name="code_not_in_catalog_hint">Mungkin kode khusus pabrikan. Dealer atau mekanik dapat mencarinya.</string>
+    <string name="code_not_in_catalog_hint">Mungkin kode khusus pabrikan. Diler atau mekanik dapat mencarinya.</string>
     <string name="no_previous_scan_hint">Pindai kendaraan ini lagi nanti untuk melihat apa yang berubah.</string>
     <string name="average_of">%1$s, rata-rata</string>
     <string name="share_report_title">Bagikan laporan?</string>

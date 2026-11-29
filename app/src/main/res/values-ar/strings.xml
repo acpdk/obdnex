@@ -15,7 +15,7 @@
     <string name="settings">الإعدادات</string>
     <string name="search">بحث</string>
     <string name="choose">اختيار</string>
-    <string name="use_custom">استخدام “%1$s”</string>
+    <string name="use_custom">استخدام «%1$s»</string>
 
     <string name="profile">الملف الشخصي</string>
     <string name="profiles">الملفات الشخصية</string>
@@ -99,7 +99,7 @@
     <string name="charts_hint">آخر دقيقة. اضغط مطولًا على رسم بياني لنقله.</string>
     <string name="charts_paused_hint">متوقف مؤقتًا. اسحب جانبيًا للنظر إلى الخلف.</string>
     <string name="choose_sensors">اختيار الحساسات</string>
-    <string name="sensor_search_placeholder">rpm، سائل التبريد، التعديل، °C…</string>
+    <string name="sensor_search_placeholder">rpm، coolant، trim، °C…</string>
     <string name="no_sensors_found">لا توجد حساسات مطابقة. جرّب كلمة أخرى.</string>
     <string name="templates">القوالب</string>
     <string name="templates_hint">القالب هو مجموعة من الحساسات وأحجام البطاقات. تُتجاهل الحساسات التي لا تبلّغ عنها هذه السيارة.</string>
@@ -189,7 +189,7 @@
     <string name="trouble_code">رمز العطل</string>
     <string name="code_not_in_catalog">هذا الرمز غير موجود في الدليل دون إنترنت.</string>
     <string name="code_lookup_label">الرمز أو كلمات</string>
-    <string name="code_lookup_hint">ابحث بالرمز أو بالكلمات، مثل P0301 أو misfire.</string>
+    <string name="code_lookup_hint">ابحث بالرمز أو بكلمات إنجليزية، مثل P0301 أو misfire.</string>
     <string name="no_codes_found">لم يتم العثور على رموز.</string>
 
     <string name="clear_codes">مسح رموز الأعطال</string>
@@ -265,15 +265,15 @@
     <string name="monitor_misfire">فشل الاشتعال</string>
     <string name="monitor_fuel_system">نظام الوقود</string>
     <string name="monitor_components">المكوّنات</string>
-    <string name="monitor_catalyst">المحفّز الحفّاز</string>
-    <string name="monitor_heated_catalyst">المحفّز الحفّاز المسخّن</string>
+    <string name="monitor_catalyst">الحفّاز</string>
+    <string name="monitor_heated_catalyst">الحفّاز المسخّن</string>
     <string name="monitor_evaporative_system">نظام التبخر</string>
     <string name="monitor_secondary_air">الهواء الثانوي</string>
     <string name="monitor_ac_refrigerant">مبرّد A/C</string>
     <string name="monitor_oxygen_sensor">حساس الأكسجين</string>
     <string name="monitor_oxygen_sensor_heater">مسخّن حساس الأكسجين</string>
     <string name="monitor_egr_vvt">EGR وVVT</string>
-    <string name="monitor_nmhc_catalyst">محفّز NMHC</string>
+    <string name="monitor_nmhc_catalyst">حفّاز NMHC</string>
     <string name="monitor_nox_aftertreatment">معالجة NOx اللاحقة</string>
     <string name="monitor_boost_pressure">ضغط الشحن</string>
     <string name="monitor_exhaust_gas_sensor">حساس غاز العادم</string>
@@ -289,17 +289,17 @@
     <string name="test_misfire_current">حالات فشل الاشتعال في دورة القيادة هذه</string>
     <string name="test_oxygen_sensor">حساس الأكسجين (الصف %1$d، الحساس %2$d)</string>
     <string name="test_oxygen_sensor_heater">مسخّن حساس الأكسجين (الصف %1$d، الحساس %2$d)</string>
-    <string name="test_catalyst">المحفّز الحفّاز، الصف %1$d</string>
+    <string name="test_catalyst">الحفّاز، الصف %1$d</string>
     <string name="test_egr">EGR، الصف %1$d</string>
     <string name="test_vvt">توقيت الصمامات المتغيّر، الصف %1$d</string>
     <string name="test_evaporative">نظام التبخر</string>
     <string name="test_purge_flow">تدفق التنقية</string>
-    <string name="test_heated_catalyst">المحفّز الحفّاز المسخّن، الصف %1$d</string>
+    <string name="test_heated_catalyst">الحفّاز المسخّن، الصف %1$d</string>
     <string name="test_secondary_air">الهواء الثانوي %1$d</string>
     <string name="test_fuel_system">نظام الوقود، الصف %1$d</string>
     <string name="test_boost_pressure">ضغط الشحن، الصف %1$d</string>
     <string name="test_nox_adsorber">ممتز NOx، الصف %1$d</string>
-    <string name="test_nox_catalyst">محفّز NOx، الصف %1$d</string>
+    <string name="test_nox_catalyst">حفّاز NOx، الصف %1$d</string>
     <string name="test_misfire_all">فشل الاشتعال، كل الأسطوانات</string>
     <string name="test_misfire_cylinder">فشل الاشتعال، الأسطوانة %1$d</string>
     <string name="test_particulate_filter">مرشّح الجسيمات، الصف %1$d</string>
@@ -444,7 +444,7 @@
     <string name="parked">متوقفة</string>
     <string name="test_fuel_trim">خليط الوقود</string>
     <string name="test_fuel_trim_summary">يقارن تعديلات الوقود عند الخمول وعند 2,500 rpm لاكتشاف تسرّب الهواء أو مشكلات الوقود.</string>
-    <string name="test_oxygen">حساسات الأكسجين والمحفّز الحفّاز</string>
+    <string name="test_oxygen">حساسات الأكسجين والحفّاز</string>
     <string name="test_oxygen_summary">يتحقق من أن الحساس الأمامي يتبدّل وأن الخلفي يبقى ثابتًا.</string>
     <string name="test_thermostat">الثرموستات</string>
     <string name="test_thermostat_summary">يقيس زمن الإحماء من البارد ويراقب الحرارة أثناء القيادة.</string>
@@ -493,9 +493,9 @@
     <string name="finding_front_sensor_ok">حساس الأكسجين الأمامي يتبدّل بشكل طبيعي، %1$.1f مرة كل 10 ثوانٍ.</string>
     <string name="finding_front_sensor_slow">حساس الأكسجين الأمامي يتبدّل ببطء، %1$.1f مرة كل 10 ثوانٍ. ربما يتقادم.</string>
     <string name="finding_front_sensor_dead">حساس الأكسجين الأمامي بالكاد يتبدّل، %1$.1f مرة كل 10 ثوانٍ. ربما هو معطّل.</string>
-    <string name="finding_catalyst_ok">الحساس الخلفي ثابت (تذبذب %1$.2f V)، فالمحفّز الحفّاز يعمل.</string>
-    <string name="finding_catalyst_weak">تذبذب الحساس الخلفي %1$.2f V. قد يفقد المحفّز الحفّاز كفاءته.</string>
-    <string name="finding_catalyst_worn">الحساس الخلفي يتبع الأمامي (تذبذب %1$.2f V). المحفّز الحفّاز على الأرجح متآكل.</string>
+    <string name="finding_catalyst_ok">الحساس الخلفي ثابت (تذبذب %1$.2f V)، فالحفّاز يعمل.</string>
+    <string name="finding_catalyst_weak">تذبذب الحساس الخلفي %1$.2f V. قد يفقد الحفّاز كفاءته.</string>
+    <string name="finding_catalyst_worn">الحساس الخلفي يتبع الأمامي (تذبذب %1$.2f V). الحفّاز على الأرجح متآكل.</string>
     <string name="finding_warm_up_ok">بلغ %2$s خلال %1$.0f دقيقة.</string>
     <string name="finding_warm_up_slow">استغرق %1$.0f دقيقة ليبلغ %2$s. ربما يفتح الثرموستات مبكرًا جدًا.</string>
     <string name="finding_never_warm">لم يتجاوز %1$s أبدًا. الثرموستات على الأرجح عالق مفتوحًا.</string>
@@ -590,7 +590,7 @@
     <string name="how_long">إلى متى</string>
     <string name="how_long_text">تُحذف التقارير بعد 60 شهرًا.</string>
     <string name="deleting">الحذف</string>
-    <string name="deleting_text">لا يمكن العثور على التقارير المُرسلة مرة أخرى، لأنه لا شيء يحدّد هويتها. إيقاف المشاركة يحذف ما ما زال بانتظار الإرسال على هذا الهاتف.</string>
+    <string name="deleting_text">لا يمكن العثور على التقارير المُرسلة مرة أخرى، لأنه لا شيء يحدّد هويتها. إيقاف المشاركة يحذف ما لا يزال بانتظار الإرسال على هذا الهاتف.</string>
     <string name="answers_download">تنزيل الإجابات</string>
     <string name="answers_download_text">مرة في اليوم ينزّل التطبيق الإجابات المشتركة، سواء شاركت أم لا. وكأي اتصال، يُظهر هذا عنوان IP الخاص بك؛ يستخدمه الخادم فقط لمنع إساءة الاستخدام ولا يخزّنه أبدًا.</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
