@@ -116,7 +116,7 @@ Cada prueba devuelve: ✓ OK / ⚠ revisar / ✗ posible avería + la explicaci�
 | **3. Live** (2 sem) | Tarjetas y gráficas a 5–10 Hz con filtro de picos, CSV |
 | **4. Perfiles e historial** (1 sem) | Room, sesiones, comparación, copia de seguridad |
 | **5. Pruebas en marcha** (2–3 sem) | Las 6 pruebas, validadas con el simulador y luego en coche real |
-| **6. Publicación** (1 sem) | Ficha de Play, capturas (generadas por la galería de tests), pruebas internas y cerradas (12 testers × 14 días si la cuenta es personal nueva) |
+| **6. Publicación** (1 sem) | Ficha de Play, capturas (generadas por la galería de tests), pruebas internas y cerradas (12 testers × 14 días si la cuenta es personal nueva). Detalle en `PUBLISH_PLAN.md` |
 
 **Total: unas 11–12 semanas.**
 
