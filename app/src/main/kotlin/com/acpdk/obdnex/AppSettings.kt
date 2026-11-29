@@ -26,6 +26,16 @@ class AppSettings(context: Context) {
         preferences.edit { putString(UNITS, Json.encodeToString(Units.serializer(), units)) }
     }
 
+    private val _awake = MutableStateFlow(preferences.getBoolean(AWAKE, true))
+
+    /** Whether the screen stays on while the app shows and is connected to the car. */
+    val awake = _awake.asStateFlow()
+
+    fun awake(on: Boolean) {
+        _awake.value = on
+        preferences.edit { putBoolean(AWAKE, on) }
+    }
+
     fun theme(mode: ThemeMode) {
         _theme.value = mode
         preferences.edit { putString(THEME, mode.name) }
@@ -34,5 +44,6 @@ class AppSettings(context: Context) {
     private companion object {
         const val THEME = "theme"
         const val UNITS = "units"
+        const val AWAKE = "awake"
     }
 }

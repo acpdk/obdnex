@@ -29,6 +29,9 @@ interface HistoryDao {
     @Query("SELECT id, profileId, time, kind, verdict, codes, '' AS payload FROM Session WHERE profileId IS :profileId ORDER BY time DESC")
     fun sessions(profileId: Long?): Flow<List<Session>>
 
+    @Query("SELECT id, profileId, time, kind, verdict, codes, '' AS payload FROM Session WHERE profileId IS :profileId AND kind IN ('Recording', 'Live') ORDER BY time DESC")
+    fun recorded(profileId: Long?): Flow<List<Session>>
+
     @Query("SELECT * FROM Session WHERE id = :id")
     suspend fun session(id: Long): Session?
 

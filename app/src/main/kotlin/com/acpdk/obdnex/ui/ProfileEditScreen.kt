@@ -4,13 +4,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.acpdk.obdnex.core.Baseline
+import com.acpdk.obdnex.live.number
+import com.acpdk.obdnex.ui.kit.Group
+import com.acpdk.obdnex.ui.kit.RowItem
+import com.acpdk.obdnex.ui.kit.SettingRow
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.acpdk.obdnex.R
 import com.acpdk.obdnex.core.CAR_MAKES
@@ -44,6 +53,9 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
     var deleting by rememberSaveable { mutableStateOf(false) }
     var choosing by rememberSaveable { mutableStateOf<Choice?>(null) }
     var saving by rememberSaveable { mutableStateOf(false) }
+    var forgetting by rememberSaveable { mutableStateOf(false) }
+    val learning by history.learning.collectAsStateWithLifecycle()
+    val learned by produceState(emptyMap<String, Baseline>(), id, learning) { value = id?.let { history.baselines(it) }.orEmpty() }
     LaunchedEffect(id) {
         if (loaded || id == null) return@LaunchedEffect
         history.profile(id)?.let {
@@ -102,6 +114,17 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
                 if (id != null) DkButton(stringResource(R.string.delete_profile), { deleting = true }, kind = BtnKind.Danger, icon = DkIcons.Trash)
             }
         }
+        if (id != null) learnedItems(learned) { forgetting = true }
+    }
+    if (forgetting && id != null) {
+        ConfirmSheet(
+            stringResource(R.string.forget_learned_title),
+            stringResource(R.string.forget_learned_warning),
+            stringResource(R.string.forget_learned),
+            { scope.launch { history.forget(id) } },
+            { forgetting = false },
+            danger = true,
+        )
     }
     when (choosing) {
         Choice.Make -> {
@@ -134,6 +157,34 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
             danger = true,
         )
     }
+}
+
+/** What the app learned about this car, sensor by sensor, so the person sees what shapes the dashboard and can wipe it. */
+private fun LazyListScope.learnedItems(learned: Map<String, Baseline>, onForget: () -> Unit) {
+    item {
+        Group(stringResource(R.string.learned_title), hint = stringResource(R.string.learned_hint)) {
+            if (learned.isEmpty()) {
+                row { SettingRow(stringResource(R.string.learned_none)) }
+            } else {
+                learned.values.sortedBy { it.sensor.name }.forEach { baseline ->
+                    val sensor = baseline.sensor
+                    val usual = baseline.usual
+                    val range = "${sensor.number(usual.start)}–${sensor.number(usual.endInclusive)} ${sensor.shownUnit}".trim()
+                    row {
+                        RowItem(
+                            sensor.label(),
+                            sub = if (baseline.known) {
+                                stringResource(R.string.usual_range, range) + " · " + pluralStringResource(R.plurals.drives, baseline.sessions, baseline.sessions)
+                            } else {
+                                stringResource(R.string.still_learning)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+    if (learned.isNotEmpty()) item { DkButton(stringResource(R.string.forget_learned), onForget, kind = BtnKind.Danger, icon = DkIcons.Trash) }
 }
 
 private enum class Choice { Make, Model, Year }

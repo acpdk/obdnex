@@ -26,9 +26,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.acpdk.obdnex.R
+import com.acpdk.obdnex.core.Gauge
 import com.acpdk.obdnex.core.GaugeKind
 import com.acpdk.obdnex.core.Sensor
-import com.acpdk.obdnex.core.gauge
 import com.acpdk.obdnex.ui.DragState
 import com.acpdk.obdnex.ui.MutedText
 import com.acpdk.obdnex.ui.label
@@ -45,7 +45,9 @@ fun LazyGridScope.liveCards(state: LiveState, drag: DragState, onResize: (String
         val large = sensor.id in state.large
         item(key = SENSOR + sensor.id, span = { GridItemSpan(if (large) minOf(LARGE_SPAN, maxLineSpan) else 1) }) {
             Box(Modifier.lifted(this, drag, SENSOR + sensor.id).aspectRatio(1f)) {
-                SensorCard(sensor, state.tracks[sensor], large)
+                val learned = state.learned[sensor.id]
+                val gauge = remember(sensor, learned) { state.gauge(sensor) }
+                SensorCard(sensor, state.tracks[sensor], large, gauge)
                 IconBtn(
                     DkIcons.Resize,
                     stringResource(if (large) R.string.make_smaller else R.string.make_larger),
@@ -71,10 +73,10 @@ fun Modifier.lifted(item: LazyGridItemScope, drag: DragState, key: String): Modi
     }
 
 @Composable
-private fun SensorCard(sensor: Sensor, track: Track?, large: Boolean) {
+private fun SensorCard(sensor: Sensor, track: Track?, large: Boolean, gauge: Gauge) {
     val c = DkTheme.colors
     val typography = MaterialTheme.typography
-    val kind = remember(sensor) { sensor.gauge.kind }
+    val kind = gauge.kind
     val value = track?.latest
     Panel(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(DkSpace.s4), verticalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
@@ -87,10 +89,14 @@ private fun SensorCard(sensor: Sensor, track: Track?, large: Boolean) {
                 overflow = TextOverflow.Ellipsis,
             )
             when (kind) {
-                GaugeKind.Dial -> DialGauge(sensor, value, large, Modifier.fillMaxWidth().weight(1f))
+                GaugeKind.Dial -> {
+                    DialGauge(sensor, value, large, Modifier.fillMaxWidth().weight(1f), gauge)
+                    UsualText(sensor, gauge, value)
+                }
                 GaugeKind.Bar, GaugeKind.Center -> {
-                    ValueText(sensor, value, if (large) typography.displayMedium else typography.headlineLarge)
-                    BarGauge(sensor, value, Modifier.fillMaxWidth())
+                    ValueText(sensor, value, if (large) typography.displayMedium else typography.headlineLarge, gauge = gauge)
+                    BarGauge(sensor, value, Modifier.fillMaxWidth(), gauge)
+                    UsualText(sensor, gauge, value)
                     if (track != null) Sparkline(track.samples, Modifier.fillMaxWidth().weight(1f))
                 }
                 GaugeKind.Value -> {

@@ -869,12 +869,12 @@ class ToastState internal constructor() {
     internal var current by mutableStateOf<ToastData?>(null)
     private var count = 0
 
-    fun show(message: String, error: Boolean = false) {
-        current = ToastData(++count, message, error)
+    fun show(message: String, error: Boolean = false, action: String? = null, onAction: () -> Unit = {}) {
+        current = ToastData(++count, message, error, action, onAction)
     }
 }
 
-internal data class ToastData(val id: Int, val message: String, val error: Boolean)
+internal data class ToastData(val id: Int, val message: String, val error: Boolean, val action: String? = null, val onAction: () -> Unit = {})
 
 @Composable
 fun rememberToastState() = remember { ToastState() }
@@ -885,7 +885,7 @@ fun ToastHost(state: ToastState, modifier: Modifier = Modifier) {
     val c = DkTheme.colors
     val life = remember(toast.id) { Animatable(1f) }
     LaunchedEffect(toast.id) {
-        life.animateTo(0f, tween(if (toast.error) ERROR_TOAST else TOAST, easing = LinearEasing))
+        life.animateTo(0f, tween(if (toast.error || toast.action != null) ERROR_TOAST else TOAST, easing = LinearEasing))
         if (state.current?.id == toast.id) state.current = null
     }
     Column(
@@ -895,7 +895,18 @@ fun ToastHost(state: ToastState, modifier: Modifier = Modifier) {
     ) {
         Row(Modifier.padding(horizontal = DkSpace.s4, vertical = DkSpace.s3), Arrangement.spacedBy(DkSpace.s3), Alignment.CenterVertically) {
             if (toast.error) Icon(DkIcons.Alert, stringResource(R.string.tone_error), Modifier.size(18.dp), tint = c.danger)
-            Text(toast.message, style = MaterialTheme.typography.bodyMedium, color = c.text)
+            Text(toast.message, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, color = c.text)
+            if (toast.action != null) {
+                DkButton(
+                    toast.action,
+                    {
+                        state.current = null
+                        toast.onAction()
+                    },
+                    kind = BtnKind.Ghost,
+                    size = BtnSize.Sm,
+                )
+            }
         }
         Box(Modifier.fillMaxWidth(life.value).height(2.dp).background(if (toast.error) c.danger else c.accent))
     }

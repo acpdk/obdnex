@@ -3,25 +3,30 @@ package com.acpdk.obdnex.live
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.acpdk.obdnex.connection.Connection
+import com.acpdk.obdnex.connection.ConnectionState
+import com.acpdk.obdnex.core.Baseline
 import com.acpdk.obdnex.core.BuiltIn
 import com.acpdk.obdnex.core.Command
 import com.acpdk.obdnex.core.Derived
 import com.acpdk.obdnex.core.FuelType
-import com.acpdk.obdnex.core.compute
-import com.acpdk.obdnex.core.derived
-import com.acpdk.obdnex.core.litres
+import com.acpdk.obdnex.core.Gauge
+import com.acpdk.obdnex.core.Learner
 import com.acpdk.obdnex.core.LiveRecording
 import com.acpdk.obdnex.core.Pid
 import com.acpdk.obdnex.core.Reading
 import com.acpdk.obdnex.core.Sensor
 import com.acpdk.obdnex.core.SensorTrack
 import com.acpdk.obdnex.core.SpikeFilter
-import com.acpdk.obdnex.core.slow
 import com.acpdk.obdnex.core.Template
+import com.acpdk.obdnex.core.compute
+import com.acpdk.obdnex.core.derived
 import com.acpdk.obdnex.core.encode
+import com.acpdk.obdnex.core.fitted
+import com.acpdk.obdnex.core.gauge
+import com.acpdk.obdnex.core.litres
 import com.acpdk.obdnex.core.readTemplates
+import com.acpdk.obdnex.core.slow
 import com.acpdk.obdnex.data.Analysis
 import com.acpdk.obdnex.data.History
 import kotlinx.coroutines.CoroutineScope
@@ -54,8 +59,13 @@ data class LiveState(
     val derived: Map<Derived, List<String>> = emptyMap(),
     val commands: List<Command> = emptyList(),
     val capture: Capture? = null,
+    val learned: Map<String, Baseline> = emptyMap(),
+    val profile: Long? = null,
 ) {
     val sensors get() = available.orEmpty().flatMap { it.sensors } + derived.keys.map { it.sensor } + commands.flatMap { it.sensors }
+
+    /** The sensor's gauge, fitted to what this car usually reads once the app has learned it. */
+    fun gauge(sensor: Sensor): Gauge = sensor.gauge.fitted(learned[sensor.id])
 
     val recording
         get() = LiveRecording(
@@ -72,7 +82,12 @@ data class LiveState(
     )
 }
 
-class LiveViewModel(
+/**
+ * Live data for the whole app rather than one screen, so a recording goes on when the person leaves the live screen,
+ * opens another app or turns the screen off. Readings are taken while the live screen shows or a recording runs,
+ * and what they say about the car is learned for its profile.
+ */
+class LiveSession(
     private val connection: Connection,
     private val store: SharedPreferences,
     private val history: History,
@@ -80,7 +95,7 @@ class LiveViewModel(
     private val share: suspend (Analysis) -> Unit,
     private val manufacturer: suspend () -> List<Command>,
     private val recorder: Recorder,
-) : ViewModel() {
+) {
 
     private val _state = MutableStateFlow(LiveState(large = store.getStringSet(LARGE, null).orEmpty()))
     val state = _state.asStateFlow()
@@ -93,17 +108,78 @@ class LiveViewModel(
     private val latest = HashMap<String, Float>()
     private var fuel: FuelType? = null
     private var litres: Float? = null
-    private var visible = false
+    private var viewers = 0
     private var polling: Job? = null
+    private var loading: Job? = null
+    private val learner = Learner()
+    private val counted = HashMap<Long, MutableSet<String>>()
+    private var taught = System.nanoTime()
 
     init {
-        viewModelScope.launch {
+        scope.launch {
             recorder.capture.collect { capture ->
                 _state.update { it.copy(capture = capture) }
                 refresh()
             }
         }
-        viewModelScope.launch {
+        scope.launch {
+            connection.state.collect { state ->
+                when (state) {
+                    is ConnectionState.Connected -> if (viewers > 0) load()
+                    ConnectionState.Connecting -> Unit
+                    else -> reset(lost = state != ConnectionState.Idle)
+                }
+            }
+        }
+        scope.launch {
+            history.active.collect { profile ->
+                teach()
+                _state.update { it.copy(profile = profile, learned = profile?.let { id -> history.baselines(id) }.orEmpty()) }
+            }
+        }
+        scope.launch {
+            history.learning.collect {
+                val profile = history.active.value ?: return@collect
+                _state.update { it.copy(learned = history.baselines(profile)) }
+            }
+        }
+    }
+
+    /** The live screen opened. A fresh look starts with empty charts unless a recording is still running. */
+    fun open() {
+        viewers++
+        if (viewers == 1 && recorder.capture.value == null) {
+            saved = null
+            _state.update { it.copy(tracks = emptyMap()) }
+        }
+        load()
+        refresh()
+    }
+
+    /** The live screen closed: keeps what it showed in the history and shares it, and goes on reading only for a recording. */
+    fun close() {
+        viewers = (viewers - 1).coerceAtLeast(0)
+        if (viewers > 0) return
+        save()
+        val recording = _state.value.recording
+        if (recording.tracks.isNotEmpty()) scope.launch { share(Analysis.Live(recording)) }
+        refresh()
+        scope.launch { teach() }
+    }
+
+    private var shown = false
+
+    /** Reads while the live screen shows, and also behind it while a recording runs. */
+    fun visible(visible: Boolean) {
+        shown = visible
+        refresh()
+    }
+
+    private fun load() {
+        if (_state.value.available != null || loading?.isActive == true) return
+        if (connection.state.value !is ConnectionState.Connected) return
+        loading = scope.launch {
+            _state.update { it.copy(failed = false) }
             val available = connection.read { liveSensors() }
             if (available == null) return@launch _state.update { it.copy(failed = true) }
             fuel = connection.read { fuel() }
@@ -112,22 +188,27 @@ class LiveViewModel(
             val commands = runCatching { manufacturer() }.getOrDefault(emptyList())
             val sensors = available.flatMap { it.sensors } + derived.keys.map { it.sensor } + commands.flatMap { it.sensors }
             val saved = store.getString(SELECTED, null)?.split(',')?.mapNotNull { id -> sensors.firstOrNull { it.id == id } }?.takeIf { it.isNotEmpty() }
-            _state.update { it.copy(available = available, derived = derived, commands = commands, selected = saved ?: BuiltIn.Standard.template.pick(sensors)) }
+            _state.update { it.copy(available = available, derived = derived, commands = commands, selected = saved ?: BuiltIn.Standard.template.pick(sensors), failed = false) }
         }
     }
 
-    /** Reads while the screen shows, and also behind it while a recording runs. */
-    fun visible(shown: Boolean) {
-        visible = shown
-        refresh()
+    /** The car went away: a running recording is kept, and the sensors are read again on the next connection. */
+    private fun reset(lost: Boolean) {
+        loading?.cancel()
+        loading = null
+        if (recorder.capture.value != null) recorder.stop()
+        latest.clear()
+        counted.clear()
+        scope.launch { teach() }
+        _state.update { it.copy(available = null, derived = emptyMap(), commands = emptyList(), failed = lost && viewers > 0) }
     }
 
     private fun refresh() {
-        val wanted = visible || recorder.capture.value != null
+        val wanted = (shown && viewers > 0) || recorder.capture.value != null
         if (wanted && polling?.isActive != true) {
-            polling = viewModelScope.launch {
+            polling = scope.launch {
                 while (true) {
-                    poll()
+                    if (_state.value.available != null) poll()
                     delay(RETRY)
                 }
             }
@@ -148,11 +229,12 @@ class LiveViewModel(
         while (true) {
             val begun = System.nanoTime()
             val state = _state.value
+            if (state.available == null) return
             val now = cycle++
             val everything = now % SLOW_EVERY == 0
             val derived = state.derived.filterKeys { it.sensor in state.selected }
             val inputs = derived.values.flatten().toSet()
-            val pids = state.available.orEmpty().filter { pid ->
+            val pids = state.available.filter { pid ->
                 pid.sensors.any { (it in state.selected || it.id in inputs) && (everything || !it.slow || it.id !in latest) }
             }
             val commands = state.commands.filter { command ->
@@ -166,10 +248,22 @@ class LiveViewModel(
                 passed.forEach { latest[it.sensor.id] = it.value }
                 val all = passed + derived.compute(latest, fuel, litres)
                 recorder.write(seconds, all.filter { it.sensor in state.selected })
+                learner.add(passed, latest[RPM])
                 _state.update { it.record(all, seconds).copy(failed = false) }
+                if (System.nanoTime() - taught > TEACH_EVERY) teach()
             }
             delay((PERIOD - (System.nanoTime() - begun) / MILLIS).coerceAtLeast(0))
         }
+    }
+
+    /** Hands what was counted to the active profile. Without a profile the counts are dropped: there is no car to learn for. */
+    private suspend fun teach() {
+        taught = System.nanoTime()
+        val new = learner.drain()
+        val profile = history.active.value ?: return
+        if (new.isEmpty()) return
+        val already = counted.getOrPut(profile) { mutableSetOf() }
+        runCatching { history.learn(profile, new, already.toSet()) }.onSuccess { already += new.keys }
     }
 
     fun select(sensors: List<Sensor>) {
@@ -220,24 +314,28 @@ class LiveViewModel(
         scope.launch { saving.withLock { saved = history.keep(saved, Analysis.Live(recording)) } }
     }
 
-    override fun onCleared() {
-        recorder.stop()
-        save()
-        val recording = _state.value.recording
-        if (recording.tracks.isNotEmpty()) scope.launch { share(Analysis.Live(recording)) }
-    }
-
     private companion object {
         const val SELECTED = "selected"
         const val LARGE = "large"
         const val TEMPLATES = "templates"
+        const val RPM = "RPM"
         const val PERIOD = 100L
         const val RETRY = 2000L
         const val SLOW_EVERY = 10
         const val CYCLES_PER_SECOND = 10
         const val NANOS = 1e9
         const val MILLIS = 1_000_000L
+        const val TEACH_EVERY = 60_000_000_000L
     }
+}
+
+/** Ties the live session to the live screen across rotations: opened once when the screen first shows, closed when it goes. */
+class LiveHandle(val session: LiveSession) : ViewModel() {
+    init {
+        session.open()
+    }
+
+    override fun onCleared() = session.close()
 }
 
 const val MAX_SAMPLES = 3000

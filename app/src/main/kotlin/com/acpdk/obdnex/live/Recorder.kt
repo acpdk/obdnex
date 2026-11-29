@@ -1,8 +1,6 @@
 package com.acpdk.obdnex.live
 
 import android.content.Context
-import android.content.Intent
-import androidx.core.content.ContextCompat
 import com.acpdk.obdnex.core.LiveRecording
 import com.acpdk.obdnex.core.Reading
 import com.acpdk.obdnex.core.RecordingWriter
@@ -56,7 +54,7 @@ class Recorder(private val context: Context, private val history: History, priva
         this.writer = writer
         _capture.value = Capture(since, begin)
         entry = scope.launch { id = history.record(Analysis.Live(LiveRecording(emptyList()), file.name)) }
-        ContextCompat.startForegroundService(context, Intent(context, RecordingService::class.java))
+        ConnectionService.start(context)
     }
 
     fun write(seconds: Double, readings: List<Reading>) {
@@ -73,7 +71,6 @@ class Recorder(private val context: Context, private val history: History, priva
         this.writer = null
         this.file = null
         _capture.value = null
-        context.stopService(Intent(context, RecordingService::class.java))
         scope.launch {
             val closed = withContext(io) { runCatching { writer.close() }.isSuccess }
             entry?.join()

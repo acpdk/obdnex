@@ -28,12 +28,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.acpdk.obdnex.R
 import com.acpdk.obdnex.core.Gauge
 import com.acpdk.obdnex.core.GaugeKind
 import com.acpdk.obdnex.core.Level
 import com.acpdk.obdnex.core.Sensor
+import com.acpdk.obdnex.core.Unusual
 import com.acpdk.obdnex.core.gauge
 import com.acpdk.obdnex.ui.kit.DkMotion
 import com.acpdk.obdnex.ui.kit.DkSpace
@@ -49,9 +51,8 @@ fun Level.color(): Color = when (this) {
 }
 
 @Composable
-fun ValueText(sensor: Sensor, value: Float?, style: TextStyle, modifier: Modifier = Modifier) {
+fun ValueText(sensor: Sensor, value: Float?, style: TextStyle, modifier: Modifier = Modifier, gauge: Gauge = remember(sensor) { sensor.gauge }) {
     val c = DkTheme.colors
-    val gauge = remember(sensor) { sensor.gauge }
     val level = value?.let(gauge::level) ?: Level.Normal
     Row(modifier, verticalAlignment = Alignment.Bottom) {
         Text(
@@ -68,8 +69,7 @@ fun ValueText(sensor: Sensor, value: Float?, style: TextStyle, modifier: Modifie
 }
 
 @Composable
-fun DialGauge(sensor: Sensor, value: Float?, large: Boolean, modifier: Modifier = Modifier) {
-    val gauge = remember(sensor) { sensor.gauge }
+fun DialGauge(sensor: Sensor, value: Float?, large: Boolean, modifier: Modifier = Modifier, gauge: Gauge = remember(sensor) { sensor.gauge }) {
     val c = DkTheme.colors
     val shown by animateFloatAsState(value?.let(gauge::fraction) ?: 0f, tween(DkMotion.FAST))
     val fill = (value?.let(gauge::level) ?: Level.Normal).color()
@@ -89,11 +89,12 @@ fun DialGauge(sensor: Sensor, value: Float?, large: Boolean, modifier: Modifier 
                 style = Stroke(width, cap = StrokeCap.Round),
             )
             sweep(0f, 1f, c.surfaceSunk)
+            gauge.usual?.let { sweep(gauge.fraction(it.start), gauge.fraction(it.endInclusive), c.accentSoft) }
             zones(gauge, c.warnSoft, c.dangerSoft) { from, to, color -> sweep(from, to, color) }
             if (value != null && shown > 0f) sweep(0f, shown, fill)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            ValueText(sensor, value, if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineSmall)
+            ValueText(sensor, value, if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineSmall, gauge = gauge)
             Text(
                 "${sensor.number(gauge.min)} – ${sensor.number(gauge.max)}",
                 style = MaterialTheme.typography.labelSmall,
@@ -105,8 +106,7 @@ fun DialGauge(sensor: Sensor, value: Float?, large: Boolean, modifier: Modifier 
 }
 
 @Composable
-fun BarGauge(sensor: Sensor, value: Float?, modifier: Modifier = Modifier) {
-    val gauge = remember(sensor) { sensor.gauge }
+fun BarGauge(sensor: Sensor, value: Float?, modifier: Modifier = Modifier, gauge: Gauge = remember(sensor) { sensor.gauge }) {
     val c = DkTheme.colors
     val shown by animateFloatAsState(value?.let(gauge::fraction) ?: gauge.fraction(gauge.origin), tween(DkMotion.FAST))
     val fill = (value?.let(gauge::level) ?: Level.Normal).color()
@@ -120,6 +120,7 @@ fun BarGauge(sensor: Sensor, value: Float?, modifier: Modifier = Modifier) {
                 radius,
             )
             span(0f, 1f, c.surfaceSunk)
+            gauge.usual?.let { span(gauge.fraction(it.start), gauge.fraction(it.endInclusive), c.accentSoft) }
             zones(gauge, c.warnSoft, c.dangerSoft) { from, to, color -> span(from, to, color) }
             val origin = gauge.fraction(gauge.origin)
             if (value != null) span(origin, shown, fill)
@@ -133,6 +134,25 @@ fun BarGauge(sensor: Sensor, value: Float?, modifier: Modifier = Modifier) {
             Text(sensor.number(gauge.max), Modifier.align(Alignment.CenterEnd), style = MaterialTheme.typography.labelSmall, color = c.textFaint)
         }
     }
+}
+
+/** The car's usual band and, past it, which way the reading left it: what the app learned, said in a line. */
+@Composable
+fun UsualText(sensor: Sensor, gauge: Gauge, value: Float?) {
+    val usual = gauge.usual ?: return
+    val unusual = value?.let(gauge::unusual)
+    val range = "${sensor.number(usual.start)}–${sensor.number(usual.endInclusive)} ${sensor.shownUnit}".trim()
+    Text(
+        when (unusual) {
+            Unusual.High -> stringResource(R.string.higher_than_usual, range)
+            Unusual.Low -> stringResource(R.string.lower_than_usual, range)
+            null -> stringResource(R.string.usual_range, range)
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = if (unusual != null) DkTheme.colors.warn else DkTheme.colors.textFaint,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 private val Gauge.origin get() = if (kind == GaugeKind.Center) 0f else min
