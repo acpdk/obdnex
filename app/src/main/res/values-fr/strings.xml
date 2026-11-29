@@ -190,6 +190,21 @@
     <string name="clear_codes_title">Effacer les codes défaut ?</string>
     <string name="clear_codes_warning">Cela éteint le voyant moteur et efface les codes et les données figées. Les moniteurs de préparation repartent de zéro : le véhicule peut donc ne pas passer le contrôle technique tant qu\'il n\'a pas roulé un moment. Si le défaut est toujours là, le code reviendra.</string>
     <string name="clear_codes_understood">J\'ai noté les codes et je comprends que les moniteurs seront réinitialisés</string>
+    <string name="clear_done_title">Codes effacés</string>
+    <string name="clear_done_text">Le véhicule a confirmé l’effacement.</string>
+    <string name="clear_partial_title">Tout n’a pas été effacé</string>
+    <string name="clear_partial_text">Certains codes sont toujours là. Voir le détail ci-dessous.</string>
+    <string name="clear_failed_title">Codes non effacés</string>
+    <string name="clear_failed_text">Le véhicule n’a pas accepté l’effacement. Voir le détail ci-dessous.</string>
+    <string name="clear_obd">Moteur (OBD)</string>
+    <string name="clear_silent">Aucune réponse à la demande d’effacement.</string>
+    <string name="clear_reason_conditions">Refusé pour l’instant. Coupez le moteur, laissez le contact mis et réessayez.</string>
+    <string name="clear_reason_tool">Ce module n’accepte l’effacement qu’avec un outil de concessionnaire.</string>
+    <string name="clear_reason_unsupported">Ce module ne permet pas d’effacer les codes de cette façon.</string>
+    <string name="clear_reason_pending">Le module n’a pas confirmé à temps. Relancez un diagnostic pour vérifier.</string>
+    <string name="clear_reason_other">Refusé (code 0x%1$02X).</string>
+    <string name="clear_codes_back">Certains codes sont revenus aussitôt : le défaut est toujours présent. Réparez-le avant d’effacer à nouveau.</string>
+    <string name="clear_codes_permanent">Les codes permanents ne s’effacent pas avec un outil. Ils disparaissent d’eux-mêmes après quelques trajets une fois le défaut réparé.</string>
 
     <string name="no_freeze_frame">Aucune donnée figée enregistrée.</string>
     <string name="freeze_frame_for">Enregistré avec</string>

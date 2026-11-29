@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 enum class ModuleRole { Engine, Transmission, Other }
 
 @Serializable
-data class Module(val id: String, val role: ModuleRole)
+data class Module(val id: String, val role: ModuleRole, val request: String? = null)
 
 fun module(id: String) = Module(
     id,

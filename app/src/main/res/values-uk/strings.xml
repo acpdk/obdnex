@@ -192,6 +192,21 @@
     <string name="clear_codes_title">Скинути коди помилок?</string>
     <string name="clear_codes_warning">Лампа Check Engine згасне, а коди та стоп-кадри буде стерто. Монітори готовності почнуть роботу спочатку, тож авто може не пройти техогляд, доки не проїде деякий час. Якщо несправність лишилася, код з’явиться знову.</string>
     <string name="clear_codes_understood">Я записав(-ла) коди й розумію, що монітори буде скинуто</string>
+    <string name="clear_done_title">Коди стерто</string>
+    <string name="clear_done_text">Автомобіль підтвердив стирання.</string>
+    <string name="clear_partial_title">Стерто не все</string>
+    <string name="clear_partial_text">Деякі коди залишилися. Подробиці нижче.</string>
+    <string name="clear_failed_title">Коди не стерто</string>
+    <string name="clear_failed_text">Автомобіль не прийняв стирання. Подробиці нижче.</string>
+    <string name="clear_obd">Двигун (OBD)</string>
+    <string name="clear_silent">Немає відповіді на запит стирання.</string>
+    <string name="clear_reason_conditions">Зараз відхилено. Заглушіть двигун, залиште запалювання ввімкненим і спробуйте ще раз.</string>
+    <string name="clear_reason_tool">Цей блок дозволяє стирати коди лише дилерським сканером.</string>
+    <string name="clear_reason_unsupported">Цей блок не підтримує стирання кодів у такий спосіб.</string>
+    <string name="clear_reason_pending">Блок не підтвердив вчасно. Проскануйте ще раз, щоб перевірити.</string>
+    <string name="clear_reason_other">Відхилено (код 0x%1$02X).</string>
+    <string name="clear_codes_back">Деякі коди одразу повернулися, тож несправність залишилася. Усуньте її, перш ніж стирати знову.</string>
+    <string name="clear_codes_permanent">Постійні коди не можна стерти сканером. Вони зникають самі після кількох поїздок, коли несправність усунено.</string>
 
     <string name="no_freeze_frame">Стоп-кадр не збережено.</string>
     <string name="freeze_frame_for">Збережено разом із</string>

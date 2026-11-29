@@ -188,6 +188,21 @@
     <string name="clear_codes_title">Fehlercodes löschen?</string>
     <string name="clear_codes_warning">Dadurch geht die Motorkontrollleuchte aus und die Codes und Freeze Frames werden gelöscht. Die Readiness-Monitore beginnen von vorn, deshalb besteht das Fahrzeug die Hauptuntersuchung möglicherweise erst, nachdem es eine Weile gefahren wurde. Ist der Fehler noch da, kommt der Code wieder.</string>
     <string name="clear_codes_understood">Ich habe die Codes notiert und verstehe, dass die Monitore zurückgesetzt werden</string>
+    <string name="clear_done_title">Codes gelöscht</string>
+    <string name="clear_done_text">Das Fahrzeug hat das Löschen bestätigt.</string>
+    <string name="clear_partial_title">Nicht alles wurde gelöscht</string>
+    <string name="clear_partial_text">Einige Codes sind noch vorhanden. Details siehe unten.</string>
+    <string name="clear_failed_title">Codes nicht gelöscht</string>
+    <string name="clear_failed_text">Das Fahrzeug hat das Löschen nicht angenommen. Details siehe unten.</string>
+    <string name="clear_obd">Motor (OBD)</string>
+    <string name="clear_silent">Keine Antwort auf die Löschanfrage.</string>
+    <string name="clear_reason_conditions">Gerade abgelehnt. Motor ausschalten, Zündung eingeschaltet lassen und erneut versuchen.</string>
+    <string name="clear_reason_tool">Dieses Steuergerät lässt seine Codes nur mit einem Werkstatttester löschen.</string>
+    <string name="clear_reason_unsupported">Dieses Steuergerät unterstützt das Löschen auf diese Weise nicht.</string>
+    <string name="clear_reason_pending">Das Steuergerät hat nicht rechtzeitig bestätigt. Zum Prüfen erneut scannen.</string>
+    <string name="clear_reason_other">Abgelehnt (Code 0x%1$02X).</string>
+    <string name="clear_codes_back">Einige Codes sind sofort wiedergekommen, der Fehler besteht also noch. Beheben Sie ihn, bevor Sie erneut löschen.</string>
+    <string name="clear_codes_permanent">Permanente Codes lassen sich mit keinem Tester löschen. Sie verschwinden nach der Reparatur von selbst nach einigen Fahrten.</string>
 
     <string name="no_freeze_frame">Kein Freeze Frame gespeichert.</string>
     <string name="freeze_frame_for">Gespeichert bei</string>
