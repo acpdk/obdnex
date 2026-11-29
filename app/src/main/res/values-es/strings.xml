@@ -20,14 +20,14 @@
     <string name="profile">Perfil</string>
     <string name="profiles">Perfiles</string>
     <string name="no_profile">Sin perfil</string>
-    <string name="no_profile_summary">Los análisis se guardan en Análisis sin guardar. Puedes moverlos a un perfil más tarde.</string>
+    <string name="no_profile_summary">Los análisis quedan en Análisis sin guardar. Puedes moverlos a un perfil más tarde.</string>
     <string name="profiles_hint">Cada análisis se guarda en el perfil seleccionado. Cuando se conecta un vehículo, se selecciona solo el perfil con su VIN.</string>
     <string name="add_profile">Añadir perfil</string>
     <string name="edit_profile">Editar perfil</string>
     <string name="profile_name">Nombre del perfil</string>
     <string name="model">Modelo</string>
     <string name="engine">Motor</string>
-    <string name="vin_hint">Deja el VIN vacío y se rellena la primera vez que este vehículo se conecte.</string>
+    <string name="vin_hint">Deja el VIN vacío y se rellenará la primera vez que este vehículo se conecte.</string>
     <string name="delete_profile">Eliminar perfil</string>
     <string name="delete_profile_warning">Esto elimina el perfil y todos los análisis guardados en él. No se puede deshacer.</string>
 
@@ -96,7 +96,7 @@
     <string name="charts_hint">Último minuto. Mantén pulsado un gráfico para moverlo.</string>
     <string name="charts_paused_hint">En pausa. Desliza hacia un lado para mirar atrás.</string>
     <string name="choose_sensors">Elegir sensores</string>
-    <string name="sensor_search_placeholder">rpm, refrigerante, corrección, °C…</string>
+    <string name="sensor_search_placeholder">rpm, coolant, trim, °C…</string>
     <string name="no_sensors_found">Ningún sensor coincide. Prueba con otra palabra.</string>
     <string name="templates">Plantillas</string>
     <string name="templates_hint">Una plantilla es un conjunto de sensores y tamaños de tarjeta. Los sensores que este vehículo no informa se omiten.</string>
@@ -135,15 +135,15 @@
     <string name="recording">Grabación</string>
     <string name="recording_since">Grabando · %1$s</string>
     <string name="recording_hint">Sigue grabando con la pantalla apagada o con otra app abierta. Párala para guardarla en el historial.</string>
-    <string name="recording_notification">Grabando datos en tiempo real</string>
+    <string name="recording_notification">Grabando datos en vivo</string>
     <string name="recording_notification_text">Toca para abrir la app.</string>
     <string name="recording_saved">Grabación guardada en el historial</string>
     <string name="recording_failed">No se pudo guardar la grabación.</string>
-    <string name="view_charts">Ver gráficas</string>
+    <string name="view_charts">Ver gráficos</string>
     <string name="recording_window">%1$s – %2$s de %3$s</string>
     <string name="show_all">Ver todo</string>
     <string name="recording_at">En %1$s</string>
-    <string name="recording_hint_charts">Toca o desliza sobre una gráfica para leer los valores. Pellizca para hacer zoom y arrastra la barra para moverte.</string>
+    <string name="recording_hint_charts">Toca o desliza sobre un gráfico para leer los valores. Pellizca para hacer zoom y arrastra la barra para moverte.</string>
     <string name="recording_stats">Mín. %1$s · Media %2$s · Máx. %3$s</string>
     <string name="recording_empty_title">No se grabó nada</string>
     <string name="recording_empty">No llegaron lecturas mientras se grababa.</string>
@@ -183,7 +183,7 @@
     <string name="trouble_code">Código de avería</string>
     <string name="code_not_in_catalog">Este código no está en el catálogo sin conexión.</string>
     <string name="code_lookup_label">Código o palabras</string>
-    <string name="code_lookup_hint">Busca por código o por palabras, como P0301 o fallo de encendido.</string>
+    <string name="code_lookup_hint">Busca por código o por palabras en inglés, como P0301 o misfire.</string>
     <string name="no_codes_found">No se encontró ningún código.</string>
 
     <string name="clear_codes">Borrar códigos de avería</string>
@@ -350,7 +350,7 @@
     <string name="analyses">Análisis</string>
     <string name="no_history_title">Aún no hay análisis</string>
     <string name="results">Resultados</string>
-    <string name="code_lookup_placeholder">P0301 o fallo de encendido</string>
+    <string name="code_lookup_placeholder">P0301 o misfire</string>
     <string name="code_lookup_empty_title">Busca cualquier código de avería</string>
     <string name="no_codes_found_hint">Prueba con otro código o con menos palabras.</string>
     <string name="code_not_in_catalog_hint">Puede ser específico del fabricante. Un concesionario o un mecánico puede consultarlo.</string>
@@ -394,7 +394,7 @@
     <string name="change_profiles">Perfiles de vehículo opcionales con historial, comparación de escaneos y copias de seguridad.</string>
     <string name="change_units">Unidades a tu elección (°C o °F, km o millas, kPa, bar o psi, L/100 km, km/L o mpg) y 17 idiomas.</string>
     <string name="change_adapters">Adaptadores ELM327 por Bluetooth, Bluetooth LE, Wi-Fi y USB.</string>
-    <string name="change_sharing">Compartir de forma anónima, opcional, que muestra qué suele arreglar cada avería.</string>
+    <string name="change_sharing">Uso compartido anónimo y opcional que muestra qué suele arreglar cada avería.</string>
     <string name="maker">De parte del autor</string>
     <string name="maker_hint">ObdNex está hecha por acpdk, tecnología aplicada a los coches. Sin anuncios, sin pagos, sin cuenta.</string>
     <string name="website">Sitio web</string>
@@ -512,7 +512,7 @@
     <string name="finding_loaded_low">Solo %1$.1f V con luces y ventilador encendidos. El alternador no da abasto.</string>
     <string name="finding_misfire_none">No se contó ningún fallo de encendido durante la conducción.</string>
     <string name="finding_misfire_cylinder">El cilindro %1$.0f falló %2$.0f veces.</string>
-    <string name="finding_misfire_not_reported">Este vehículo no informa de los fallos de encendido por cilindro. Revisa mejor los códigos de avería guardados.</string>
+    <string name="finding_misfire_not_reported">Este vehículo no informa de los fallos de encendido por cilindro. En su lugar, revisa los códigos de avería guardados.</string>
     <string name="improve">Ayuda a mejorar el diagnóstico</string>
     <string name="improve_hint">Las reparaciones que comparten otros conductores son lo que hace funcionar \"Qué suele arreglarlo\". Todo en la app funciona igual en ambos casos.</string>
     <string name="share_anonymous">Compartir datos anónimos</string>

@@ -97,7 +97,7 @@
     <string name="charts_hint">Последняя минута. Удерживайте график, чтобы переместить его.</string>
     <string name="charts_paused_hint">Пауза. Проведите вбок, чтобы посмотреть назад.</string>
     <string name="choose_sensors">Выбрать датчики</string>
-    <string name="sensor_search_placeholder">rpm, охлаждающая жидкость, коррекция, °C…</string>
+    <string name="sensor_search_placeholder">rpm, coolant, trim, °C…</string>
     <string name="no_sensors_found">Подходящих датчиков нет. Попробуйте другое слово.</string>
     <string name="templates">Шаблоны</string>
     <string name="templates_hint">Шаблон — это набор датчиков и размеров карточек. Датчики, которых нет в этом автомобиле, пропускаются.</string>
@@ -136,7 +136,7 @@
     <string name="stop_recording">Стоп</string>
     <string name="recording">Запись</string>
     <string name="recording_since">Запись · %1$s</string>
-    <string name="recording_hint">Продолжается при выключенном экране или в другом приложении. Остановите, чтобы сохранить в истории.</string>
+    <string name="recording_hint">Запись продолжается при выключенном экране или в другом приложении. Остановите её, чтобы сохранить в истории.</string>
     <string name="recording_notification">Запись данных в реальном времени</string>
     <string name="recording_notification_text">Нажмите, чтобы открыть приложение.</string>
     <string name="recording_saved">Запись сохранена в истории</string>
@@ -185,7 +185,7 @@
     <string name="trouble_code">Код ошибки</string>
     <string name="code_not_in_catalog">Этого кода нет в офлайн-каталоге.</string>
     <string name="code_lookup_label">Код или слова</string>
-    <string name="code_lookup_hint">Ищите по коду или по словам, например P0301 или пропуски зажигания.</string>
+    <string name="code_lookup_hint">Ищите по коду или по английским словам, например P0301 или misfire.</string>
     <string name="no_codes_found">Коды не найдены.</string>
 
     <string name="clear_codes">Сбросить коды ошибок</string>
@@ -352,7 +352,7 @@
     <string name="analyses">Анализы</string>
     <string name="no_history_title">Анализов пока нет</string>
     <string name="results">Результаты</string>
-    <string name="code_lookup_placeholder">P0301 или пропуски зажигания</string>
+    <string name="code_lookup_placeholder">P0301 или misfire</string>
     <string name="code_lookup_empty_title">Найдите любой код ошибки</string>
     <string name="no_codes_found_hint">Попробуйте другой код или меньше слов.</string>
     <string name="code_not_in_catalog_hint">Возможно, он специфичен для производителя. Его можно уточнить у дилера или механика.</string>
@@ -398,12 +398,12 @@
     <string name="change_adapters">Адаптеры ELM327 по Bluetooth, Bluetooth LE, Wi-Fi и USB.</string>
     <string name="change_sharing">Необязательная анонимная отправка данных, которая показывает, что обычно помогает при каждой неисправности.</string>
     <string name="maker">От автора</string>
-    <string name="maker_hint">ObdNex создан acpdk — технологиями для автомобилей. Без рекламы, без платежей, без аккаунта.</string>
+    <string name="maker_hint">ObdNex создаёт acpdk — технологии для автомобилей. Без рекламы, без платежей, без аккаунта.</string>
     <string name="website">Сайт</string>
     <string name="supporters">Поддержавшие</string>
     <string name="supporters_row">Люди, благодаря которым эти приложения бесплатны</string>
     <string name="supporters_title">Бесплатно, без подвоха</string>
-    <string name="supporters_intro">Все приложения, которые я создаю и публикую, полностью бесплатны: без рекламы, без платежей, без аккаунта и без продажи данных. Если ObdNex вам помогает, поддержите её на Patreon, и ваше имя появится здесь в каждом обновлении.</string>
+    <string name="supporters_intro">Все приложения, которые я создаю и публикую, полностью бесплатны: без рекламы, без платежей, без аккаунта и без продажи данных. Если ObdNex вам помогает, поддержите его на Patreon, и ваше имя появится здесь в каждом обновлении.</string>
     <string name="support_patreon">Поддержать на Patreon</string>
     <string name="thanks_to">Спасибо</string>
     <string name="supporters_empty">Пока имён нет. Ваше может стать первым.</string>
@@ -439,7 +439,7 @@
     <string name="while_driving">В движении</string>
     <string name="parked">На стоянке</string>
     <string name="test_fuel_trim">Топливная смесь</string>
-    <string name="test_fuel_trim_summary">Сравнивает топливную коррекцию на холостом ходу и на 2 500 rpm, чтобы найти подсос воздуха или проблемы с топливом.</string>
+    <string name="test_fuel_trim_summary">Сравнивает топливную коррекцию на холостом ходу и на 2 500 об/мин, чтобы найти подсос воздуха или проблемы с топливом.</string>
     <string name="test_oxygen">Лямбда-зонды и катализатор</string>
     <string name="test_oxygen_summary">Проверяет, что передний датчик переключается, а задний держится ровно.</string>
     <string name="test_thermostat">Термостат</string>
@@ -473,19 +473,19 @@
     <string name="badge_fault">Неисправно</string>
     <string name="prompt_warm_up">Прогрейте двигатель. Постойте на холостом ходу или аккуратно поезжайте, пока он не достигнет рабочей температуры.</string>
     <string name="prompt_idle">Оставьте двигатель работать на холостом ходу, автомобиль стоит на месте.</string>
-    <string name="prompt_hold_2500">Держите двигатель на примерно 2 500 rpm, автомобиль стоит на месте.</string>
+    <string name="prompt_hold_2500">Автомобиль стоит на месте: держите обороты двигателя около 2 500 об/мин.</string>
     <string name="prompt_drive_steady">Двигайтесь со скоростью %1$s или больше в течение трёх минут.</string>
-    <string name="prompt_full_throttle">На пустой безопасной дороге, на второй или третьей передаче, нажмите педаль газа до упора с 2 000 до 4 500 rpm, затем отпустите.</string>
+    <string name="prompt_full_throttle">На пустой безопасной дороге, на второй или третьей передаче, нажмите педаль газа до упора с 2 000 до 4 500 об/мин, затем отпустите.</string>
     <string name="prompt_engine_off">Включите зажигание, не запуская двигатель.</string>
     <string name="prompt_start_engine">Теперь запустите двигатель.</string>
     <string name="prompt_loads_on">Включите фары, обогрев заднего стекла и вентилятор на полную мощность, затем нажмите «Продолжить».</string>
     <string name="prompt_drive_normally">Ведите автомобиль как обычно в течение пяти минут.</string>
     <string name="finding_not_measured">Автомобиль передал недостаточно данных для оценки этого теста. Повторите при прогретом двигателе.</string>
     <string name="finding_engine_not_warm">Двигатель не достиг рабочей температуры, поэтому результаты менее надёжны.</string>
-    <string name="finding_trims_normal">Ряд %1$.0f: смесь в норме (%2$+.0f %% на холостом ходу, %3$+.0f %% на 2 500 rpm).</string>
-    <string name="finding_vacuum_leak">Ряд %1$.0f: бедная смесь на холостом ходу (%2$+.0f %%), но меньше на 2 500 rpm (%3$+.0f %%). Это указывает на подсос воздуха после датчика расхода воздуха, например в вакуумном шланге или прокладке впускного коллектора.</string>
-    <string name="finding_runs_lean">Ряд %1$.0f: бедная смесь на холостом ходу и на 2 500 rpm (%2$+.0f %%, %3$+.0f %%). Проверьте давление топлива, топливный фильтр и датчик расхода воздуха.</string>
-    <string name="finding_runs_rich">Ряд %1$.0f: богатая смесь (%2$+.0f %% на холостом ходу, %3$+.0f %% на 2 500 rpm). Ищите подтекающую форсунку, высокое давление топлива или неисправный лямбда-зонд.</string>
+    <string name="finding_trims_normal">Ряд %1$.0f: смесь в норме (%2$+.0f %% на холостом ходу, %3$+.0f %% на 2 500 об/мин).</string>
+    <string name="finding_vacuum_leak">Ряд %1$.0f: бедная смесь на холостом ходу (%2$+.0f %%), но меньше на 2 500 об/мин (%3$+.0f %%). Это указывает на подсос воздуха после датчика расхода воздуха, например в вакуумном шланге или прокладке впускного коллектора.</string>
+    <string name="finding_runs_lean">Ряд %1$.0f: бедная смесь на холостом ходу и на 2 500 об/мин (%2$+.0f %%, %3$+.0f %%). Проверьте давление топлива, топливный фильтр и датчик расхода воздуха.</string>
+    <string name="finding_runs_rich">Ряд %1$.0f: богатая смесь (%2$+.0f %% на холостом ходу, %3$+.0f %% на 2 500 об/мин). Ищите подтекающую форсунку, высокое давление топлива или неисправный лямбда-зонд.</string>
     <string name="finding_front_sensor_ok">Передний лямбда-зонд переключается нормально, %1$.1f раза за 10 с.</string>
     <string name="finding_front_sensor_slow">Передний лямбда-зонд переключается медленно, %1$.1f раза за 10 с. Возможно, он стареет.</string>
     <string name="finding_front_sensor_dead">Передний лямбда-зонд почти не переключается, %1$.1f раза за 10 с. Возможно, он неисправен.</string>
@@ -513,8 +513,8 @@
     <string name="finding_loaded_ok">С включёнными фарами и вентилятором: %1$.1f V.</string>
     <string name="finding_loaded_low">Всего %1$.1f V с включёнными фарами и вентилятором. Генератор не справляется.</string>
     <string name="finding_misfire_none">За время поездки пропусков зажигания не зафиксировано.</string>
-    <string name="finding_misfire_cylinder">Цилиндр %1$.0f дал пропуски %2$.0f раз.</string>
-    <string name="finding_misfire_not_reported">Этот автомобиль не сообщает о пропусках по цилиндрам. Лучше проверьте сохранённые коды ошибок.</string>
+    <string name="finding_misfire_cylinder">В цилиндре %1$.0f зафиксировано пропусков: %2$.0f.</string>
+    <string name="finding_misfire_not_reported">Этот автомобиль не сообщает о пропусках по цилиндрам. Проверьте вместо этого сохранённые коды ошибок.</string>
     <string name="improve">Помогите улучшить диагностику</string>
     <string name="improve_hint">Функция «Что обычно помогает» работает благодаря ремонтам, которыми делятся другие водители. Всё в приложении работает одинаково в любом случае.</string>
     <string name="share_anonymous">Отправлять анонимные данные</string>
@@ -525,7 +525,7 @@
     <string name="what_is_sent">Что отправляется</string>
     <string name="sent_vehicle">Марка, модель, год и объём двигателя из вашего профиля, а также топливо, о котором сообщает автомобиль</string>
     <string name="sent_types">Когда вы выбираете марку и модель в профиле с VIN, который приложение не смогло распознать: первые 8 символов VIN, описывающие тип автомобиля, а не сам автомобиль, чтобы приложение могло распознавать этот тип для всех</string>
-    <string name="sent_results">Коды неисправностей, готовность, результаты ездовых тестов и показания датчиков, каждый с новым случайным идентификатором, а также версия приложения и тип адаптера</string>
+    <string name="sent_results">Коды ошибок, готовность, результаты дорожных тестов и показания датчиков, каждый с новым случайным идентификатором, а также версия приложения и тип адаптера</string>
     <string name="never_sent">Никогда не отправляется: полный VIN, названия профилей, местоположение, даты и всё, что связывает один отчёт с другим.</string>
     <string name="waiting_to_send">Ожидает отправки</string>
     <string name="last_sent">Последняя отправленная партия</string>

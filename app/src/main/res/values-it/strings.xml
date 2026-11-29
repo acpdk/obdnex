@@ -15,7 +15,7 @@
     <string name="settings">Impostazioni</string>
     <string name="search">Cerca</string>
     <string name="choose">Scegli</string>
-    <string name="use_custom">Usa “%1$s”</string>
+    <string name="use_custom">Usa «%1$s»</string>
     <string name="profile">Profilo</string>
     <string name="profiles">Profili</string>
     <string name="no_profile">Nessun profilo</string>
@@ -91,7 +91,7 @@
     <string name="charts_hint">Ultimo minuto. Tieni premuto un grafico per spostarlo.</string>
     <string name="charts_paused_hint">In pausa. Trascina di lato per tornare indietro.</string>
     <string name="choose_sensors">Scegli i sensori</string>
-    <string name="sensor_search_placeholder">giri, liquido, correzione, °C…</string>
+    <string name="sensor_search_placeholder">rpm, coolant, trim, °C…</string>
     <string name="no_sensors_found">Nessun sensore corrisponde. Prova un\'altra parola.</string>
     <string name="templates">Modelli</string>
     <string name="templates_hint">Un modello è un insieme di sensori e di dimensioni delle schede. I sensori che questo veicolo non riporta vengono saltati.</string>
@@ -129,7 +129,7 @@
     <string name="stop_recording">Ferma</string>
     <string name="recording">Registrazione</string>
     <string name="recording_since">Registrazione · %1$s</string>
-    <string name="recording_hint">Continua a schermo spento o con un\'altra app aperta. Fermala per salvarla nella cronologia.</string>
+    <string name="recording_hint">La registrazione continua a schermo spento o con un\'altra app aperta. Fermala per salvarla nella cronologia.</string>
     <string name="recording_notification">Registrazione dei dati in tempo reale</string>
     <string name="recording_notification_text">Tocca per aprire l\'app.</string>
     <string name="recording_saved">Registrazione salvata nella cronologia</string>
@@ -175,7 +175,7 @@
     <string name="trouble_code">Codice di errore</string>
     <string name="code_not_in_catalog">Questo codice non è nel catalogo offline.</string>
     <string name="code_lookup_label">Codice o parole</string>
-    <string name="code_lookup_hint">Cerca per codice o per parole, come P0301 o accensione irregolare.</string>
+    <string name="code_lookup_hint">Cerca per codice o per parole in inglese, come P0301 o misfire.</string>
     <string name="no_codes_found">Nessun codice trovato.</string>
     <string name="clear_codes">Cancella i codici di errore</string>
     <string name="clear_codes_title">Cancellare i codici di errore?</string>
@@ -332,7 +332,7 @@
     <string name="analyses">Analisi</string>
     <string name="no_history_title">Ancora nessuna analisi</string>
     <string name="results">Risultati</string>
-    <string name="code_lookup_placeholder">P0301 o accensione irregolare</string>
+    <string name="code_lookup_placeholder">P0301 o misfire</string>
     <string name="code_lookup_empty_title">Cerca qualsiasi codice di errore</string>
     <string name="no_codes_found_hint">Prova un altro codice o meno parole.</string>
     <string name="code_not_in_catalog_hint">Potrebbe essere specifico del costruttore. Un concessionario o un meccanico può cercarlo.</string>
@@ -419,7 +419,7 @@
     <string name="while_driving">In marcia</string>
     <string name="parked">Fermo</string>
     <string name="test_fuel_trim">Miscela</string>
-    <string name="test_fuel_trim_summary">Confronta le correzioni della miscela al minimo e a 2.500 rpm per trovare perdite d\'aria o problemi di alimentazione.</string>
+    <string name="test_fuel_trim_summary">Confronta le correzioni della miscela al minimo e a 2.500 giri/min per trovare perdite d\'aria o problemi di alimentazione.</string>
     <string name="test_oxygen">Sonde lambda e catalizzatore</string>
     <string name="test_oxygen_summary">Verifica che la sonda anteriore commuti e che quella posteriore resti stabile.</string>
     <string name="test_thermostat">Termostato</string>
@@ -438,7 +438,7 @@
     <string name="start_test">Avvia il test</string>
     <string name="continue_step">Fatto, continua</string>
     <string name="cancel_test">Interrompi il test</string>
-    <string name="reading_now">Lettura in corso</string>
+    <string name="reading_now">Valori attuali</string>
     <string name="run_again">Ripeti</string>
     <string name="done">Fatto</string>
     <string name="findings">Risultati</string>
@@ -453,19 +453,19 @@
     <string name="badge_fault">Guasto</string>
     <string name="prompt_warm_up">Lascia scaldare il motore. Tienilo al minimo o guida con calma finché non raggiunge la temperatura di esercizio.</string>
     <string name="prompt_idle">Lascia il motore al minimo con il veicolo fermo.</string>
-    <string name="prompt_hold_2500">A veicolo fermo, tieni il motore a circa 2.500 rpm.</string>
+    <string name="prompt_hold_2500">A veicolo fermo, tieni il motore a circa 2.500 giri/min.</string>
     <string name="prompt_drive_steady">Guida a %1$s o più per tre minuti.</string>
-    <string name="prompt_full_throttle">Su una strada libera e sicura, in seconda o terza marcia, premi a fondo l\'acceleratore da 2.000 a 4.500 rpm, poi rilascia.</string>
+    <string name="prompt_full_throttle">Su una strada libera e sicura, in seconda o terza marcia, premi a fondo l\'acceleratore da 2.000 a 4.500 giri/min, poi rilascia.</string>
     <string name="prompt_engine_off">Accendi il quadro senza avviare il motore.</string>
     <string name="prompt_start_engine">Avvia il motore ora.</string>
     <string name="prompt_loads_on">Accendi i fari, il lunotto termico e la ventola alla massima velocità, poi tocca continua.</string>
     <string name="prompt_drive_normally">Guida normalmente per cinque minuti.</string>
     <string name="finding_not_measured">Il veicolo non ha inviato dati sufficienti per valutare questo test. Riprova a motore caldo.</string>
     <string name="finding_engine_not_warm">Il motore non ha raggiunto la temperatura di esercizio, quindi questi risultati sono meno affidabili.</string>
-    <string name="finding_trims_normal">Bancata %1$.0f: la miscela è normale (%2$+.0f %% al minimo, %3$+.0f %% a 2.500 rpm).</string>
-    <string name="finding_vacuum_leak">Bancata %1$.0f: magra al minimo (%2$+.0f %%) ma meno a 2.500 rpm (%3$+.0f %%). Indica una perdita d\'aria dopo il debimetro, come un tubo del vuoto o una guarnizione del collettore di aspirazione.</string>
-    <string name="finding_runs_lean">Bancata %1$.0f: magra al minimo e a 2.500 rpm (%2$+.0f %%, %3$+.0f %%). Controlla la pressione del carburante, il filtro del carburante e il debimetro.</string>
-    <string name="finding_runs_rich">Bancata %1$.0f: ricca (%2$+.0f %% al minimo, %3$+.0f %% a 2.500 rpm). Cerca un iniettore che perde, una pressione del carburante alta o una sonda lambda difettosa.</string>
+    <string name="finding_trims_normal">Bancata %1$.0f: la miscela è normale (%2$+.0f %% al minimo, %3$+.0f %% a 2.500 giri/min).</string>
+    <string name="finding_vacuum_leak">Bancata %1$.0f: magra al minimo (%2$+.0f %%) ma meno a 2.500 giri/min (%3$+.0f %%). Indica una perdita d\'aria dopo il debimetro, come un tubo del vuoto o una guarnizione del collettore di aspirazione.</string>
+    <string name="finding_runs_lean">Bancata %1$.0f: magra al minimo e a 2.500 giri/min (%2$+.0f %%, %3$+.0f %%). Controlla la pressione del carburante, il filtro del carburante e il debimetro.</string>
+    <string name="finding_runs_rich">Bancata %1$.0f: ricca (%2$+.0f %% al minimo, %3$+.0f %% a 2.500 giri/min). Cerca un iniettore che perde, una pressione del carburante alta o una sonda lambda difettosa.</string>
     <string name="finding_front_sensor_ok">La sonda lambda anteriore commuta normalmente, %1$.1f volte ogni 10 s.</string>
     <string name="finding_front_sensor_slow">La sonda lambda anteriore commuta lentamente, %1$.1f volte ogni 10 s. Potrebbe essere invecchiata.</string>
     <string name="finding_front_sensor_dead">La sonda lambda anteriore commuta appena, %1$.1f volte ogni 10 s. Potrebbe essere guasta.</string>
@@ -505,7 +505,7 @@
     <string name="what_is_sent">Cosa viene inviato</string>
     <string name="sent_vehicle">Marca, modello, anno e cilindrata dal tuo profilo, e il carburante riportato dal veicolo</string>
     <string name="sent_types">Quando scegli marca e modello di un profilo con un VIN che l\'app non ha saputo riconoscere: i primi 8 caratteri del VIN, che descrivono il tipo di auto e non l\'auto in sé, così l\'app può riconoscere quel tipo per tutti</string>
-    <string name="sent_results">Codici di guasto, prontezza, risultati dei test di guida e letture dei sensori, ciascuno con un nuovo identificativo casuale, più la versione dell\'app e il tipo di adattatore</string>
+    <string name="sent_results">Codici di errore, prontezza, risultati dei prove su strada e letture dei sensori, ciascuno con un nuovo identificativo casuale, più la versione dell\'app e il tipo di adattatore</string>
     <string name="never_sent">Mai inviati: il VIN completo, i nomi dei profili, la posizione, le date o qualsiasi cosa colleghi un rapporto a un altro.</string>
     <string name="waiting_to_send">In attesa di invio</string>
     <string name="last_sent">Ultimo invio</string>
