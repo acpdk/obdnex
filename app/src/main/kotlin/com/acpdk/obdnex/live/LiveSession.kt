@@ -127,7 +127,7 @@ class LiveSession(
                 when (state) {
                     is ConnectionState.Connected -> if (viewers > 0) load()
                     ConnectionState.Connecting -> Unit
-                    else -> reset()
+                    else -> reset(lost = state != ConnectionState.Idle)
                 }
             }
         }
@@ -193,14 +193,14 @@ class LiveSession(
     }
 
     /** The car went away: a running recording is kept, and the sensors are read again on the next connection. */
-    private fun reset() {
+    private fun reset(lost: Boolean) {
         loading?.cancel()
         loading = null
         if (recorder.capture.value != null) recorder.stop()
         latest.clear()
         counted.clear()
         scope.launch { teach() }
-        _state.update { it.copy(available = null, derived = emptyMap(), commands = emptyList(), failed = false) }
+        _state.update { it.copy(available = null, derived = emptyMap(), commands = emptyList(), failed = lost && viewers > 0) }
     }
 
     private fun refresh() {
