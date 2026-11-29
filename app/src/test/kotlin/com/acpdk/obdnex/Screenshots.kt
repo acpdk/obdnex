@@ -207,7 +207,7 @@ class Screenshots {
     private fun Live(view: LiveView, template: BuiltIn = BuiltIn.Standard) {
         val state = remember { liveState(template) }
         PageScaffold(stringResource(com.acpdk.obdnex.R.string.live_data), {}) {
-            LiveGrid(state, view, {}, null, {}, {}) { _, _ -> }
+            LiveGrid(state, view, {}, null, {}, {}, onMove = { _, _ -> })
         }
     }
 
