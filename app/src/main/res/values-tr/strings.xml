@@ -503,7 +503,7 @@
     <string name="what_is_sent">Ne gönderilir</string>
     <string name="sent_vehicle">Profilindeki marka, model, yıl ve motor hacmi, ayrıca aracın bildirdiği yakıt</string>
     <string name="sent_types">Uygulamanın tanıyamadığı bir VIN\'e sahip profilin marka ve modelini seçtiğinde: VIN\'in ilk 8 karakteri; bunlar arabanın kendisini değil türünü tanımlar, böylece uygulama bu türü herkes için tanıyabilir</string>
-    <string name="sent_results">Arıza kodları, hazırlık durumu, sürüş testi sonuçları ve sensör okumaları; her biri yeni, rastgele bir kimlikle</string>
+    <string name="sent_results">Arıza kodları, hazırlık durumu, sürüş testi sonuçları ve sensör değerleri, her biri yeni bir rastgele kimlikle, ayrıca uygulama sürümü ve adaptör türü</string>
     <string name="never_sent">Asla gönderilmeyenler: tam VIN, profil adları, konum, tarihler veya bir raporu diğerine bağlayan herhangi bir şey.</string>
     <string name="waiting_to_send">Gönderilmeyi bekliyor</string>
     <string name="last_sent">Son gönderilen grup</string>
@@ -535,6 +535,9 @@
     <string name="share_preview">Son taramanın göndereceği veriler</string>
     <string name="share_preview_generic">Profilindeki marka, model ve yıl ile arıza kodları</string>
     <string name="share_withdraw">Karar senin: uygulama aynen aynı çalışır ve paylaşımı istediğin zaman Ayarlar\'dan kapatabilirsin.</string>
+    <string name="share_purposes">Teşhisi iyileştirmek, uygulamanın teşhis modellerini eğitmek ve istatistik çıkarmak için kullanılır. Asla satılmaz ve raporlar bireysel olarak paylaşılmaz.</string>
+    <string name="share_traces">Canlı kayıtları paylaş</string>
+    <string name="share_traces_hint">Başlangıçtan itibaren sayılan, en fazla 10 dakikalık standart sensör verisi. Saat ve konum yok.</string>
     <string name="share_details">Tüm ayrıntıları oku</string>
     <string name="share_accept">Anonim paylaş</string>
     <string name="not_now">Şimdi değil</string>
@@ -545,7 +548,7 @@
     <string name="add_yours">Seninkini anonim paylaş</string>
     <string name="sharing">Paylaşım</string>
     <string name="why_title">Neden</string>
-    <string name="why_text">Her tür araçta her arızayı hangi onarımın düzelttiğini öğrenmek ve bu cevapları uygulamayı kullanan herkese geri göndermek için.</string>
+    <string name="why_text">Her araç türünde her arızayı hangi onarımın giderdiğini öğrenmek, bu yanıtları uygulamayı kullanan herkese geri göndermek ve teşhis modellerini eğitip sınamak için.</string>
     <string name="details_title">Ayrıntılar</string>
     <string name="legal_basis">Hukuki dayanak</string>
     <string name="legal_basis_text">Senin onayın. İstediğin zaman geri çekebilirsin; zaten gönderilmiş raporlar kalır, çünkü hiçbir şey onları sana bağlamaz.</string>
@@ -553,9 +556,9 @@
     <string name="where_it_goes">Nereye gider</string>
     <string name="where_it_goes_text">Yalnızca uygulamanın Avrupa Birliği\'ndeki kendi sunucusuna. Hiçbir şey satılmaz veya üçüncü taraflara verilmez.</string>
     <string name="how_it_is_used">Nasıl kullanılır</string>
-    <string name="how_it_is_used_text">Yalnızca en az 10 rapordan oluşan toplamlar içinde. Bu toplamlar, asla tekil raporlar değil, yayınlanmadan önce bir yapay zekâ hizmetinin yardımıyla incelenebilir.</string>
+    <string name="how_it_is_used_text">Hizmetin içinde, istatistik ve teşhis modellerinin eğitimi için; asla satılmaz ve raporlar bireysel olarak paylaşılmaz. Uygulamaya ulaşan bilgiler yalnızca en az 10 raporluk toplamlar halinde yayınlanır ve önce bir yapay zekâ hizmeti yardımıyla incelenebilir.</string>
     <string name="how_long">Ne kadar süre</string>
-    <string name="how_long_text">Raporlar 24 ay sonra silinir.</string>
+    <string name="how_long_text">Raporlar 60 ay sonra silinir.</string>
     <string name="deleting">Silme</string>
     <string name="deleting_text">Gönderilen raporlar bir daha bulunamaz, çünkü hiçbir şey onları tanımlamaz. Paylaşımı kapatmak, bu telefonda hâlâ bekleyenleri siler.</string>
     <string name="answers_download">Cevapları indirme</string>

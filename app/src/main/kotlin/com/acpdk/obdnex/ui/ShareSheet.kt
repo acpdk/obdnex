@@ -53,6 +53,7 @@ fun ShareSheet(onDismiss: () -> Unit, onAccepted: () -> Unit = {}) {
                     )
                 }
             }
+            Text(stringResource(R.string.share_purposes), style = MaterialTheme.typography.bodySmall, color = DkTheme.colors.textMuted)
             Text(stringResource(R.string.share_withdraw), style = MaterialTheme.typography.bodySmall, color = DkTheme.colors.textMuted)
             DkButton(
                 stringResource(R.string.share_details),

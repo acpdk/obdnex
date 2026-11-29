@@ -503,7 +503,7 @@
     <string name="what_is_sent">Wat er wordt verstuurd</string>
     <string name="sent_vehicle">Merk, model, jaar en motorinhoud uit je profiel, en de brandstof die het voertuig meldt</string>
     <string name="sent_types">Als je merk en model kiest van een profiel met een VIN dat de app niet kon herkennen: de eerste 8 tekens van het VIN, die het type auto beschrijven en niet de auto zelf, zodat de app dat type voor iedereen kan herkennen</string>
-    <string name="sent_results">Foutcodes, gereedheid, resultaten van rijtests en sensormetingen, elk met een nieuw willekeurig id</string>
+    <string name="sent_results">Foutcodes, gereedheid, resultaten van rijtests en sensorwaarden, elk met een nieuwe willekeurige id, plus de appversie en het type adapter</string>
     <string name="never_sent">Nooit verstuurd: het volledige VIN, profielnamen, locatie, datums of iets wat het ene rapport aan het andere koppelt.</string>
     <string name="waiting_to_send">Wacht op verzending</string>
     <string name="last_sent">Laatste verzonden batch</string>
@@ -535,6 +535,9 @@
     <string name="share_preview">Wat je laatste scan zou versturen</string>
     <string name="share_preview_generic">Merk, model en jaar uit je profiel, en de foutcodes</string>
     <string name="share_withdraw">Jij kiest: de app werkt precies hetzelfde en je kunt delen op elk moment uitzetten in Instellingen.</string>
+    <string name="share_purposes">Gebruikt om de diagnose te verbeteren, de diagnosemodellen van de app te trainen en statistieken te maken. Nooit verkocht en nooit per rapport gedeeld.</string>
+    <string name="share_traces">Liveopnames delen</string>
+    <string name="share_traces_hint">Tot 10 minuten standaardsensoren, geteld vanaf het begin. Zonder tijdstip of locatie.</string>
     <string name="share_details">Lees alle details</string>
     <string name="share_accept">Anoniem delen</string>
     <string name="not_now">Niet nu</string>
@@ -545,7 +548,7 @@
     <string name="add_yours">Deel de jouwe anoniem</string>
     <string name="sharing">Delen</string>
     <string name="why_title">Waarom</string>
-    <string name="why_text">Om te leren welke reparatie elke fout op elk soort voertuig verhelpt, en die antwoorden terug te sturen naar iedereen die de app gebruikt.</string>
+    <string name="why_text">Om te leren welke reparatie elke storing bij elk soort voertuig verhelpt, die antwoorden terug te geven aan iedereen die de app gebruikt, en de diagnosemodellen te trainen en te testen.</string>
     <string name="details_title">De details</string>
     <string name="legal_basis">Rechtsgrond</string>
     <string name="legal_basis_text">Je toestemming. Je kunt die op elk moment intrekken; rapporten die al zijn verstuurd blijven bestaan, omdat niets ze aan jou koppelt.</string>
@@ -553,9 +556,9 @@
     <string name="where_it_goes">Waar het naartoe gaat</string>
     <string name="where_it_goes_text">Alleen naar de eigen server van de app in de Europese Unie. Er wordt niets verkocht of aan derden gegeven.</string>
     <string name="how_it_is_used">Hoe het wordt gebruikt</string>
-    <string name="how_it_is_used_text">Alleen in totalen van minstens 10 rapporten. Die totalen, nooit afzonderlijke rapporten, kunnen met hulp van een AI-dienst worden beoordeeld voordat ze worden gepubliceerd.</string>
+    <string name="how_it_is_used_text">Binnen de dienst, voor statistieken en het trainen van diagnosemodellen; nooit verkocht en nooit per rapport gedeeld. Wat de app bereikt, wordt alleen gepubliceerd in totalen van minstens 10 rapporten, die eerst met hulp van een AI-dienst kunnen worden beoordeeld.</string>
     <string name="how_long">Hoe lang</string>
-    <string name="how_long_text">Rapporten worden na 24 maanden verwijderd.</string>
+    <string name="how_long_text">Rapporten worden na 60 maanden verwijderd.</string>
     <string name="deleting">Verwijderen</string>
     <string name="deleting_text">Verstuurde rapporten zijn niet meer terug te vinden, omdat niets ze identificeert. Door delen uit te zetten wordt verwijderd wat nog op deze telefoon wacht.</string>
     <string name="answers_download">Antwoorden downloaden</string>

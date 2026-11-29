@@ -38,9 +38,56 @@ class ShareTest {
     @Test
     fun batchNeverCarriesTheVin() {
         val json = batch(listOf(caseReport(vehicle, "P0301", "ignition_coil.replace", Outcome.Fixed)))
-        assertTrue(json.startsWith("{\"schema\":1,"))
+        assertTrue(json.startsWith("{\"schema\":2,"))
         assertFalse("WVW" in json)
         assertTrue("\"outcome\":\"fixed\"" in json)
+    }
+
+    @Test
+    fun batchSaysWhoSentIt() {
+        val json = batch(listOf(caseReport(vehicle, "P0301", "ignition_coil.replace", Outcome.Fixed)), Client("0.2.0", CONSENT_VERSION, 14))
+        assertTrue(json.startsWith("{\"schema\":2,\"client\":{\"app\":\"0.2.0\",\"consent\":2,\"knowledge\":14},"))
+    }
+
+    @Test
+    fun scansSayWhereTheirReadingsCameFrom() {
+        val frame = FreezeFrame("P0301", listOf(Reading(sensor("RPM"), 2400f), Reading(sensor("LOAD_PCT"), 40f), Reading(sensor("ECT"), 88f)))
+        assertEquals("scan", scanReport(vehicle, emptyList()).source)
+        assertEquals("freeze_frame", scanReport(vehicle, emptyList(), listOf(frame)).source)
+        val seconds = listOf(0.0, 1.0)
+        val track = { id: String -> SensorTrack(sensor(id), seconds, listOf(1f, 2f)) }
+        assertEquals("live", liveReport(vehicle, LiveRecording(listOf(track("RPM"), track("LOAD_PCT"), track("ECT"))))!!.source)
+    }
+
+    @Test
+    fun onlyReadingsCarryTheAdapter() {
+        val adapter = Adapter("ble", "STN2120 v5.6.19")
+        val scan = scanReport(vehicle, emptyList()).describedBy(adapter, '6')
+        assertEquals(adapter, scan.adapter)
+        assertEquals("6", scan.protocol)
+        val unsafe = scanReport(vehicle, emptyList()).describedBy(Adapter("ble", "Juan's <car>"), 'Z')
+        assertEquals(null, unsafe.adapter?.chip)
+        assertEquals(null, unsafe.protocol)
+        val case = caseReport(vehicle, "P0301", "ignition_coil.replace", Outcome.Fixed).describedBy(adapter, '6')
+        assertEquals(null, case.adapter)
+    }
+
+    @Test
+    fun tracesAreResampledStandardSensorsWithinTheLimit() {
+        val rpm = SensorTrack(sensor("RPM"), listOf(10.0, 10.4, 12.2), listOf(800f, 820f, 900f))
+        val ect = SensorTrack(sensor("ECT"), listOf(10.0, 11.0, 12.0), listOf(80f, 81f, 82f))
+        val derived = SensorTrack(sensor("C_VE"), listOf(10.0), listOf(1f))
+        val trace = traceReport(vehicle, LiveRecording(listOf(rpm, ect, derived)))!!
+        assertEquals("trace", trace.kind)
+        assertEquals("live", trace.source)
+        val tracks = trace.body.getValue("tracks").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("RPM", "ECT"), tracks.map { it.getValue("sensor").jsonPrimitive.content })
+        assertEquals(listOf("820.0", "null", "900.0"), tracks[0].getValue("values").jsonArray.map { it.toString() })
+        val long = (0 until 2000).map { it.toDouble() }
+        val values = traceReport(vehicle, LiveRecording(listOf(SensorTrack(sensor("RPM"), long, long.map { 800f }))))!!
+            .body.getValue("tracks").jsonArray.single().jsonObject.getValue("values").jsonArray
+        assertEquals(600, values.size)
+        assertNull(traceReport(vehicle, LiveRecording(listOf(SensorTrack(sensor("RPM"), listOf(0.0), listOf(800f))))))
     }
 
     @Test

@@ -505,7 +505,7 @@
     <string name="what_is_sent">Cosa viene inviato</string>
     <string name="sent_vehicle">Marca, modello, anno e cilindrata dal tuo profilo, e il carburante riportato dal veicolo</string>
     <string name="sent_types">Quando scegli marca e modello di un profilo con un VIN che l\'app non ha saputo riconoscere: i primi 8 caratteri del VIN, che descrivono il tipo di auto e non l\'auto in sé, così l\'app può riconoscere quel tipo per tutti</string>
-    <string name="sent_results">Codici di errore, prontezza, risultati delle prove su strada e letture dei sensori, ciascuno con un nuovo id casuale</string>
+    <string name="sent_results">Codici di guasto, prontezza, risultati dei test di guida e letture dei sensori, ciascuno con un nuovo identificativo casuale, più la versione dell\'app e il tipo di adattatore</string>
     <string name="never_sent">Mai inviati: il VIN completo, i nomi dei profili, la posizione, le date o qualsiasi cosa colleghi un rapporto a un altro.</string>
     <string name="waiting_to_send">In attesa di invio</string>
     <string name="last_sent">Ultimo invio</string>
@@ -538,6 +538,9 @@
     <string name="share_preview">Cosa invierebbe la tua ultima scansione</string>
     <string name="share_preview_generic">Marca, modello e anno dal tuo profilo, e i codici di errore</string>
     <string name="share_withdraw">Sei libero di scegliere: l\'app funziona esattamente allo stesso modo e puoi disattivare la condivisione in qualsiasi momento nelle Impostazioni.</string>
+    <string name="share_purposes">Usati per migliorare la diagnosi, addestrare i modelli diagnostici dell\'app e calcolare statistiche. Mai venduti né condivisi rapporto per rapporto.</string>
+    <string name="share_traces">Condividi le registrazioni dal vivo</string>
+    <string name="share_traces_hint">Fino a 10 minuti di sensori standard, contati dall\'inizio. Senza ora del giorno né posizione.</string>
     <string name="share_details">Leggi tutti i dettagli</string>
     <string name="share_accept">Condividi in modo anonimo</string>
     <string name="not_now">Non ora</string>
@@ -548,7 +551,7 @@
     <string name="add_yours">Condividi la tua in modo anonimo</string>
     <string name="sharing">Condivisione</string>
     <string name="why_title">Perché</string>
-    <string name="why_text">Per scoprire quale riparazione risolve ogni guasto su ogni tipo di veicolo e restituire queste risposte a tutti quelli che usano l\'app.</string>
+    <string name="why_text">Per capire quale riparazione risolve ogni guasto su ogni tipo di veicolo, restituire queste risposte a tutti quelli che usano l\'app e addestrare e verificare i suoi modelli diagnostici.</string>
     <string name="details_title">I dettagli</string>
     <string name="legal_basis">Base giuridica</string>
     <string name="legal_basis_text">Il tuo consenso. Puoi revocarlo in qualsiasi momento; i rapporti già inviati restano, perché nulla li collega a te.</string>
@@ -556,9 +559,9 @@
     <string name="where_it_goes">Dove vanno</string>
     <string name="where_it_goes_text">Solo al server dell\'app stessa nell\'Unione europea. Nulla viene venduto o ceduto a terzi.</string>
     <string name="how_it_is_used">Come vengono usati</string>
-    <string name="how_it_is_used_text">Solo in totali di almeno 10 rapporti. Questi totali, mai i singoli rapporti, possono essere rivisti con l\'aiuto di un servizio di IA prima di essere pubblicati.</string>
+    <string name="how_it_is_used_text">All\'interno del servizio, per calcolare statistiche e addestrare modelli diagnostici; mai venduti né condivisi rapporto per rapporto. Ciò che arriva all\'app viene pubblicato solo in totali di almeno 10 rapporti, che possono prima essere rivisti con l\'aiuto di un servizio di IA.</string>
     <string name="how_long">Per quanto tempo</string>
-    <string name="how_long_text">I rapporti vengono eliminati dopo 24 mesi.</string>
+    <string name="how_long_text">I rapporti vengono eliminati dopo 60 mesi.</string>
     <string name="deleting">Eliminazione</string>
     <string name="deleting_text">I rapporti inviati non si possono più ritrovare, perché nulla li identifica. Disattivare la condivisione elimina ciò che è ancora in attesa su questo telefono.</string>
     <string name="answers_download">Download delle risposte</string>

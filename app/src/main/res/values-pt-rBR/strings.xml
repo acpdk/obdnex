@@ -523,7 +523,7 @@
     <string name="what_is_sent">O que é enviado</string>
     <string name="sent_vehicle">Marca, modelo, ano e cilindrada do seu perfil, e o combustível que o veículo informa</string>
     <string name="sent_types">Quando você escolhe a marca e o modelo de um perfil com um VIN que o app não conseguiu reconhecer: os 8 primeiros caracteres do VIN, que descrevem o tipo de carro e não o carro em si, para que o app possa reconhecer esse tipo para todos</string>
-    <string name="sent_results">Códigos de falha, prontidão, resultados de testes de condução e leituras de sensores, cada um com um novo id aleatório</string>
+    <string name="sent_results">Códigos de falha, prontidão, resultados de testes de condução e leituras de sensores, cada um com um novo identificador aleatório, além da versão do app e do tipo de adaptador</string>
     <string name="never_sent">Nunca é enviado: o VIN completo, nomes de perfis, localização, datas ou qualquer coisa que ligue um relatório a outro.</string>
     <string name="waiting_to_send">Aguardando envio</string>
     <string name="last_sent">Último lote enviado</string>
@@ -556,6 +556,9 @@
     <string name="share_preview">O que a sua última varredura enviaria</string>
     <string name="share_preview_generic">Marca, modelo e ano do seu perfil, e os códigos de falha</string>
     <string name="share_withdraw">A escolha é sua: o app funciona exatamente igual, e você pode desligar o compartilhamento a qualquer momento em Configurações.</string>
+    <string name="share_purposes">Usados para melhorar o diagnóstico, treinar os modelos de diagnóstico do app e gerar estatísticas. Nunca vendidos nem compartilhados relatório por relatório.</string>
+    <string name="share_traces">Compartilhar gravações ao vivo</string>
+    <string name="share_traces_hint">Até 10 minutos de sensores padrão, contados desde o início. Sem horário nem localização.</string>
     <string name="share_details">Ler todos os detalhes</string>
     <string name="share_accept">Compartilhar anonimamente</string>
     <string name="not_now">Agora não</string>
@@ -566,7 +569,7 @@
     <string name="add_yours">Compartilhe o seu anonimamente</string>
     <string name="sharing">Compartilhamento</string>
     <string name="why_title">Por quê</string>
-    <string name="why_text">Para descobrir qual reparo resolve cada falha em cada tipo de veículo e devolver essas respostas a todos que usam o app.</string>
+    <string name="why_text">Para saber qual reparo resolve cada falha em cada tipo de veículo, devolver essas respostas a todos que usam o app e treinar e avaliar seus modelos de diagnóstico.</string>
     <string name="details_title">Os detalhes</string>
     <string name="legal_basis">Base legal</string>
     <string name="legal_basis_text">O seu consentimento. Você pode retirá-lo a qualquer momento; os relatórios já enviados permanecem, porque nada os liga a você.</string>
@@ -574,9 +577,9 @@
     <string name="where_it_goes">Para onde vão</string>
     <string name="where_it_goes_text">Somente para o servidor do próprio app na União Europeia. Nada é vendido nem entregue a terceiros.</string>
     <string name="how_it_is_used">Como são usados</string>
-    <string name="how_it_is_used_text">Somente em totais de pelo menos 10 relatórios. Esses totais, nunca relatórios individuais, podem ser revisados com a ajuda de um serviço de IA antes de serem publicados.</string>
+    <string name="how_it_is_used_text">Dentro do serviço, para gerar estatísticas e treinar modelos de diagnóstico; nunca vendidos nem compartilhados relatório por relatório. O que chega ao app só é publicado em totais de pelo menos 10 relatórios, que podem antes ser revisados com a ajuda de um serviço de IA.</string>
     <string name="how_long">Por quanto tempo</string>
-    <string name="how_long_text">Os relatórios são excluídos após 24 meses.</string>
+    <string name="how_long_text">Os relatórios são excluídos após 60 meses.</string>
     <string name="deleting">Exclusão</string>
     <string name="deleting_text">Os relatórios enviados não podem ser encontrados de novo, já que nada os identifica. Desligar o compartilhamento exclui o que ainda está aguardando neste celular.</string>
     <string name="answers_download">Download de respostas</string>

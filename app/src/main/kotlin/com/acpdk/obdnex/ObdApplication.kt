@@ -11,6 +11,7 @@ import com.acpdk.obdnex.core.FaultCatalog
 import com.acpdk.obdnex.core.VinDecoder
 import com.acpdk.obdnex.core.VehicleGroup
 import com.acpdk.obdnex.core.liveReport
+import com.acpdk.obdnex.core.traceReport
 import com.acpdk.obdnex.core.typeReport
 import com.acpdk.obdnex.core.manufacturerCommands
 import com.acpdk.obdnex.core.moduleHeaders
@@ -87,6 +88,7 @@ class ObdApplication : Application() {
             else -> Unit
         }
         val vehicle = sharing.vehicle()
+        if (analysis is Analysis.Live && sharing.traces.value) sharing.offer(traceReport(vehicle, analysis.recording)?.describedBy(connection.adapter, connection.protocol))
         sharing.offer(
             when (analysis) {
                 is Analysis.Quick -> scanReport(vehicle, analysis.scan.codes, status = analysis.scan.status)
@@ -94,7 +96,7 @@ class ObdApplication : Application() {
                 is Analysis.Live -> analysis.recording.takeIf { sharing.healthy == true }?.let { liveReport(vehicle, it) }
                 is Analysis.Drive -> testReport(vehicle, analysis.result)
                 is Analysis.Freeze -> null
-            },
+            }?.describedBy(connection.adapter, connection.protocol),
         )
     }
 

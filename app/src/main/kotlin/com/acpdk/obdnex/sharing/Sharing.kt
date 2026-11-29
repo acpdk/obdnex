@@ -10,6 +10,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.acpdk.obdnex.BuildConfig
+import com.acpdk.obdnex.core.CONSENT_VERSION
+import com.acpdk.obdnex.core.Client
 import com.acpdk.obdnex.core.FuelType
 import com.acpdk.obdnex.core.Knowledge
 import com.acpdk.obdnex.core.MAX_BATCH
@@ -42,12 +44,14 @@ class Sharing(private val context: Context, private val history: History, privat
     private val knowledgeFile = File(context.filesDir, "knowledge.json")
     private val lastFile = File(context.filesDir, "last-batch.json")
     private val _enabled = MutableStateFlow(preferences.getBoolean(ENABLED, false))
+    private val _traces = MutableStateFlow(preferences.getBoolean(TRACES, false))
     private val _knowledge = MutableStateFlow<Knowledge?>(null)
     private val _invite = MutableStateFlow(false)
     private val lock = Mutex()
 
     val available = BuildConfig.SERVER.isNotBlank()
     val enabled = _enabled.asStateFlow()
+    val traces = _traces.asStateFlow()
     val knowledge = _knowledge.asStateFlow()
     val pending = outbox.count()
     var fuel: FuelType? = null
@@ -63,8 +67,11 @@ class Sharing(private val context: Context, private val history: History, privat
     fun enable(on: Boolean) {
         val wasOn = _enabled.value
         _enabled.value = on
+        if (!on) _traces.value = false
         preferences.edit {
             putBoolean(ENABLED, on)
+            if (on && !wasOn) putInt(CONSENT, CONSENT_VERSION)
+            if (!on) putBoolean(TRACES, false)
             if (wasOn && !on) putInt(DECLINES, MAX_DECLINES)
         }
         updateInvite()
@@ -75,6 +82,17 @@ class Sharing(private val context: Context, private val history: History, privat
             scope.launch { forget() }
         }
     }
+
+    fun shareTraces(on: Boolean) {
+        _traces.value = on && _enabled.value
+        preferences.edit { putBoolean(TRACES, _traces.value) }
+    }
+
+    private fun client() = Client(
+        app = BuildConfig.VERSION_NAME,
+        consent = preferences.getInt(CONSENT, FIRST_CONSENT),
+        knowledge = preferences.getString(ETAG, null)?.filter(Char::isDigit)?.toLongOrNull(),
+    )
 
     fun scanned() {
         if (preferences.getBoolean(SCANNED, false)) return
@@ -155,7 +173,7 @@ class Sharing(private val context: Context, private val history: History, privat
                 val chunk = outbox.oldest(MAX_BATCH)
                 if (chunk.isEmpty()) return true
                 val reports = chunk.mapNotNull { runCatching { SHARE_JSON.decodeFromString(Report.serializer(), it.report) }.getOrNull() }
-                val json = batch(reports)
+                val json = batch(reports, client())
                 val status = post("$SERVER/v1/reports", json)
                 when {
                     status == ACCEPTED -> lastFile.writeText(json)
@@ -225,6 +243,9 @@ class Sharing(private val context: Context, private val history: History, privat
         const val ACCEPTED = 202
         const val TIMEOUT = 15_000
         const val ENABLED = "enabled"
+        const val TRACES = "traces"
+        const val CONSENT = "consent"
+        const val FIRST_CONSENT = 1
         const val ETAG = "etag"
         const val ANSWERED = "answered"
         const val SCANNED = "scanned"
