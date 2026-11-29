@@ -519,7 +519,7 @@
     <string name="what_is_sent">发送的内容</string>
     <string name="sent_vehicle">档案中的品牌、车型、年款和发动机排量，以及车辆上报的燃料类型</string>
     <string name="sent_types">当你为含有应用无法识别的 VIN 的档案选择品牌和车型时：VIN 的前 8 个字符。它描述的是车辆类型，而不是这辆车本身，这样应用就能为所有人识别该类型</string>
-    <string name="sent_results">故障码、就绪状态、行车测试结果和传感器读数，每条都带有新的随机 ID</string>
+    <string name="sent_results">故障码、就绪状态、驾驶测试结果和传感器读数，每条都有新的随机 ID，另附应用版本和适配器类型</string>
     <string name="never_sent">绝不发送：完整 VIN、档案名称、位置、日期，或任何能把一份报告与另一份关联起来的信息。</string>
     <string name="waiting_to_send">等待发送</string>
     <string name="last_sent">上次发送的批次</string>
@@ -550,6 +550,9 @@
     <string name="share_preview">上次扫描将发送的内容</string>
     <string name="share_preview_generic">档案中的品牌、车型和年款，以及故障码</string>
     <string name="share_withdraw">选哪个都可以：应用的功能完全一样，你也可以随时在设置中关闭分享。</string>
+    <string name="share_purposes">用于改进诊断、训练应用的诊断模型和进行统计。绝不出售，也绝不逐条共享报告。</string>
+    <string name="share_traces">共享实时记录</string>
+    <string name="share_traces_hint">最多 10 分钟的标准传感器数据，从开始计时。不含时间和位置。</string>
     <string name="share_details">阅读全部详情</string>
     <string name="share_accept">匿名分享</string>
     <string name="not_now">暂不</string>
@@ -560,7 +563,7 @@
     <string name="add_yours">匿名分享你的维修</string>
     <string name="sharing">分享</string>
     <string name="why_title">为什么</string>
-    <string name="why_text">为了了解每类车辆上各种故障用什么维修能修好，并把这些答案反馈给所有使用该应用的人。</string>
+    <string name="why_text">为了了解每种车型的每个故障由哪种维修解决，把这些答案返回给所有使用本应用的人，并训练和检验其诊断模型。</string>
     <string name="details_title">详情</string>
     <string name="legal_basis">法律依据</string>
     <string name="legal_basis_text">你的同意。你可以随时撤回；已发送的报告会保留，因为没有任何信息能把它们与你关联。</string>
@@ -568,9 +571,9 @@
     <string name="where_it_goes">发送到哪里</string>
     <string name="where_it_goes_text">只发送到应用自己位于欧盟的服务器。不会出售，也不会提供给第三方。</string>
     <string name="how_it_is_used">如何使用</string>
-    <string name="how_it_is_used_text">仅以至少 10 份报告汇总后的统计形式使用。这些统计结果（绝不是单份报告）在发布前可能会借助 AI 服务进行审阅。</string>
+    <string name="how_it_is_used_text">在服务内部用于统计和训练诊断模型；绝不出售，也绝不逐条共享报告。发送到应用的内容只以至少 10 份报告的汇总形式发布，发布前可能借助 AI 服务进行审核。</string>
     <string name="how_long">保存多久</string>
-    <string name="how_long_text">报告在 24 个月后删除。</string>
+    <string name="how_long_text">报告在 60 个月后删除。</string>
     <string name="deleting">删除</string>
     <string name="deleting_text">已发送的报告因为没有任何标识，无法再被找到。关闭分享会删除这部手机上仍在等待发送的数据。</string>
     <string name="answers_download">下载答案</string>

@@ -523,7 +523,7 @@
     <string name="what_is_sent">Qué se envía</string>
     <string name="sent_vehicle">Marca, modelo, año y cilindrada de tu perfil, y el combustible que informa el vehículo</string>
     <string name="sent_types">Cuando eliges la marca y el modelo de un perfil con un VIN que la app no pudo reconocer: los 8 primeros caracteres del VIN, que describen el tipo de coche y no el coche en sí, para que la app pueda reconocer ese tipo para todos</string>
-    <string name="sent_results">Códigos de avería, preparación, resultados de pruebas de conducción y lecturas de sensores, cada uno con un nuevo identificador aleatorio</string>
+    <string name="sent_results">Códigos de avería, preparación, resultados de pruebas de conducción y lecturas de sensores, cada uno con un nuevo identificador aleatorio, más la versión de la app y el tipo de adaptador</string>
     <string name="never_sent">Nunca se envía: el VIN completo, los nombres de los perfiles, la ubicación, las fechas ni nada que vincule un informe con otro.</string>
     <string name="waiting_to_send">Pendiente de enviar</string>
     <string name="last_sent">Último lote enviado</string>
@@ -556,6 +556,9 @@
     <string name="share_preview">Lo que enviaría tu último escaneo</string>
     <string name="share_preview_generic">Marca, modelo y año de tu perfil, y los códigos de avería</string>
     <string name="share_withdraw">Tú decides: la app funciona exactamente igual y puedes desactivar el uso compartido en cualquier momento en Ajustes.</string>
+    <string name="share_purposes">Se usan para mejorar los diagnósticos, entrenar los modelos de diagnóstico de la app y hacer estadísticas. Nunca se venden ni se comparten informe a informe.</string>
+    <string name="share_traces">Compartir grabaciones en vivo</string>
+    <string name="share_traces_hint">Hasta 10 minutos de sensores estándar, contados desde el inicio. Sin hora del día ni ubicación.</string>
     <string name="share_details">Leer todos los detalles</string>
     <string name="share_accept">Compartir de forma anónima</string>
     <string name="not_now">Ahora no</string>
@@ -566,7 +569,7 @@
     <string name="add_yours">Comparte la tuya de forma anónima</string>
     <string name="sharing">Uso compartido</string>
     <string name="why_title">Por qué</string>
-    <string name="why_text">Para saber qué reparación arregla cada avería en cada tipo de vehículo, y devolver esas respuestas a todos los que usan la app.</string>
+    <string name="why_text">Para saber qué reparación arregla cada avería en cada tipo de vehículo, devolver esas respuestas a todos los que usan la app y entrenar y evaluar sus modelos de diagnóstico.</string>
     <string name="details_title">Los detalles</string>
     <string name="legal_basis">Base jurídica</string>
     <string name="legal_basis_text">Tu consentimiento. Puedes retirarlo en cualquier momento; los informes ya enviados permanecen, porque nada los vincula contigo.</string>
@@ -574,9 +577,9 @@
     <string name="where_it_goes">Adónde van</string>
     <string name="where_it_goes_text">Solo al servidor propio de la app en la Unión Europea. No se vende ni se cede nada a terceros.</string>
     <string name="how_it_is_used">Cómo se usan</string>
-    <string name="how_it_is_used_text">Solo en totales de al menos 10 informes. Esos totales, nunca informes individuales, pueden revisarse con la ayuda de un servicio de IA antes de publicarse.</string>
+    <string name="how_it_is_used_text">Dentro del servicio, para hacer estadísticas y entrenar modelos de diagnóstico; nunca se venden ni se comparten informe a informe. Lo que llega a la app solo se publica en totales de al menos 10 informes, que pueden revisarse antes con la ayuda de un servicio de IA.</string>
     <string name="how_long">Durante cuánto tiempo</string>
-    <string name="how_long_text">Los informes se eliminan a los 24 meses.</string>
+    <string name="how_long_text">Los informes se eliminan a los 60 meses.</string>
     <string name="deleting">Eliminación</string>
     <string name="deleting_text">Los informes enviados no se pueden volver a encontrar, ya que nada los identifica. Al desactivar el uso compartido se elimina lo que aún está pendiente en este teléfono.</string>
     <string name="answers_download">Descarga de respuestas</string>

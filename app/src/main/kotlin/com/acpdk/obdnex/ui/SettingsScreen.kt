@@ -47,6 +47,7 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
     val scope = rememberCoroutineScope()
     val theme by app.settings.theme.collectAsStateWithLifecycle()
     val sharing by app.sharing.enabled.collectAsStateWithLifecycle()
+    val traces by app.sharing.traces.collectAsStateWithLifecycle()
     var restoring by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     fun tell(message: Int, error: Boolean = false) = toast.show(resources.getString(message), error)
@@ -117,8 +118,11 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
                 val share = stringResource(R.string.share_anonymous)
                 val shareHint = stringResource(R.string.share_anonymous_hint)
                 val shared = stringResource(R.string.shared_data)
+                val traceLabel = stringResource(R.string.share_traces)
+                val traceHint = stringResource(R.string.share_traces_hint)
                 Group(stringResource(R.string.improve), hint = stringResource(R.string.improve_hint)) {
                     switchRow(share, sharing, app.sharing::enable, shareHint)
+                    if (sharing) switchRow(traceLabel, traces, app.sharing::shareTraces, traceHint)
                     linkRow(shared, onClick = onShared)
                 }
             }

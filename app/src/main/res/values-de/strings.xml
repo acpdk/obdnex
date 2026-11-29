@@ -521,7 +521,7 @@
     <string name="what_is_sent">Was gesendet wird</string>
     <string name="sent_vehicle">Marke, Modell, Baujahr und Hubraum aus deinem Profil sowie der Kraftstoff, den das Fahrzeug meldet</string>
     <string name="sent_types">Wenn du Marke und Modell eines Profils wählst, dessen VIN die App nicht erkennen konnte: die ersten 8 Zeichen der VIN, die die Fahrzeugart beschreiben und nicht das Fahrzeug selbst, damit die App diese Art für alle erkennen kann</string>
-    <string name="sent_results">Fehlercodes, Readiness, Fahrtest-Ergebnisse und Sensorwerte, jeweils mit einer neuen zufälligen ID</string>
+    <string name="sent_results">Fehlercodes, Bereitschaft, Ergebnisse von Fahrtests und Sensorwerte, jeweils mit einer neuen zufälligen ID, dazu die App-Version und die Art des Adapters</string>
     <string name="never_sent">Niemals gesendet: die vollständige VIN, Profilnamen, Standort, Datumsangaben oder irgendetwas, das einen Bericht mit einem anderen verknüpft.</string>
     <string name="waiting_to_send">Wartet auf Versand</string>
     <string name="last_sent">Zuletzt gesendeter Stapel</string>
@@ -553,6 +553,9 @@
     <string name="share_preview">Was dein letzter Scan senden würde</string>
     <string name="share_preview_generic">Marke, Modell und Baujahr aus deinem Profil sowie die Fehlercodes</string>
     <string name="share_withdraw">Du entscheidest: Die App funktioniert genau gleich, und du kannst das Teilen jederzeit in den Einstellungen ausschalten.</string>
+    <string name="share_purposes">Wird genutzt, um die Diagnose zu verbessern, die Diagnosemodelle der App zu trainieren und Statistiken zu erstellen. Nie verkauft und nie als einzelner Bericht weitergegeben.</string>
+    <string name="share_traces">Live-Aufzeichnungen teilen</string>
+    <string name="share_traces_hint">Bis zu 10 Minuten Standardsensoren, ab dem Start gezählt. Ohne Uhrzeit und ohne Standort.</string>
     <string name="share_details">Alle Details lesen</string>
     <string name="share_accept">Anonym teilen</string>
     <string name="not_now">Jetzt nicht</string>
@@ -563,7 +566,7 @@
     <string name="add_yours">Teile deine anonym</string>
     <string name="sharing">Teilen</string>
     <string name="why_title">Warum</string>
-    <string name="why_text">Um herauszufinden, welche Reparatur welchen Fehler bei welcher Fahrzeugart behebt, und diese Antworten an alle zurückzugeben, die die App nutzen.</string>
+    <string name="why_text">Um zu lernen, welche Reparatur jeden Fehler bei jeder Art von Fahrzeug behebt, diese Antworten an alle zurückzugeben, die die App nutzen, und ihre Diagnosemodelle zu trainieren und zu prüfen.</string>
     <string name="details_title">Die Details</string>
     <string name="legal_basis">Rechtsgrundlage</string>
     <string name="legal_basis_text">Deine Einwilligung. Du kannst sie jederzeit widerrufen; bereits gesendete Berichte bleiben bestehen, weil nichts sie mit dir verknüpft.</string>
@@ -571,9 +574,9 @@
     <string name="where_it_goes">Wohin sie gehen</string>
     <string name="where_it_goes_text">Nur an den eigenen Server der App in der Europäischen Union. Nichts wird verkauft oder an Dritte weitergegeben.</string>
     <string name="how_it_is_used">Wie sie verwendet werden</string>
-    <string name="how_it_is_used_text">Nur in Summen aus mindestens 10 Berichten. Diese Summen, niemals einzelne Berichte, werden vor der Veröffentlichung möglicherweise mithilfe eines KI-Dienstes geprüft.</string>
+    <string name="how_it_is_used_text">Innerhalb des Dienstes, für Statistiken und zum Training von Diagnosemodellen; nie verkauft und nie als einzelner Bericht weitergegeben. Was die App erreicht, wird nur in Summen von mindestens 10 Berichten veröffentlicht, die vorher mit Hilfe eines KI-Dienstes geprüft werden können.</string>
     <string name="how_long">Wie lange</string>
-    <string name="how_long_text">Berichte werden nach 24 Monaten gelöscht.</string>
+    <string name="how_long_text">Berichte werden nach 60 Monaten gelöscht.</string>
     <string name="deleting">Löschen</string>
     <string name="deleting_text">Gesendete Berichte lassen sich nicht wiederfinden, da nichts sie identifiziert. Wenn du das Teilen ausschaltest, wird gelöscht, was noch auf diesem Handy wartet.</string>
     <string name="answers_download">Antworten herunterladen</string>

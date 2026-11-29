@@ -519,7 +519,7 @@
     <string name="what_is_sent">送信される内容</string>
     <string name="sent_vehicle">プロフィールのメーカー、モデル、年式、エンジン排気量と、車両が報告する燃料</string>
     <string name="sent_types">アプリが認識できなかったVINのプロフィールでメーカーとモデルを選んだとき: VINの先頭8文字。これは車そのものではなく車の型式を表すもので、その型式をみんなが認識できるようにするために使います</string>
-    <string name="sent_results">故障コード、レディネス、ドライブテストの結果、センサー値。それぞれに新しいランダムなIDが付きます</string>
+    <string name="sent_results">故障コード、レディネス、走行テストの結果、センサー値。それぞれに新しいランダムIDが付き、アプリのバージョンとアダプターの種類も含まれます</string>
     <string name="never_sent">送信されないもの: VINの全桁、プロフィール名、位置情報、日付、レポート同士を結びつけるもの。</string>
     <string name="waiting_to_send">送信待ち</string>
     <string name="last_sent">最後に送信したバッチ</string>
@@ -550,6 +550,9 @@
     <string name="share_preview">直近のスキャンで送信される内容</string>
     <string name="share_preview_generic">プロフィールのメーカー、モデル、年式と、故障コード</string>
     <string name="share_withdraw">どちらを選んでも構いません。アプリの機能は変わらず、共有は設定からいつでもオフにできます。</string>
+    <string name="share_purposes">診断の改善、アプリの診断モデルの学習、統計の作成に使われます。販売されることはなく、レポート単位で共有されることもありません。</string>
+    <string name="share_traces">ライブ記録を共有</string>
+    <string name="share_traces_hint">開始からの経過時間で記録した最大10分の標準センサー。時刻と位置情報は含みません。</string>
     <string name="share_details">詳細をすべて読む</string>
     <string name="share_accept">匿名で共有する</string>
     <string name="not_now">今はしない</string>
@@ -560,7 +563,7 @@
     <string name="add_yours">あなたの修理を匿名で共有</string>
     <string name="sharing">共有</string>
     <string name="why_title">目的</string>
-    <string name="why_text">車種ごとに、どの修理でどの故障が直るかを学び、その答えをアプリを使うすべての人に届けるためです。</string>
+    <string name="why_text">車種ごとに各故障をどの修理で直せるかを知り、その答えをアプリの利用者全員に返し、診断モデルを学習・検証するためです。</string>
     <string name="details_title">詳細</string>
     <string name="legal_basis">法的根拠</string>
     <string name="legal_basis_text">あなたの同意です。いつでも撤回できます。すでに送信されたレポートは、あなたと結びつくものがないため残ります。</string>
@@ -568,9 +571,9 @@
     <string name="where_it_goes">送信先</string>
     <string name="where_it_goes_text">欧州連合内にあるアプリ専用のサーバーにのみ送信されます。販売したり第三者に提供したりすることはありません。</string>
     <string name="how_it_is_used">利用方法</string>
-    <string name="how_it_is_used_text">10件以上のレポートを集計した場合にのみ使用します。個別のレポートではなく集計結果のみが、公開前にAIサービスの助けを借りて確認されることがあります。</string>
+    <string name="how_it_is_used_text">サービス内で統計と診断モデルの学習に使われます。販売されることはなく、レポート単位で共有されることもありません。アプリに届く情報は10件以上のレポートの合計としてのみ公開され、その前にAIサービスの助けを借りて確認されることがあります。</string>
     <string name="how_long">保存期間</string>
-    <string name="how_long_text">レポートは24か月後に削除されます。</string>
+    <string name="how_long_text">レポートは60か月後に削除されます。</string>
     <string name="deleting">削除</string>
     <string name="deleting_text">送信済みのレポートは、本人を特定できるものがないため、探し出すことができません。共有をオフにすると、このスマートフォンに残っている送信待ちのデータは削除されます。</string>
     <string name="answers_download">答えのダウンロード</string>

@@ -519,7 +519,7 @@
     <string name="what_is_sent">Yang dikirim</string>
     <string name="sent_vehicle">Merek, model, tahun, dan kapasitas mesin dari profil Anda, serta bahan bakar yang dilaporkan kendaraan</string>
     <string name="sent_types">Saat Anda memilih merek dan model pada profil dengan VIN yang tidak dikenali aplikasi: 8 karakter pertama VIN, yang menggambarkan tipe mobil dan bukan mobilnya, agar aplikasi dapat mengenali tipe itu untuk semua orang</string>
-    <string name="sent_results">Kode kerusakan, kesiapan, hasil uji berkendara, dan pembacaan sensor, masing-masing dengan id acak baru</string>
+    <string name="sent_results">Kode kerusakan, kesiapan, hasil uji berkendara, dan pembacaan sensor, masing-masing dengan id acak baru, ditambah versi aplikasi dan jenis adaptor</string>
     <string name="never_sent">Tidak pernah dikirim: VIN lengkap, nama profil, lokasi, tanggal, atau apa pun yang menghubungkan satu laporan dengan laporan lain.</string>
     <string name="waiting_to_send">Menunggu dikirim</string>
     <string name="last_sent">Kiriman terakhir</string>
@@ -550,6 +550,9 @@
     <string name="share_preview">Yang akan dikirim dari pemindaian terakhir Anda</string>
     <string name="share_preview_generic">Merek, model, dan tahun dari profil Anda, serta kode kerusakan</string>
     <string name="share_withdraw">Terserah Anda: aplikasi bekerja sama persis, dan Anda dapat menonaktifkan berbagi kapan saja di Pengaturan.</string>
+    <string name="share_purposes">Digunakan untuk meningkatkan diagnosis, melatih model diagnosis aplikasi, dan menyusun statistik. Tidak pernah dijual atau dibagikan per laporan.</string>
+    <string name="share_traces">Bagikan rekaman langsung</string>
+    <string name="share_traces_hint">Hingga 10 menit sensor standar, dihitung dari awal. Tanpa jam dan lokasi.</string>
     <string name="share_details">Baca semua detail</string>
     <string name="share_accept">Bagikan secara anonim</string>
     <string name="not_now">Nanti saja</string>
@@ -560,7 +563,7 @@
     <string name="add_yours">Bagikan milik Anda secara anonim</string>
     <string name="sharing">Berbagi</string>
     <string name="why_title">Mengapa</string>
-    <string name="why_text">Untuk mempelajari perbaikan apa yang mengatasi tiap kerusakan pada tiap jenis kendaraan, dan mengirim jawaban itu kembali kepada semua pengguna aplikasi.</string>
+    <string name="why_text">Untuk mengetahui perbaikan mana yang mengatasi setiap kerusakan pada setiap jenis kendaraan, mengirim jawaban itu kembali ke semua pengguna aplikasi, serta melatih dan menguji model diagnosisnya.</string>
     <string name="details_title">Detailnya</string>
     <string name="legal_basis">Dasar hukum</string>
     <string name="legal_basis_text">Persetujuan Anda. Anda dapat menariknya kapan saja; laporan yang sudah dikirim tetap ada karena tidak ada yang menghubungkannya dengan Anda.</string>
@@ -568,9 +571,9 @@
     <string name="where_it_goes">Ke mana data dikirim</string>
     <string name="where_it_goes_text">Hanya ke server milik aplikasi di Uni Eropa. Tidak ada yang dijual atau diberikan kepada pihak ketiga.</string>
     <string name="how_it_is_used">Cara penggunaan</string>
-    <string name="how_it_is_used_text">Hanya dalam total dari sedikitnya 10 laporan. Total tersebut, bukan laporan tunggal, dapat ditinjau dengan bantuan layanan AI sebelum dipublikasikan.</string>
+    <string name="how_it_is_used_text">Di dalam layanan, untuk statistik dan melatih model diagnosis; tidak pernah dijual atau dibagikan per laporan. Yang sampai ke aplikasi hanya diterbitkan dalam total minimal 10 laporan, yang dapat ditinjau terlebih dahulu dengan bantuan layanan AI.</string>
     <string name="how_long">Berapa lama</string>
-    <string name="how_long_text">Laporan dihapus setelah 24 bulan.</string>
+    <string name="how_long_text">Laporan dihapus setelah 60 bulan.</string>
     <string name="deleting">Penghapusan</string>
     <string name="deleting_text">Laporan yang sudah dikirim tidak dapat ditemukan lagi karena tidak ada yang mengidentifikasinya. Menonaktifkan berbagi menghapus apa yang masih menunggu di ponsel ini.</string>
     <string name="answers_download">Mengunduh jawaban</string>

@@ -3,6 +3,7 @@ package com.acpdk.obdnex.connection
 import com.acpdk.obdnex.core.ObdTransport
 import com.acpdk.obdnex.core.Pid
 import com.acpdk.obdnex.core.Scanner
+import com.acpdk.obdnex.core.Adapter
 import com.acpdk.obdnex.transport.Candidate
 import com.acpdk.obdnex.transport.Transports
 import kotlin.coroutines.cancellation.CancellationException
@@ -35,6 +36,12 @@ class Connection(private val transports: Transports, private val catalog: List<P
     private var scanner: Scanner? = null
     private var attempt: Job? = null
     private var current: Candidate? = null
+
+    /** The adapter in use, as anonymous reports describe it. Never its Bluetooth or Wi-Fi name. */
+    var adapter: Adapter? = null
+        private set
+    var protocol: Char? = null
+        private set
     private val recovering = Mutex()
 
     fun connect() {
@@ -97,6 +104,8 @@ class Connection(private val transports: Transports, private val catalog: List<P
         this.transport = transport
         this.scanner = scanner
         current = candidate
+        adapter = Adapter(candidate.kind, scanner.chip)
+        protocol = scanner.protocol
         transports.remember(candidate.name, scanner.protocol)
         return candidate.name
     }
@@ -106,6 +115,8 @@ class Connection(private val transports: Transports, private val catalog: List<P
         pending?.close()
         pending = null
         current = null
+        adapter = null
+        protocol = null
         transport?.close()
         transport = null
         scanner = null

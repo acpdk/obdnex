@@ -16,7 +16,8 @@ import com.acpdk.obdnex.core.ObdTransport
 
 val OBD_NAME = Regex("obd|elm|link|scan|vgate|icar|veepeak|konnwei|carista|kiwi|panda|diag|viecar|bafx|foseal", RegexOption.IGNORE_CASE)
 
-class Candidate(val name: String, val create: () -> ObdTransport)
+/** [kind] is how the adapter is reached: `usb`, `bluetooth`, `ble` or `wifi`. */
+class Candidate(val name: String, val kind: String, val create: () -> ObdTransport)
 
 @SuppressLint("MissingPermission")
 class Transports(private val context: Context) {
@@ -33,11 +34,11 @@ class Transports(private val context: Context) {
         val last = preferences.getString(LAST, null)
         val bluetooth = adapter?.takeIf { it.isEnabled && canConnect() }
         return buildList {
-            UsbTransport.drivers(context).forEach { add(Candidate(USB) { UsbTransport(context, it) }) }
+            UsbTransport.drivers(context).forEach { add(Candidate(USB, "usb") { UsbTransport(context, it) }) }
             bluetooth?.let { addAll(paired(it, last)) }
-            add(Candidate(WIFI) { WifiTransport(context) })
+            add(Candidate(WIFI, "wifi") { WifiTransport(context) })
             if (bluetooth != null && canScan()) {
-                add(Candidate(BLE) { BleTransport(context, bluetooth) })
+                add(Candidate(BLE, "ble") { BleTransport(context, bluetooth) })
             }
         }.sortedByDescending { it.name == last }
     }
@@ -56,7 +57,7 @@ class Transports(private val context: Context) {
         .sortedByDescending { OBD_NAME.containsMatchIn(it.name.orEmpty()) }
         .map { device ->
             val name = device.name ?: device.address
-            Candidate(name) { BluetoothTransport(device, adapter, thorough = name == last || OBD_NAME.containsMatchIn(name)) }
+            Candidate(name, "bluetooth") { BluetoothTransport(device, adapter, thorough = name == last || OBD_NAME.containsMatchIn(name)) }
         }
 
     private fun canConnect() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || granted(BLUETOOTH_CONNECT)

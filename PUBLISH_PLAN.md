@@ -61,7 +61,7 @@ Página web pública en `https://obdnex.com/privacy`, en inglés, en HTML (no PD
 - **Qué nunca se envía:** VIN completo, nombre de perfil, ubicación, ID de dispositivo o de publicidad, cuentas, contactos.
 - **IP:** Cloudflare la recibe como intermediario técnico y el servidor solo la usa en memoria para limitar peticiones; no se guarda. Aclarar que la descarga diaria de `knowledge` también ocurre sin opt-in (o hacer que no ocurra; ver "Pendientes en la app").
 - **Proveedores:** Cloudflare (túnel y caché), el VPS en la UE y el proveedor del modelo de lenguaje, que **solo recibe el catálogo de averías y datos agregados**, nunca envíos individuales.
-- **Conservación:** 24 meses (lo que ya borra el servidor) y publicación solo con k ≥ 10.
+- **Conservación:** 60 meses (`RETENTION_MONTHS` del servidor) y publicación solo con k ≥ 10. Desde el consentimiento v2 los datos también se usan, solo dentro del servicio, para entrenar modelos de diagnóstico y hacer estadísticas.
 - **Derechos:** desactivar el envío en cualquier momento, borrar los datos locales con "Delete all data", y por qué lo ya enviado no se puede borrar (no se puede identificar).
 - **Edad:** público 18+.
 

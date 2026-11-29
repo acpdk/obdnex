@@ -519,7 +519,7 @@
     <string name="what_is_sent">전송되는 내용</string>
     <string name="sent_vehicle">프로필의 제조사, 모델, 연식, 엔진 배기량과 차량이 보고하는 연료</string>
     <string name="sent_types">앱이 인식하지 못한 VIN이 있는 프로필에서 제조사와 모델을 선택할 때: VIN의 앞 8자리. 이는 차량 자체가 아니라 차량 유형을 나타내며, 모두가 그 유형을 인식할 수 있도록 하기 위한 것이에요</string>
-    <string name="sent_results">고장 코드, 준비 상태, 주행 테스트 결과, 센서 값. 각각 새로운 무작위 ID가 붙어요</string>
+    <string name="sent_results">고장 코드, 준비 상태, 주행 테스트 결과, 센서 값. 각각 새 임의 ID가 붙으며 앱 버전과 어댑터 종류도 포함돼요</string>
     <string name="never_sent">절대 보내지 않는 것: VIN 전체, 프로필 이름, 위치, 날짜, 그리고 한 리포트를 다른 리포트와 연결하는 모든 것.</string>
     <string name="waiting_to_send">전송 대기 중</string>
     <string name="last_sent">마지막으로 전송한 묶음</string>
@@ -550,6 +550,9 @@
     <string name="share_preview">마지막 스캔에서 전송될 내용</string>
     <string name="share_preview_generic">프로필의 제조사, 모델, 연식과 고장 코드</string>
     <string name="share_withdraw">어느 쪽을 선택해도 괜찮아요. 앱은 똑같이 작동하고, 설정에서 언제든 공유를 끌 수 있어요.</string>
+    <string name="share_purposes">진단 개선, 앱 진단 모델 학습, 통계 작성에 사용돼요. 판매되지 않으며 보고서 단위로 공유되지도 않아요.</string>
+    <string name="share_traces">실시간 기록 공유</string>
+    <string name="share_traces_hint">시작 시점부터 잰 최대 10분의 표준 센서 데이터. 시각과 위치는 포함되지 않아요.</string>
     <string name="share_details">자세한 내용 모두 읽기</string>
     <string name="share_accept">익명으로 공유</string>
     <string name="not_now">나중에</string>
@@ -560,7 +563,7 @@
     <string name="add_yours">내 수리를 익명으로 공유</string>
     <string name="sharing">공유</string>
     <string name="why_title">이유</string>
-    <string name="why_text">차량 종류별로 어떤 수리가 각 고장을 해결하는지 알아내고, 그 답을 앱을 쓰는 모든 사람에게 돌려주기 위해서예요.</string>
+    <string name="why_text">차종별로 어떤 수리가 각 고장을 해결하는지 알아내고, 그 답을 앱을 쓰는 모든 사람에게 돌려주며, 진단 모델을 학습하고 검증하기 위해서예요.</string>
     <string name="details_title">자세한 내용</string>
     <string name="legal_basis">법적 근거</string>
     <string name="legal_basis_text">여러분의 동의예요. 언제든 철회할 수 있어요. 이미 전송된 리포트는 여러분과 연결되는 것이 없으므로 그대로 남아요.</string>
@@ -568,9 +571,9 @@
     <string name="where_it_goes">전송 위치</string>
     <string name="where_it_goes_text">유럽 연합에 있는 앱 전용 서버로만 전송돼요. 판매하거나 제3자에게 제공하지 않아요.</string>
     <string name="how_it_is_used">사용 방식</string>
-    <string name="how_it_is_used_text">리포트가 10건 이상 모인 합계로만 사용해요. 개별 리포트가 아닌 합계만, 공개하기 전에 AI 서비스의 도움을 받아 검토할 수 있어요.</string>
+    <string name="how_it_is_used_text">서비스 내부에서 통계와 진단 모델 학습에 사용되며, 판매되거나 보고서 단위로 공유되지 않아요. 앱에 전달되는 내용은 최소 10개 보고서의 합계로만 공개되며, 그 전에 AI 서비스의 도움을 받아 검토될 수 있어요.</string>
     <string name="how_long">보관 기간</string>
-    <string name="how_long_text">리포트는 24개월 후에 삭제돼요.</string>
+    <string name="how_long_text">리포트는 60개월 후에 삭제돼요.</string>
     <string name="deleting">삭제</string>
     <string name="deleting_text">전송된 리포트는 식별할 수 있는 것이 없어서 다시 찾을 수 없어요. 공유를 끄면 이 휴대폰에서 대기 중인 데이터가 삭제돼요.</string>
     <string name="answers_download">답변 다운로드</string>

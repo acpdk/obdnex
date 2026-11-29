@@ -58,6 +58,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     private var counted = false
 
     val protocol get() = elm.protocol
+    val chip get() = elm.chip
 
     suspend fun connect(lastProtocol: Char? = null): Boolean = mutex.withLock {
         batch = CAN_BATCH

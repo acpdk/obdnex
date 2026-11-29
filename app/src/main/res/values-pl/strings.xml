@@ -507,7 +507,7 @@
     <string name="what_is_sent">Co jest wysyłane</string>
     <string name="sent_vehicle">Marka, model, rok i pojemność silnika z Twojego profilu oraz paliwo zgłaszane przez pojazd</string>
     <string name="sent_types">Gdy wybierzesz markę i model profilu z numerem VIN, którego aplikacja nie rozpoznała: pierwsze 8 znaków VIN, które opisują typ auta, a nie samo auto, aby aplikacja mogła rozpoznawać ten typ dla wszystkich</string>
-    <string name="sent_results">Kody błędów, gotowość, wyniki testów jazdy i odczyty czujników, każdy z nowym losowym identyfikatorem</string>
+    <string name="sent_results">Kody usterek, gotowość, wyniki testów jazdy i odczyty czujników, każdy z nowym losowym identyfikatorem, oraz wersja aplikacji i typ adaptera</string>
     <string name="never_sent">Nigdy nie są wysyłane: pełny VIN, nazwy profili, lokalizacja, daty ani nic, co łączy jeden raport z drugim.</string>
     <string name="waiting_to_send">Czeka na wysłanie</string>
     <string name="last_sent">Ostatnia wysłana partia</string>
@@ -541,6 +541,9 @@
     <string name="share_preview">Co wysłałoby Twoje ostatnie skanowanie</string>
     <string name="share_preview_generic">Marka, model i rok z Twojego profilu oraz kody błędów</string>
     <string name="share_withdraw">To Twój wybór: aplikacja działa dokładnie tak samo, a udostępnianie możesz wyłączyć w każdej chwili w Ustawieniach.</string>
+    <string name="share_purposes">Służą do ulepszania diagnozy, trenowania modeli diagnostycznych aplikacji i tworzenia statystyk. Nigdy nie są sprzedawane ani udostępniane jako pojedyncze raporty.</string>
+    <string name="share_traces">Udostępniaj nagrania na żywo</string>
+    <string name="share_traces_hint">Do 10 minut standardowych czujników, liczonych od początku. Bez godziny i lokalizacji.</string>
     <string name="share_details">Przeczytaj wszystkie szczegóły</string>
     <string name="share_accept">Udostępnij anonimowo</string>
     <string name="not_now">Nie teraz</string>
@@ -551,7 +554,7 @@
     <string name="add_yours">Udostępnij swoją anonimowo</string>
     <string name="sharing">Udostępnianie</string>
     <string name="why_title">Dlaczego</string>
-    <string name="why_text">Aby dowiedzieć się, jaka naprawa usuwa każdą usterkę w każdym rodzaju pojazdu, i przekazać te odpowiedzi wszystkim użytkownikom aplikacji.</string>
+    <string name="why_text">Aby ustalić, która naprawa usuwa każdą usterkę w każdym rodzaju pojazdu, przekazać te odpowiedzi wszystkim użytkownikom aplikacji oraz trenować i sprawdzać jej modele diagnostyczne.</string>
     <string name="details_title">Szczegóły</string>
     <string name="legal_basis">Podstawa prawna</string>
     <string name="legal_basis_text">Twoja zgoda. Możesz ją wycofać w każdej chwili; wysłane już raporty zostają, ponieważ nic nie łączy ich z Tobą.</string>
@@ -559,9 +562,9 @@
     <string name="where_it_goes">Dokąd trafiają</string>
     <string name="where_it_goes_text">Tylko na własny serwer aplikacji w Unii Europejskiej. Nic nie jest sprzedawane ani przekazywane osobom trzecim.</string>
     <string name="how_it_is_used">Jak są używane</string>
-    <string name="how_it_is_used_text">Tylko w sumach z co najmniej 10 raportów. Te sumy, nigdy pojedyncze raporty, mogą być przeglądane z pomocą usługi AI przed publikacją.</string>
+    <string name="how_it_is_used_text">Wewnątrz usługi, do statystyk i trenowania modeli diagnostycznych; nigdy nie są sprzedawane ani udostępniane jako pojedyncze raporty. To, co trafia do aplikacji, jest publikowane tylko w sumach co najmniej 10 raportów, które mogą być wcześniej sprawdzone z pomocą usługi AI.</string>
     <string name="how_long">Jak długo</string>
-    <string name="how_long_text">Raporty są usuwane po 24 miesiącach.</string>
+    <string name="how_long_text">Raporty są usuwane po 60 miesiącach.</string>
     <string name="deleting">Usuwanie</string>
     <string name="deleting_text">Wysłanych raportów nie można odnaleźć, ponieważ nic ich nie identyfikuje. Wyłączenie udostępniania usuwa to, co nadal czeka na tym telefonie.</string>
     <string name="answers_download">Pobieranie odpowiedzi</string>

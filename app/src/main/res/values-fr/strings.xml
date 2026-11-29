@@ -523,7 +523,7 @@
     <string name="what_is_sent">Ce qui est envoyé</string>
     <string name="sent_vehicle">Marque, modèle, année et cylindrée de votre profil, et le carburant indiqué par le véhicule</string>
     <string name="sent_types">Quand vous choisissez la marque et le modèle d\'un profil dont le VIN n\'a pas pu être reconnu par l\'appli : les 8 premiers caractères du VIN, qui décrivent le type de voiture et non la voiture elle-même, afin que l\'appli puisse reconnaître ce type pour tout le monde</string>
-    <string name="sent_results">Codes défaut, état de préparation, résultats d\'essais routiers et mesures de capteurs, chacun avec un nouvel identifiant aléatoire</string>
+    <string name="sent_results">Codes défaut, état de préparation, résultats des tests de conduite et valeurs des capteurs, chacun avec un nouvel identifiant aléatoire, plus la version de l\'app et le type d\'adaptateur</string>
     <string name="never_sent">Jamais envoyés : le VIN complet, les noms de profils, la position, les dates ni rien qui relie un rapport à un autre.</string>
     <string name="waiting_to_send">En attente d\'envoi</string>
     <string name="last_sent">Dernier lot envoyé</string>
@@ -556,6 +556,9 @@
     <string name="share_preview">Ce que votre dernier scan enverrait</string>
     <string name="share_preview_generic">Marque, modèle et année de votre profil, et les codes défaut</string>
     <string name="share_withdraw">C\'est votre choix : l\'appli fonctionne exactement pareil, et vous pouvez désactiver le partage à tout moment dans Réglages.</string>
+    <string name="share_purposes">Utilisées pour améliorer le diagnostic, entraîner les modèles de diagnostic de l\'app et établir des statistiques. Jamais vendues ni partagées rapport par rapport.</string>
+    <string name="share_traces">Partager les enregistrements en direct</string>
+    <string name="share_traces_hint">Jusqu\'à 10 minutes de capteurs standard, comptées depuis le début. Sans heure ni position.</string>
     <string name="share_details">Lire tous les détails</string>
     <string name="share_accept">Partager anonymement</string>
     <string name="not_now">Pas maintenant</string>
@@ -566,7 +569,7 @@
     <string name="add_yours">Partagez la vôtre anonymement</string>
     <string name="sharing">Partage</string>
     <string name="why_title">Pourquoi</string>
-    <string name="why_text">Pour savoir quelle réparation résout chaque défaut sur chaque type de véhicule, et renvoyer ces réponses à tous ceux qui utilisent l\'appli.</string>
+    <string name="why_text">Pour savoir quelle réparation corrige chaque panne sur chaque type de véhicule, renvoyer ces réponses à tous ceux qui utilisent l\'app, et entraîner et évaluer ses modèles de diagnostic.</string>
     <string name="details_title">Les détails</string>
     <string name="legal_basis">Base juridique</string>
     <string name="legal_basis_text">Votre consentement. Vous pouvez le retirer à tout moment ; les rapports déjà envoyés restent, car rien ne les relie à vous.</string>
@@ -574,9 +577,9 @@
     <string name="where_it_goes">Où vont les données</string>
     <string name="where_it_goes_text">Uniquement vers le serveur propre à l\'appli dans l\'Union européenne. Rien n\'est vendu ni cédé à des tiers.</string>
     <string name="how_it_is_used">Comment elles sont utilisées</string>
-    <string name="how_it_is_used_text">Uniquement en totaux d\'au moins 10 rapports. Ces totaux, jamais les rapports individuels, peuvent être relus avec l\'aide d\'un service d\'IA avant d\'être publiés.</string>
+    <string name="how_it_is_used_text">Au sein du service, pour établir des statistiques et entraîner des modèles de diagnostic ; jamais vendus ni partagés rapport par rapport. Ce qui arrive dans l\'app n\'est publié qu\'en totaux d\'au moins 10 rapports, qui peuvent d\'abord être relus avec l\'aide d\'un service d\'IA.</string>
     <string name="how_long">Pendant combien de temps</string>
-    <string name="how_long_text">Les rapports sont supprimés après 24 mois.</string>
+    <string name="how_long_text">Les rapports sont supprimés après 60 mois.</string>
     <string name="deleting">Suppression</string>
     <string name="deleting_text">Les rapports envoyés ne peuvent pas être retrouvés, puisque rien ne les identifie. Désactiver le partage supprime ce qui attend encore sur ce téléphone.</string>
     <string name="answers_download">Téléchargement des réponses</string>

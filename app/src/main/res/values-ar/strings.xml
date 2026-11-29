@@ -529,7 +529,7 @@
     <string name="what_is_sent">ما الذي يُرسل</string>
     <string name="sent_vehicle">الماركة والطراز والسنة وسعة المحرك من ملفك الشخصي، والوقود الذي تبلّغ عنه السيارة</string>
     <string name="sent_types">عندما تختار ماركة وطراز ملف شخصي برقم VIN لم يتعرّف عليه التطبيق: أول 8 أحرف من VIN، وهي تصف نوع السيارة لا السيارة نفسها، ليتمكّن التطبيق من التعرّف على هذا النوع للجميع</string>
-    <string name="sent_results">رموز الأعطال والجاهزية ونتائج اختبارات القيادة وقراءات الحساسات، كلٌّ منها بمعرّف عشوائي جديد</string>
+    <string name="sent_results">رموز الأعطال والجاهزية ونتائج اختبارات القيادة وقراءات الحساسات، لكل منها معرّف عشوائي جديد، إضافةً إلى إصدار التطبيق ونوع المحوّل</string>
     <string name="never_sent">لا يُرسل أبدًا: رقم VIN الكامل، وأسماء الملفات الشخصية، والموقع، والتواريخ، أو أي شيء يربط تقريرًا بآخر.</string>
     <string name="waiting_to_send">بانتظار الإرسال</string>
     <string name="last_sent">آخر دفعة أُرسلت</string>
@@ -565,6 +565,9 @@
     <string name="share_preview">ما الذي سيرسله آخر فحص لك</string>
     <string name="share_preview_generic">الماركة والطراز والسنة من ملفك الشخصي، ورموز الأعطال</string>
     <string name="share_withdraw">القرار لك في الحالتين: التطبيق يعمل بالطريقة نفسها تمامًا، ويمكنك إيقاف المشاركة في أي وقت من الإعدادات.</string>
+    <string name="share_purposes">تُستخدم لتحسين التشخيص وتدريب نماذج التشخيص في التطبيق وإعداد الإحصاءات. لا تُباع أبدًا ولا تُشارك تقريرًا تقريرًا.</string>
+    <string name="share_traces">مشاركة التسجيلات المباشرة</string>
+    <string name="share_traces_hint">حتى 10 دقائق من الحساسات القياسية، محسوبة من البداية. بلا وقت من اليوم ولا موقع.</string>
     <string name="share_details">اقرأ كل التفاصيل</string>
     <string name="share_accept">مشاركة بشكل مجهول</string>
     <string name="not_now">ليس الآن</string>
@@ -575,7 +578,7 @@
     <string name="add_yours">شارك إصلاحك بشكل مجهول</string>
     <string name="sharing">المشاركة</string>
     <string name="why_title">لماذا</string>
-    <string name="why_text">لمعرفة أي إصلاح يعالج كل عطل في كل نوع من السيارات، ولإعادة هذه الإجابات إلى كل من يستخدم التطبيق.</string>
+    <string name="why_text">لمعرفة الإصلاح الذي يعالج كل عطل في كل نوع من المركبات، وإعادة هذه الإجابات إلى كل من يستخدم التطبيق، وتدريب نماذج التشخيص واختبارها.</string>
     <string name="details_title">التفاصيل</string>
     <string name="legal_basis">الأساس القانوني</string>
     <string name="legal_basis_text">موافقتك. يمكنك سحبها في أي وقت؛ التقارير المُرسلة سابقًا تبقى لأنه لا شيء يربطها بك.</string>
@@ -583,9 +586,9 @@
     <string name="where_it_goes">إلى أين تذهب</string>
     <string name="where_it_goes_text">فقط إلى خادم التطبيق الخاص في الاتحاد الأوروبي. لا يُباع شيء ولا يُعطى لأطراف ثالثة.</string>
     <string name="how_it_is_used">كيف تُستخدم</string>
-    <string name="how_it_is_used_text">فقط في إجماليات لا تقل عن 10 تقارير. هذه الإجماليات، لا التقارير الفردية أبدًا، قد تُراجع بمساعدة خدمة ذكاء اصطناعي قبل نشرها.</string>
+    <string name="how_it_is_used_text">داخل الخدمة، لإعداد الإحصاءات وتدريب نماذج التشخيص؛ لا تُباع أبدًا ولا تُشارك تقريرًا تقريرًا. ما يصل إلى التطبيق يُنشر فقط في مجاميع من 10 تقارير على الأقل، وقد تُراجع أولًا بمساعدة خدمة ذكاء اصطناعي.</string>
     <string name="how_long">إلى متى</string>
-    <string name="how_long_text">تُحذف التقارير بعد 24 شهرًا.</string>
+    <string name="how_long_text">تُحذف التقارير بعد 60 شهرًا.</string>
     <string name="deleting">الحذف</string>
     <string name="deleting_text">لا يمكن العثور على التقارير المُرسلة مرة أخرى، لأنه لا شيء يحدّد هويتها. إيقاف المشاركة يحذف ما ما زال بانتظار الإرسال على هذا الهاتف.</string>
     <string name="answers_download">تنزيل الإجابات</string>
