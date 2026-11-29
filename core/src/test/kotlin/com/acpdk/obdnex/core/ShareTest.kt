@@ -65,7 +65,9 @@ class ShareTest {
         val scan = scanReport(vehicle, emptyList()).describedBy(adapter, '6')
         assertEquals(adapter, scan.adapter)
         assertEquals("6", scan.protocol)
-        assertEquals(null, scanReport(vehicle, emptyList()).describedBy(Adapter("ble", "Juan's <car>"), 'Z').run { adapter?.chip ?: protocol })
+        val unsafe = scanReport(vehicle, emptyList()).describedBy(Adapter("ble", "Juan's <car>"), 'Z')
+        assertEquals(null, unsafe.adapter?.chip)
+        assertEquals(null, unsafe.protocol)
         val case = caseReport(vehicle, "P0301", "ignition_coil.replace", Outcome.Fixed).describedBy(adapter, '6')
         assertEquals(null, case.adapter)
     }

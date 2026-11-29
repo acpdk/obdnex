@@ -535,7 +535,7 @@
     <string name="share_preview">Son taramanın göndereceği veriler</string>
     <string name="share_preview_generic">Profilindeki marka, model ve yıl ile arıza kodları</string>
     <string name="share_withdraw">Karar senin: uygulama aynen aynı çalışır ve paylaşımı istediğin zaman Ayarlar\'dan kapatabilirsin.</string>
-    <string name="share_purposes">Teşhisi iyileştirmek, uygulamanın teşhis modellerini eğitmek ve istatistik çıkarmak için kullanılır. Asla satılmaz ve rapor rapor paylaşılmaz.</string>
+    <string name="share_purposes">Teşhisi iyileştirmek, uygulamanın teşhis modellerini eğitmek ve istatistik çıkarmak için kullanılır. Asla satılmaz ve raporlar tek tek paylaşılmaz.</string>
     <string name="share_traces">Canlı kayıtları paylaş</string>
     <string name="share_traces_hint">Başlangıçtan itibaren sayılan, en fazla 10 dakikalık standart sensör verisi. Saat ve konum yok.</string>
     <string name="share_details">Tüm ayrıntıları oku</string>
@@ -556,7 +556,7 @@
     <string name="where_it_goes">Nereye gider</string>
     <string name="where_it_goes_text">Yalnızca uygulamanın Avrupa Birliği\'ndeki kendi sunucusuna. Hiçbir şey satılmaz veya üçüncü taraflara verilmez.</string>
     <string name="how_it_is_used">Nasıl kullanılır</string>
-    <string name="how_it_is_used_text">Hizmetin içinde, istatistik ve teşhis modellerinin eğitimi için; asla satılmaz ve rapor rapor paylaşılmaz. Uygulamaya ulaşan bilgiler yalnızca en az 10 raporluk toplamlar halinde yayınlanır ve önce bir yapay zekâ hizmeti yardımıyla incelenebilir.</string>
+    <string name="how_it_is_used_text">Hizmetin içinde, istatistik ve teşhis modellerinin eğitimi için; asla satılmaz ve raporlar tek tek paylaşılmaz. Uygulamaya ulaşan bilgiler yalnızca en az 10 raporluk toplamlar halinde yayınlanır ve önce bir yapay zekâ hizmeti yardımıyla incelenebilir.</string>
     <string name="how_long">Ne kadar süre</string>
     <string name="how_long_text">Raporlar 60 ay sonra silinir.</string>
     <string name="deleting">Silme</string>
