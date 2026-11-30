@@ -404,6 +404,17 @@
     <string name="maker">من المطوّر</string>
     <string name="maker_hint">يطوّر ObdNex فريق acpdk، التقنية المطبّقة على السيارات. بلا إعلانات ولا مدفوعات ولا حساب.</string>
     <string name="website">الموقع</string>
+    <string name="supporters">الداعمون</string>
+    <string name="supporters_row">الأشخاص الذين يبقون هذه التطبيقات مجانية</string>
+    <string name="supporters_title">مجاني، بلا خدع</string>
+    <string name="supporters_intro">كل التطبيقات التي أصنعها وأنشرها مجانية تمامًا: بلا إعلانات ولا مدفوعات ولا حساب ولا بيع للبيانات. إذا كان ObdNex يساعدك يمكنك دعمه على Patreon وسيظهر اسمك هنا في كل تحديث.</string>
+    <string name="support_patreon">ادعم على Patreon</string>
+    <string name="thanks_to">شكرًا لـ</string>
+    <string name="supporters_empty">لا توجد أسماء بعد. قد يكون اسمك الأول.</string>
+    <string name="supporters_hint">تُضاف الأسماء الجديدة مع كل تحديث.</string>
+    <string name="tier_1">داعم</string>
+    <string name="tier_2">فريق</string>
+    <string name="tier_3">راعٍ</string>
     <string name="privacy">الخصوصية</string>
     <string name="privacy_summary">تبقى فحوصاتك وملفاتك الشخصية على هذا الهاتف. لا يُرسل شيء ما لم تفعّل المشاركة المجهولة.</string>
     <string name="contact">اتصل بنا</string>
