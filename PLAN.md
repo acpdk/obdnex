@@ -66,13 +66,12 @@ Cada prueba devuelve: ✓ OK / ⚠ revisar / ✗ posible avería + la explicaci�
 - Todo texto en `strings.xml` / `plurals`, desde el primer commit. Lint `HardcodedText` como **error**.
 - Códigos de avería: la tabla `fault_text(code, locale, title, description)` usa `en` cuando falta el idioma pedido.
 - Unidades (métricas o imperiales) independientes del idioma.
-- Preparado para Weblate o Crowdin (gratis para proyectos abiertos), y se puede citar en Patreon como forma de colaborar.
+- Preparado para Weblate o Crowdin (gratis para proyectos abiertos).
 
-## 6. Google Play, Patreon y legal
+## 6. Google Play y legal
 
 - Sin anuncios, sin compras y sin SDK de terceros. INTERNET solo para el envío anónimo opcional (ver 6b).
 - Permisos: Bluetooth (sin ubicación), USB y Wi-Fi local. Pedirlos al conectar, no al arrancar.
-- Patreon: una fila discreta en *About* y una tarjeta tras un Full scan guardado, nunca bloqueante. Abre el navegador (enlace externo, permitido por la política al no ser un pago dentro de la app).
 - Licencias: `sensors.json`, `vehicles/` y `vin.json` son **CC BY-SA 4.0** (atribución y misma licencia en esos datos), `faults` es CC0 y Barlow OFL. Pantalla *Open-source licenses*.
 - Aviso: "Not a substitute for a professional mechanic", visible antes de borrar códigos.
 - Target SDK al día, AAB firmado, página de privacidad (obligatoria aunque no se recoja nada).

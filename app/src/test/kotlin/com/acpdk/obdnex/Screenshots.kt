@@ -13,8 +13,6 @@ import com.acpdk.obdnex.core.BuiltIn
 import com.acpdk.obdnex.core.Units
 import com.acpdk.obdnex.ui.Display
 import com.acpdk.obdnex.ui.SettingsScreen
-import com.acpdk.obdnex.ui.Supporter
-import com.acpdk.obdnex.ui.SupportersContent
 import com.acpdk.obdnex.core.FuelType
 import com.acpdk.obdnex.core.derived
 import com.acpdk.obdnex.core.models
@@ -108,7 +106,7 @@ class Screenshots {
     fun home() = shot("01-home") { HomeScreen {} }
 
     @Test
-    fun about() = shot("11-about") { AboutScreen({}, {}) {} }
+    fun about() = shot("11-about") { AboutScreen({}) {} }
 
     @Test
     fun scanProgress() = shot("02-scan-progress") {
@@ -177,16 +175,6 @@ class Screenshots {
         ReadScreen(R.string.quick_scan, Load.Ready(Report(quick, TITLES)), {}) { (scan, titles) ->
             quickScanReport(scan, titles, {}, ScanTab.Faults, {}, onClear = {})
         }
-    }
-
-    @Test
-    fun supporters() = shot("20-supporters") {
-        SupportersContent(
-            listOf(
-                Supporter("Marta G.", 3), Supporter("Taller Hermanos Ruiz", 3), Supporter("Jonas", 2), Supporter("Priya S.", 2),
-                Supporter("Luca", 1), Supporter("Ana Torres", 1), Supporter("Kenji", 1), Supporter("Olivier", 1),
-            ),
-        ) {}
     }
 
     @Test

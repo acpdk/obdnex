@@ -22,8 +22,7 @@ Desarrolla la fase 6 de `PLAN.md` y la fase 7 de `SERVER_PLAN.md`. El objetivo e
 | ✓ `applicationId` definitivo | **Decidido:** `com.acpdk.obdnex` | Es permanente en Play. El `namespace` y el paquete Kotlin `app.obdmain` pueden seguir como están: no se ven y no tienen por qué coincidir |
 | Tipo de cuenta de Play Console | Personal si no hay empresa; organización si ya tienes una con D-U-N-S | Las cuentas personales nuevas necesitan la prueba cerrada de 12 testers × 14 días antes de pedir producción. Las de organización no, pero piden D-U-N-S y más verificación |
 | Servidor en la primera versión | Sí, encendido desde la prueba cerrada | Los testers ya generan datos reales y el formulario de Data safety se rellena una vez. Alternativa más simple: v1.0 sin servidor (`obdnex.server` vacío), "no se recogen datos", y el servidor en v1.1 con nueva declaración |
-| Botón de Patreon en la build de Play | No en la v1.0 (`obdnex.patreon` vacío). Dejar solo el enlace a acpdk.com y la lista de Supporters | La política de pagos de Play puede ver un botón de apoyo económico dentro de la app como pago fuera de Google Play Billing. La config ya permite quitarlo sin tocar código |
-| Estado DSA (UE) | "Non-trader" mientras no haya ingresos; revisar si Patreon se considera actividad comercial | Play lo pide para publicar en la UE. Si eres "trader", se muestran públicamente dirección, teléfono y correo |
+| Estado DSA (UE) | "Non-trader": la app es gratis y no tiene ingresos | Play lo pide para publicar en la UE. Si eres "trader", se muestran públicamente dirección, teléfono y correo |
 | ✓ Dominio, web y contacto | **Decidido:** `obdnex.com` (pendiente de comprar). Política en `https://obdnex.com/privacy`, términos en `https://obdnex.com/terms`, contacto `obdnex@acpdk.com`. Web y textos legales en inglés, con los mismos datos del responsable que acpdk.com. Para el API se propone `api.obdnex.com` | La URL del servidor y la de la política quedan compiladas en la app; cambiarlas luego obliga a otra versión. **Comprar el dominio es el primer paso pendiente** |
 
 ## 1. Dejar el repo listo
@@ -159,7 +158,6 @@ Antes de fijar el nombre, buscar "ObdNex" en Play y en registros de marcas (EUIP
 
 - Revisar cada mes los requisitos de *target API* de Play (normalmente suben cada agosto).
 - Responder reseñas, sobre todo las de adaptadores clónicos que no conectan, y ampliar la lista de compatibilidad.
-- Reactivar el botón de Patreon solo tras confirmar que la política lo permite, o enlazar solo a la página web de apoyo.
 - Automatizar la subida desde CI cuando haya cadencia de versiones.
 
 ## Pendientes en la app detectados

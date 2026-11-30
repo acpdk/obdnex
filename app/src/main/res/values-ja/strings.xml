@@ -394,17 +394,6 @@
     <string name="maker">制作者より</string>
     <string name="maker_hint">ObdNexは、クルマにテクノロジーを活かすacpdkが作っています。広告なし、課金なし、アカウント不要。</string>
     <string name="website">ウェブサイト</string>
-    <string name="supporters">サポーター</string>
-    <string name="supporters_row">これらのアプリを無料で支えてくれる人たち</string>
-    <string name="supporters_title">無料、裏はありません</string>
-    <string name="supporters_intro">私が作って公開しているアプリはすべて完全無料です。広告なし、課金なし、アカウント不要、データの販売もありません。ObdNex が役に立ったら Patreon で支援できます。お名前はアップデートごとにここに掲載されます。</string>
-    <string name="support_patreon">Patreon で支援する</string>
-    <string name="thanks_to">感謝を込めて</string>
-    <string name="supporters_empty">まだ名前はありません。あなたが最初の一人になれます。</string>
-    <string name="supporters_hint">新しい名前はアップデートごとに追加されます。</string>
-    <string name="tier_1">サポーター</string>
-    <string name="tier_2">クルー</string>
-    <string name="tier_3">スポンサー</string>
     <string name="privacy">プライバシー</string>
     <string name="privacy_summary">スキャン結果とプロフィールはこのスマートフォンにのみ保存されます。匿名共有をオンにしない限り、何も送信されません。</string>
     <string name="contact">お問い合わせ</string>

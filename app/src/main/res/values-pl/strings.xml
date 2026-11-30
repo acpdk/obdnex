@@ -382,17 +382,6 @@
     <string name="maker">Od twórcy</string>
     <string name="maker_hint">ObdNex tworzy acpdk, technologia w służbie samochodów. Bez reklam, bez płatności, bez konta.</string>
     <string name="website">Strona internetowa</string>
-    <string name="supporters">Wspierający</string>
-    <string name="supporters_row">Ludzie, dzięki którym te aplikacje są darmowe</string>
-    <string name="supporters_title">Za darmo, bez haczyka</string>
-    <string name="supporters_intro">Wszystkie aplikacje, które tworzę i publikuję, są całkowicie darmowe: bez reklam, bez płatności, bez konta i bez sprzedaży danych. Jeśli ObdNex Ci pomaga, możesz ją wesprzeć na Patreonie, a Twoje imię pojawi się tutaj w każdej aktualizacji.</string>
-    <string name="support_patreon">Wesprzyj na Patreonie</string>
-    <string name="thanks_to">Dziękujemy</string>
-    <string name="supporters_empty">Jeszcze nikogo tu nie ma. Twoje imię może być pierwsze.</string>
-    <string name="supporters_hint">Nowe imiona dochodzą z każdą aktualizacją.</string>
-    <string name="tier_1">Wspierający</string>
-    <string name="tier_2">Ekipa</string>
-    <string name="tier_3">Sponsor</string>
     <string name="privacy">Prywatność</string>
     <string name="privacy_summary">Twoje skany i profile zostają na tym telefonie. Nic nie jest wysyłane, dopóki nie włączysz anonimowego udostępniania.</string>
     <string name="contact">Kontakt</string>

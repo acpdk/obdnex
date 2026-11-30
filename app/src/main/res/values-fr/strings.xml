@@ -398,17 +398,6 @@
     <string name="maker">De la part du créateur</string>
     <string name="maker_hint">ObdNex est créée par acpdk, la technologie appliquée à l\'automobile. Sans publicité, sans paiement, sans compte.</string>
     <string name="website">Site web</string>
-    <string name="supporters">Soutiens</string>
-    <string name="supporters_row">Les personnes qui gardent ces applis gratuites</string>
-    <string name="supporters_title">Gratuit, sans piège</string>
-    <string name="supporters_intro">Toutes les applis que je crée et publie sont entièrement gratuites : sans pub, sans paiement, sans compte et sans revente de données. Si ObdNex vous aide, vous pouvez la soutenir sur Patreon et votre nom apparaîtra ici, à chaque mise à jour.</string>
-    <string name="support_patreon">Soutenir sur Patreon</string>
-    <string name="thanks_to">Merci à</string>
-    <string name="supporters_empty">Aucun nom pour l\'instant. Le vôtre peut être le premier.</string>
-    <string name="supporters_hint">Les nouveaux noms sont ajoutés à chaque mise à jour.</string>
-    <string name="tier_1">Soutien</string>
-    <string name="tier_2">Équipe</string>
-    <string name="tier_3">Mécène</string>
     <string name="privacy">Confidentialité</string>
     <string name="privacy_summary">Vos scans et vos profils restent sur ce téléphone. Rien n\'est envoyé tant que vous n\'activez pas le partage anonyme.</string>
     <string name="contact">Contact</string>
