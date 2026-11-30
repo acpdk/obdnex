@@ -381,7 +381,8 @@
     <string name="supporters">Destekçiler</string>
     <string name="supporters_row">Bu uygulamaları ücretsiz tutan kişiler</string>
     <string name="supporters_title">Ücretsiz, hilesiz</string>
-    <string name="supporters_intro">Yaptığım ve yayımladığım tüm uygulamalar tamamen ücretsiz: reklam yok, ödeme yok, hesap yok, veri satışı yok. ObdNex işine yarıyorsa Patreon üzerinden destekleyebilirsin; adın her güncellemede burada yer alır.</string>
+    <string name="supporters_intro">Yaptığım ve yayımladığım tüm uygulamalar tamamen ücretsiz: reklam yok, ödeme yok, hesap yok, veri satışı yok.</string>
+    <string name="supporters_patreon">ObdNex işine yarıyorsa Patreon üzerinden destekleyebilirsin; adın her güncellemede burada yer alır. Bu isteğe bağlıdır ve hiçbir şeyin kilidini açmaz: tüm özellikler herkes için ücretsiz kalır.</string>
     <string name="support_patreon">Patreon\'da destekle</string>
     <string name="thanks_to">Teşekkürler</string>
     <string name="supporters_empty">Henüz isim yok. İlk isim seninki olabilir.</string>

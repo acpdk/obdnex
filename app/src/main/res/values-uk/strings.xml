@@ -403,7 +403,8 @@
     <string name="supporters">Підтримка</string>
     <string name="supporters_row">Люди, завдяки яким ці застосунки безкоштовні</string>
     <string name="supporters_title">Безкоштовно, без підступу</string>
-    <string name="supporters_intro">Усі застосунки, які я створюю й публікую, повністю безкоштовні: без реклами, без платежів, без акаунта й без продажу даних. Якщо ObdNex вам допомагає, підтримайте його на Patreon, і ваше ім’я з’явиться тут у кожному оновленні.</string>
+    <string name="supporters_intro">Усі застосунки, які я створюю й публікую, повністю безкоштовні: без реклами, без платежів, без акаунта й без продажу даних.</string>
+    <string name="supporters_patreon">Якщо ObdNex вам допомагає, підтримайте його на Patreon, і ваше ім’я з’явиться тут у кожному оновленні. Це необов’язково й нічого не відкриває: усі функції залишаються безкоштовними для всіх.</string>
     <string name="support_patreon">Підтримати на Patreon</string>
     <string name="thanks_to">Дякуємо</string>
     <string name="supporters_empty">Поки що імен немає. Ваше може бути першим.</string>

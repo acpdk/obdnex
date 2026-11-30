@@ -397,7 +397,8 @@
     <string name="supporters">支持者</string>
     <string name="supporters_row">让这些应用保持免费的人</string>
     <string name="supporters_title">免费，没有套路</string>
-    <string name="supporters_intro">我开发和发布的所有应用都完全免费：没有广告、没有付费、无需账号，也不出售数据。如果 ObdNex 对你有帮助，可以在 Patreon 上支持它，你的名字会在每次更新中出现在这里。</string>
+    <string name="supporters_intro">我开发和发布的所有应用都完全免费：没有广告、没有付费、无需账号，也不出售数据。</string>
+    <string name="supporters_patreon">如果 ObdNex 对你有帮助，可以在 Patreon 上支持它，你的名字会在每次更新中出现在这里。支持完全自愿，不会解锁任何功能：所有功能对所有人都免费。</string>
     <string name="support_patreon">在 Patreon 上支持</string>
     <string name="thanks_to">感谢</string>
     <string name="supporters_empty">还没有名字。你的名字可以成为第一个。</string>

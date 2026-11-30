@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.acpdk.obdnex.BuildConfig
 import com.acpdk.obdnex.R
 import com.acpdk.obdnex.ui.kit.DkButton
+import com.acpdk.obdnex.ui.kit.DkIcons
 import com.acpdk.obdnex.ui.kit.DkSpace
 import com.acpdk.obdnex.ui.kit.DkTheme
 import com.acpdk.obdnex.ui.kit.Group
@@ -57,7 +58,7 @@ fun SupportersScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun SupportersContent(all: List<Supporter>, onBack: () -> Unit) {
+fun SupportersContent(all: List<Supporter>, onBack: () -> Unit, patreon: String = BuildConfig.PATREON) {
     val uri = LocalUriHandler.current
     val supporters = all.filter { it.tier in 1..Tier.entries.size }.sortedWith(compareByDescending<Supporter> { it.tier }.thenBy { it.name.lowercase() })
     Page(stringResource(R.string.supporters), onBack) {
@@ -65,15 +66,21 @@ fun SupportersContent(all: List<Supporter>, onBack: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(DkSpace.s3)) {
                 Text(stringResource(R.string.supporters_title), style = MaterialTheme.typography.headlineSmall, color = DkTheme.colors.text)
                 Text(stringResource(R.string.supporters_intro), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted)
-                if (BuildConfig.PATREON.isNotBlank()) DkButton(stringResource(R.string.support_patreon), { uri.openUri(BuildConfig.PATREON) }, block = true)
+                if (patreon.isNotBlank()) {
+                    Text(stringResource(R.string.supporters_patreon), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted)
+                    DkButton(stringResource(R.string.support_patreon), { uri.openUri(patreon) }, icon = DkIcons.Heart, block = true)
+                }
             }
         }
         item {
-            Group(stringResource(R.string.thanks_to), hint = stringResource(if (supporters.isEmpty()) R.string.supporters_empty else R.string.supporters_hint)) {
+            // "Yours could be the first" only makes sense when there is a way to join.
+            val hint = if (supporters.isEmpty() && patreon.isNotBlank()) R.string.supporters_empty else R.string.supporters_hint
+            Group(stringResource(R.string.thanks_to), hint = stringResource(hint)) {
                 supporters.forEach { supporter -> row { Name(supporter) } }
             }
         }
-        item {
+        // The tier legend explains the marks next to each name, so it is hidden while the list is empty.
+        if (supporters.isNotEmpty()) item {
             Row(Modifier.padding(horizontal = DkSpace.s1), horizontalArrangement = Arrangement.spacedBy(DkSpace.s4)) {
                 Tier.entries.reversed().forEach { tier ->
                     Row(horizontalArrangement = Arrangement.spacedBy(DkSpace.s1), verticalAlignment = Alignment.CenterVertically) {

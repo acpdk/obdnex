@@ -399,7 +399,8 @@
     <string name="supporters">Supporters</string>
     <string name="supporters_row">The people who keep these apps free</string>
     <string name="supporters_title">Free, with no catch</string>
-    <string name="supporters_intro">Every app I make and publish is completely free: no ads, no payments, no account and no data sold. If ObdNex helps you, you can support it on Patreon and your name will appear here, in every update.</string>
+    <string name="supporters_intro">Every app I make and publish is completely free: no ads, no payments, no account and no data sold.</string>
+    <string name="supporters_patreon">If ObdNex helps you, you can support it on Patreon and your name will appear here, in every update. It\'s optional and unlocks nothing: every feature stays free for everyone.</string>
     <string name="support_patreon">Support on Patreon</string>
     <string name="thanks_to">Thanks to</string>
     <string name="supporters_empty">No names yet. Yours could be the first.</string>

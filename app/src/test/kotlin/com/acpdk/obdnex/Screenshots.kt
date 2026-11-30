@@ -186,7 +186,9 @@ class Screenshots {
                 Supporter("Marta G.", 3), Supporter("Taller Hermanos Ruiz", 3), Supporter("Jonas", 2), Supporter("Priya S.", 2),
                 Supporter("Luca", 1), Supporter("Ana Torres", 1), Supporter("Kenji", 1), Supporter("Olivier", 1),
             ),
-        ) {}
+            onBack = {},
+            patreon = "https://www.patreon.com/example",
+        )
     }
 
     @Test

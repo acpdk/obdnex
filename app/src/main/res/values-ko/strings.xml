@@ -397,7 +397,8 @@
     <string name="supporters">후원자</string>
     <string name="supporters_row">이 앱들을 무료로 지켜 주는 분들</string>
     <string name="supporters_title">무료, 숨은 조건 없음</string>
-    <string name="supporters_intro">제가 만들고 출시하는 모든 앱은 완전히 무료예요. 광고도, 결제도, 계정도 없고 데이터도 팔지 않아요. ObdNex가 도움이 된다면 Patreon에서 후원할 수 있고, 업데이트마다 여기에 이름이 표시돼요.</string>
+    <string name="supporters_intro">제가 만들고 출시하는 모든 앱은 완전히 무료예요. 광고도, 결제도, 계정도 없고 데이터도 팔지 않아요.</string>
+    <string name="supporters_patreon">ObdNex가 도움이 된다면 Patreon에서 후원할 수 있고, 업데이트마다 여기에 이름이 표시돼요. 후원은 선택이며 잠금 해제되는 기능은 없어요. 모든 기능은 누구에게나 무료예요.</string>
     <string name="support_patreon">Patreon에서 후원하기</string>
     <string name="thanks_to">고마운 분들</string>
     <string name="supporters_empty">아직 이름이 없어요. 첫 번째가 되어 주세요.</string>
