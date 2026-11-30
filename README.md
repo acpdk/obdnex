@@ -23,7 +23,7 @@ Release builds are signed when `keystore.properties` (with `storeFile`, `storePa
 Screenshots of the main screens, drawn on the JVM with sample data and no emulator, are refreshed into `app/build/outputs/roborazzi/`; copy them to `screenshots/` when the UI changes:
 
 ```bash
-./gradlew :app:testDebugUnitTest -Pobdnex.server= -Pobdnex.patreon=https://www.patreon.com/example --tests 'com.acpdk.obdnex.Screenshots'
+./gradlew :app:testDebugUnitTest -Pobdnex.server= --tests 'com.acpdk.obdnex.Screenshots'
 ```
 
 ## Trying it without a car
@@ -44,7 +44,7 @@ The app talks to the server in [acpdk/obdnex-server](https://github.com/acpdk/ob
 ./gradlew :app:assembleRelease -Pobdnex.server=https://api.example.com
 ```
 
-The About screen links to [acpdk.com](https://acpdk.com), the Supporters page and, when `obdnex.privacy` is set, the privacy policy. The Supporters page shows the Patreon button only when `obdnex.patreon` is set; its names come from `app/src/main/assets/supporters.json`, `{"supporters": [{"name": "Ana", "tier": 1}]}`, with tier 1 to 3, and are updated with each release.
+The About screen links to [acpdk.com](https://acpdk.com) and, when `obdnex.privacy` is set, the privacy policy.
 
 ## Translations
 

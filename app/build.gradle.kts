@@ -17,7 +17,6 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "CONTACT", "\"${providers.gradleProperty("obdnex.contact").getOrElse("")}\"")
-        buildConfigField("String", "PATREON", "\"${providers.gradleProperty("obdnex.patreon").getOrElse("")}\"")
         buildConfigField("String", "PRIVACY", "\"${providers.gradleProperty("obdnex.privacy").getOrElse("")}\"")
         check(providers.gradleProperty("obdnex.server").getOrElse("").isBlank() || providers.gradleProperty("obdnex.contact").getOrElse("").isNotBlank()) {
             "Set obdnex.contact, who answers for the shared data, when obdnex.server is set"
