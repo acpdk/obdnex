@@ -1,6 +1,6 @@
 # ObdNex: plan de publicación en Google Play
 
-Desarrolla la fase 6 de `PLAN.md` y la fase 7 de `SERVER_PLAN.md`. El objetivo es pasar del repo actual a la app en producción en Google Play, con el servidor funcionando y todo lo legal en orden. El cambio de nombre (display name, propiedades de Gradle `obdnex.*`, crate `obdnex-server`) va en su propio PR y aquí solo se da por hecho.
+Desarrolla la fase 6 de `docs/plan.md` y la fase 7 de [el plan del servidor](https://github.com/acpdk/obdnex-server/blob/main/docs/plan.md). El objetivo es pasar del repo actual a la app en producción en Google Play, con el servidor funcionando y todo lo legal en orden. El cambio de nombre (display name, propiedades de Gradle `obdnex.*`, crate `obdnex-server`) va en su propio PR y aquí solo se da por hecho.
 
 **Duración estimada: unas 4–5 semanas**, de las que 2 son la prueba cerrada obligatoria de 14 días si la cuenta de desarrollador es personal.
 

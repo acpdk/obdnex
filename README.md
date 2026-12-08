@@ -2,6 +2,10 @@
 
 An Android app for OBD-II car diagnostics: quick and full scans, freeze frames, live data, drive tests and an offline trouble code lookup. No ads, no payments.
 
+> **Most of ObdNex was written by large language models**, its code, tests and documentation, and reviewed by one person. It reads and can clear trouble codes in a real car: check what it tells you before you act on it.
+
+**Status:** in development, not yet on Google Play. The plan is in [docs/plan.md](docs/plan.md), the road to release in [docs/publish-plan.md](docs/publish-plan.md) and the known limits in [docs/debt.md](docs/debt.md). To help, read [CONTRIBUTING.md](CONTRIBUTING.md); to report a vulnerability, [SECURITY.md](SECURITY.md).
+
 ## Modules
 
 | Module | Contents |
