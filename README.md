@@ -48,7 +48,7 @@ The app talks to the server in [acpdk/obdnex-server](https://github.com/acpdk/ob
 ./gradlew :app:assembleRelease -Pobdnex.server=https://api.example.com
 ```
 
-The About screen links to [acpdk.com](https://acpdk.com), the Supporters page and, when `obdnex.privacy` is set, the privacy policy. The Supporters page shows the Patreon text and button only when `obdnex.patreon` is set (without it, the page still lists names but does not invite anyone to join); its names come from `app/src/main/assets/supporters.json`, `{"supporters": [{"name": "Ana", "tier": 1}]}`, with tier 1 to 3, and are updated with each release.
+The About screen links to [acpdk.com](https://acpdk.com), the Supporters page and, when `obdnex.privacy` is set, the privacy policy. The Supporters page shows the GitHub Sponsors text and button only when `obdnex.sponsors` is set to a GitHub Sponsors page, such as `https://github.com/sponsors/acpdk` (without it, the page still lists names but does not invite anyone to join); its names come from `app/src/main/assets/supporters.json`, `{"supporters": [{"name": "Ana", "tier": 1}]}`, with tier 1 to 3, and are updated with each release.
 
 ## Translations
 

@@ -187,7 +187,7 @@ class Screenshots {
                 Supporter("Luca", 1), Supporter("Ana Torres", 1), Supporter("Kenji", 1), Supporter("Olivier", 1),
             ),
             onBack = {},
-            patreon = "https://www.patreon.com/example",
+            sponsors = "https://github.com/sponsors/example",
         )
     }
 

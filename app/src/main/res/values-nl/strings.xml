@@ -382,8 +382,8 @@
     <string name="supporters_row">De mensen die deze apps gratis houden</string>
     <string name="supporters_title">Gratis, zonder addertje</string>
     <string name="supporters_intro">Alle apps die ik maak en publiceer zijn helemaal gratis: geen advertenties, geen betalingen, geen account en geen verkoop van gegevens.</string>
-    <string name="supporters_patreon">Helpt ObdNex je, dan kun je het steunen op Patreon en verschijnt je naam hier, bij elke update. Het is vrijwillig en ontgrendelt niets: alle functies blijven gratis voor iedereen.</string>
-    <string name="support_patreon">Steunen op Patreon</string>
+    <string name="supporters_sponsors">Helpt ObdNex je, dan kun je het steunen op GitHub Sponsors en verschijnt je naam hier, bij elke update. Het is vrijwillig en ontgrendelt niets: alle functies blijven gratis voor iedereen.</string>
+    <string name="support_sponsors">Steunen op GitHub Sponsors</string>
     <string name="thanks_to">Met dank aan</string>
     <string name="supporters_empty">Nog geen namen. De jouwe kan de eerste zijn.</string>
     <string name="supporters_hint">Nieuwe namen komen erbij bij elke update.</string>
