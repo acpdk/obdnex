@@ -58,7 +58,7 @@ fun SupportersScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun SupportersContent(all: List<Supporter>, onBack: () -> Unit, patreon: String = BuildConfig.PATREON) {
+fun SupportersContent(all: List<Supporter>, onBack: () -> Unit, sponsors: String = BuildConfig.SPONSORS) {
     val uri = LocalUriHandler.current
     val supporters = all.filter { it.tier in 1..Tier.entries.size }.sortedWith(compareByDescending<Supporter> { it.tier }.thenBy { it.name.lowercase() })
     Page(stringResource(R.string.supporters), onBack) {
@@ -66,15 +66,15 @@ fun SupportersContent(all: List<Supporter>, onBack: () -> Unit, patreon: String 
             Column(verticalArrangement = Arrangement.spacedBy(DkSpace.s3)) {
                 Text(stringResource(R.string.supporters_title), style = MaterialTheme.typography.headlineSmall, color = DkTheme.colors.text)
                 Text(stringResource(R.string.supporters_intro), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted)
-                if (patreon.isNotBlank()) {
-                    Text(stringResource(R.string.supporters_patreon), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted)
-                    DkButton(stringResource(R.string.support_patreon), { uri.openUri(patreon) }, icon = DkIcons.Heart, block = true)
+                if (sponsors.isNotBlank()) {
+                    Text(stringResource(R.string.supporters_sponsors), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted)
+                    DkButton(stringResource(R.string.support_sponsors), { uri.openUri(sponsors) }, icon = DkIcons.Heart, block = true)
                 }
             }
         }
         item {
             // "Yours could be the first" only makes sense when there is a way to join.
-            val hint = if (supporters.isEmpty() && patreon.isNotBlank()) R.string.supporters_empty else R.string.supporters_hint
+            val hint = if (supporters.isEmpty() && sponsors.isNotBlank()) R.string.supporters_empty else R.string.supporters_hint
             Group(stringResource(R.string.thanks_to), hint = stringResource(hint)) {
                 supporters.forEach { supporter -> row { Name(supporter) } }
             }
