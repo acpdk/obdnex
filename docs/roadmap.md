@@ -14,7 +14,6 @@ ObdNex is an Android app for OBD-II diagnostics that works without accounts, ads
 
 - Versioned releases: signed APKs with checksums on each `vX.Y.Z` tag.
 - Line coverage threshold for `core` and one local command that reproduces the CI.
-- Property tests with random and malformed adapter answers for the OBD and ELM327 parsers.
 - Unit tests for the `transport` and `data` modules.
 - A Google Play release, with the closed test Play requires for new developer accounts.
 
