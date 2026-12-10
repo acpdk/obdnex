@@ -13,4 +13,4 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
-- Live data reads distances, times and energy every 30 cycles instead of every 10, leaving more requests for fast-changing sensors.
+- Live data reads distances, times and energy every 30 cycles instead of every 10, and oxygen, NOx, particulate and gear sensors every cycle instead of every 10. Slower PIDs take turns instead of all landing on the same cycle.

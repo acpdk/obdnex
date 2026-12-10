@@ -233,8 +233,10 @@ class LiveSession(
             val now = cycle++
             val derived = state.derived.filterKeys { it.sensor in state.selected }
             val inputs = derived.values.flatten().toSet()
+            // Each PID's code shifts its turn, so the slower PIDs do not all fall on the same cycle.
             val pids = state.available.filter { pid ->
-                pid.sensors.any { (it in state.selected || it.id in inputs) && (now % it.period == 0 || it.id !in latest) }
+                val turn = now + pid.code.toInt(16)
+                pid.sensors.any { (it in state.selected || it.id in inputs) && (turn % it.period == 0 || it.id !in latest) }
             }
             val commands = state.commands.filter { command ->
                 command.sensors.any { it in state.selected } && (now % (command.seconds * CYCLES_PER_SECOND) == 0 || command.sensors.none { it.id in latest })

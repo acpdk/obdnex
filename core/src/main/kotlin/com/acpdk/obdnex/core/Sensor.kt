@@ -64,16 +64,16 @@ data class LiveRecording(val tracks: List<SensorTrack>) {
 }
 
 /**
- * How many live cycles pass between two reads of this sensor. Temperatures and states change over seconds, and
+ * How many live cycles pass between two reads of this sensor. Temperatures, counts and modes change over seconds, and
  * distances, times and energy over minutes, so reading them less often leaves more of the adapter for the rest.
  */
-val Sensor.period get() = when (unit) {
-    in GRADUAL_UNITS -> GRADUAL_PERIOD
-    in SLOW_UNITS -> SLOW_PERIOD
+val Sensor.period get() = when {
+    unit in GRADUAL_UNITS -> GRADUAL_PERIOD
+    unit == "°C" || id in COUNTS -> SLOW_PERIOD
     else -> 1
 }
 
 private const val SLOW_PERIOD = 10
 private const val GRADUAL_PERIOD = 30
-private val SLOW_UNITS = setOf("°C", "")
+private val COUNTS = setOf("DTC_CNT", "WARM_UPS", "NUMPSATRIPSFLTMEMCLR", "EXH_PM_OCC_CNT", "DEFA_MODE", "DEFB_MODE")
 private val GRADUAL_UNITS = setOf("km", "h", "min", "s", "kWh")
