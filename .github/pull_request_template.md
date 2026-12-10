@@ -5,7 +5,7 @@
 ## How it was checked
 
 - [ ] One goal, small, with its documentation updated
-- [ ] `./gradlew :core:test :app:lintDebug :app:assembleDebug` and `python3 tools/sim/check.py` pass
+- [ ] `make ci` passes
 - [ ] Checked on the simulator or a real car, if it changes how the app talks to the adapter
 - [ ] New limits or shortcuts are recorded in `docs/debt.md`
 
