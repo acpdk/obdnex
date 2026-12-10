@@ -53,7 +53,7 @@ class ObdApplication : Application(), Configuration.Provider {
     val models by lazy { asset("models.txt").lines().filter(String::isNotBlank) }
     val faults = FaultCatalog { assets.open("faults.jsonl") }
     private val vehicleLoading = Mutex()
-    @Volatile private var vehicles: VehicleData? = null
+    private var vehicles: VehicleData? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -170,7 +170,8 @@ class ObdApplication : Application(), Configuration.Provider {
             vehicles?.takeIf { it.car == car } ?: run {
                 val make = profile.make.ifBlank { null }
                 val lines = assets.open(VEHICLES).bufferedReader().useLines { makeLines(it, make) }
-                VehicleData(car, manufacturerCommands(lines.asSequence(), make, profile.model.ifBlank { null }, profile.year), moduleHeaders(lines.asSequence(), make))
+                val commands = runCatching { manufacturerCommands(lines.asSequence(), make, profile.model.ifBlank { null }, profile.year) }.getOrDefault(emptyList())
+                VehicleData(car, commands, moduleHeaders(lines.asSequence(), make))
             }.also { vehicles = it }
         }
     }
