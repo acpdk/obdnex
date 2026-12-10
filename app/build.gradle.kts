@@ -101,6 +101,7 @@ dependencies {
     implementation(libs.coroutines.core)
     implementation(libs.serialization.json)
     implementation(libs.work)
+    // Compose brings it too; named here so sideloaded APKs install the Baseline Profile whatever Compose pulls in.
     implementation(libs.profileinstaller)
     baselineProfile(project(":baselineprofile"))
     debugImplementation(libs.compose.ui.tooling)
