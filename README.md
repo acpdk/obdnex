@@ -49,8 +49,8 @@ More in [screenshots/](screenshots).
 ## Build
 
 ```bash
-./gradlew :core:test :app:lintDebug :app:assembleDebug
-python3 tools/sim/check.py
+make app        # tests, coverage, lint, debug APK and the simulator check, as in CI
+make ci         # the above plus gitleaks and zizmor, if installed
 ```
 
 Release builds are signed when `keystore.properties` (with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`) exists in the project root. It and the keystore stay out of git.
@@ -84,6 +84,15 @@ The About screen links to [acpdk.com](https://acpdk.com), the Supporters page an
 ## Translations
 
 English is the base language, translated into Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Arabic, Hindi, Indonesian, Japanese, Korean and Chinese (Simplified). Every user-facing text lives in `app/src/main/res/values/strings.xml`; lint fails the build on hardcoded text or a missing translation. Add a language with `values-<code>/strings.xml`. Sensor names and trouble code descriptions come from the bundled data and stay in English.
+
+## Releases
+
+Versions follow [SemVer](https://semver.org/) and are listed in `CHANGELOG.md`. Pushing a tag `vX.Y.Z` that matches `versionName` builds the signed release APK and publishes it on GitHub Releases with `SHA256SUMS` and the signing certificate. To check a download:
+
+```bash
+sha256sum -c SHA256SUMS
+apksigner verify --print-certs obdnex-vX.Y.Z.apk   # compare with signing-certificate.txt
+```
 
 ## License
 

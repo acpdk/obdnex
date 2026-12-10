@@ -22,8 +22,8 @@ Thanks for helping. Most of this repository is written by large language models 
 The CI runs these; please run them before pushing:
 
 ```bash
-./gradlew :core:test :data:lintDebug :transport:lintDebug :app:lintDebug :app:assembleDebug
-python3 tools/sim/check.py
+make app   # tests, coverage, lint, debug APK and the simulator check
+make ci    # the above plus gitleaks and zizmor
 ```
 
 ## License
