@@ -44,6 +44,7 @@ More in [screenshots/](screenshots).
 | `transport` | Adapter links: Bluetooth, Bluetooth LE, Wi-Fi and USB |
 | `data` | Room database: profiles, history and the report outbox |
 | `app` | Compose UI, navigation and connection state |
+| `baselineprofile` | Generates the app's Baseline Profile on an emulator |
 | `tools/sim` | A simulated vehicle with an ELM327 adapter on the network, see `tools/sim/README.md` |
 
 ## Build
@@ -59,6 +60,12 @@ Screenshots of the main screens, drawn on the JVM with sample data and no emulat
 
 ```bash
 ./gradlew :app:testDebugUnitTest -Pobdnex.server= --tests 'com.acpdk.obdnex.Screenshots'
+```
+
+The Baseline Profile tells Android which code to compile ahead of time, so the app starts faster from the first launch. Regenerate it after large UI changes, on a computer with an emulator (KVM on Linux), and commit the file it writes to `app/src/release/generated/baselineProfiles/`:
+
+```bash
+./gradlew :app:generateBaselineProfile
 ```
 
 ## Trying it without a car

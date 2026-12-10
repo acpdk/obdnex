@@ -10,3 +10,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - Offline fault database with causes, symptoms and repair estimates.
 - Optional anonymous reports to the ObdNex server, off by default.
 - Simulated vehicle in `tools/sim` for testing without a car.
+- A `baselineprofile` module that generates a Baseline Profile, and the profile installer, so release builds start faster once a profile is committed.
