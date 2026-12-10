@@ -12,7 +12,7 @@
 - `app/src/main/assets/vehicles.jsonl` is derived from the vehicle signal sets of [OBDb](https://github.com/OBDb),
   licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and is distributed under the same license.
   Rebuild it with `python3 tools/obdb/build.py`.
-- `app/src/main/assets/faults.jsonl` is derived from [OBDex](https://github.com/foerbsnavi/OBDex), released under CC0 1.0.
+- `app/src/data/faults.jsonl` is derived from [OBDex](https://github.com/foerbsnavi/OBDex), released under CC0 1.0. The build splits it into `faults/` assets.
 
 # Third-party fonts
 

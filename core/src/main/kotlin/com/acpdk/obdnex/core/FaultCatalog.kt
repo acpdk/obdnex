@@ -53,7 +53,12 @@ enum class Difficulty {
 @Serializable
 data class FaultTitle(val code: String, val title: String)
 
-class FaultCatalog(private val open: () -> InputStream) {
+/**
+ * The offline fault catalog, split at build time so no lookup reads all of it: [TITLES] lists every code and title,
+ * one `code<TAB>title` per line, and [shard] holds the full entries whose code starts the same way.
+ * [open] gives one of those files by name.
+ */
+class FaultCatalog(private val open: (String) -> InputStream) {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val loading = Mutex()
@@ -79,7 +84,9 @@ class FaultCatalog(private val open: () -> InputStream) {
     }
 
     suspend fun find(code: String): FaultInfo? = withContext(Dispatchers.IO) {
-        open().bufferedReader().useLines { lines ->
+        val name = shard(code) ?: return@withContext null
+        val stream = runCatching { open(name) }.getOrNull() ?: return@withContext null
+        stream.bufferedReader().useLines { lines ->
             lines.firstOrNull { it.startsWith("{\"code\":\"$code\"") }
                 ?.let { json.decodeFromString<FaultInfo>(it) }
                 ?.let { it.copy(title = sentence(it.title)) }
@@ -88,8 +95,8 @@ class FaultCatalog(private val open: () -> InputStream) {
 
     private suspend fun titles(): Map<String, String> = titles ?: loading.withLock {
         titles ?: withContext(Dispatchers.IO) {
-            open().bufferedReader().useLines { lines ->
-                lines.mapNotNull { runCatching { json.decodeFromString<FaultTitle>(it) }.getOrNull() }.associate { it.code to sentence(it.title) }
+            open(TITLES).bufferedReader().useLines { lines ->
+                lines.mapNotNull { line -> line.split('\t', limit = 2).takeIf { it.size == 2 } }.associate { (code, title) -> code to sentence(title) }
             }
         }.also { loaded ->
             lowered = loaded.map { (code, title) -> code to title.lowercase() }
@@ -97,8 +104,13 @@ class FaultCatalog(private val open: () -> InputStream) {
         }
     }
 
-    private companion object {
-        const val LIMIT = 100
+    companion object {
+        const val TITLES = "faults/titles.tsv"
+        private const val SHARD = 3
+        private const val LIMIT = 100
+
+        /** The file holding [code]'s entry, or null for a code that cannot name one. */
+        fun shard(code: String): String? = code.take(SHARD).takeIf { it.length == SHARD && it.all { c -> c in 'A'..'Z' || c in '0'..'9' } }?.let { "faults/$it.jsonl" }
     }
 }
 
