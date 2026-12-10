@@ -112,7 +112,8 @@ private fun SensorCard(sensor: Sensor, track: Track?, large: Boolean, gauge: Gau
 @Composable
 private fun Sparkline(samples: List<Sample>, modifier: Modifier) {
     val line = DkTheme.colors.accent
-    val recent = samples.takeLastWhile { it.seconds >= samples.last().seconds - WINDOW }
+    val since = samples.last().seconds - WINDOW
+    val recent = samples.subList(samples.binarySearch { it.seconds.compareTo(since) }.let { if (it < 0) -it - 1 else it }, samples.size)
     val low = recent.minOf { it.value }
     val span = (recent.maxOf { it.value } - low).takeIf { it > 0f } ?: 1f
     val first = recent.first().seconds
@@ -124,7 +125,7 @@ private fun Sparkline(samples: List<Sample>, modifier: Modifier) {
         )
         val path = Path().apply {
             point(recent.first()).let { moveTo(it.x, it.y) }
-            recent.drop(1).forEach { point(it).let { at -> lineTo(at.x, at.y) } }
+            for (index in 1 until recent.size) point(recent[index]).let { lineTo(it.x, it.y) }
         }
         drawPath(path, line, style = Stroke(width = 2.dp.toPx()))
     }

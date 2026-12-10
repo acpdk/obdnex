@@ -10,3 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Offline fault database with causes, symptoms and repair estimates.
 - Optional anonymous reports to the ObdNex server, off by default.
 - Simulated vehicle in `tools/sim` for testing without a car.
+
+### Changed
+
+- Live data adds each reading without copying the sensor's history, and the card sparklines no longer copy their samples on every redraw.
