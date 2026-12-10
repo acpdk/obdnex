@@ -1,5 +1,6 @@
 package com.acpdk.obdnex.core
 
+import java.io.FileNotFoundException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -16,7 +17,7 @@ class FaultCatalogTest {
         "faults/P04.jsonl" to """{"code":"P0420","title":"Catalyst System Efficiency Below Threshold"}""",
     )
     private val opened = mutableListOf<String>()
-    private val catalog = FaultCatalog { name -> opened += name; files.getValue(name).byteInputStream() }
+    private val catalog = FaultCatalog { name -> opened += name; (files[name] ?: throw FileNotFoundException(name)).byteInputStream() }
 
     @Test
     fun searchesByCodeOrWords() = runBlocking {

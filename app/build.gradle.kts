@@ -124,6 +124,7 @@ dependencies {
  * Splits the fault catalog so the app never reads all of it: `faults/titles.tsv` holds every code and title for
  * search, and `faults/<first three characters>.jsonl` the full entries. Must match `FaultCatalog` in `core`.
  */
+@CacheableTask
 abstract class SplitFaults : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -139,12 +140,13 @@ abstract class SplitFaults : DefaultTask() {
         root.mkdirs()
         val shards = sortedMapOf<String, StringBuilder>()
         val titles = StringBuilder()
+        val parser = JsonSlurper()
         catalog.get().asFile.forEachLine { line ->
             if (line.isBlank()) return@forEachLine
-            val entry = JsonSlurper().parseText(line) as Map<*, *>
+            val entry = parser.parseText(line) as Map<*, *>
             val code = entry["code"] as String
             check(CODE.matches(code)) { "Unexpected fault code: $code" }
-            val title = (entry["title"] as String).replace(Regex("\\s"), " ")
+            val title = (entry["title"] as String).replace(SPACE, " ")
             titles.append(code).append('\t').append(title).append('\n')
             shards.getOrPut(code.take(SHARD)) { StringBuilder() }.append(line).append('\n')
         }
@@ -155,5 +157,6 @@ abstract class SplitFaults : DefaultTask() {
     private companion object {
         const val SHARD = 3
         val CODE = Regex("[A-Z0-9]{5}")
+        val SPACE = Regex("\\s")
     }
 }

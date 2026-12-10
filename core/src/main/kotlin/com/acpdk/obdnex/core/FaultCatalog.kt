@@ -1,5 +1,6 @@
 package com.acpdk.obdnex.core
 
+import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -85,7 +86,11 @@ class FaultCatalog(private val open: (String) -> InputStream) {
 
     suspend fun find(code: String): FaultInfo? = withContext(Dispatchers.IO) {
         val name = shard(code) ?: return@withContext null
-        val stream = runCatching { open(name) }.getOrNull() ?: return@withContext null
+        val stream = try {
+            open(name)
+        } catch (_: IOException) {
+            return@withContext null
+        }
         stream.bufferedReader().useLines { lines ->
             lines.firstOrNull { it.startsWith("{\"code\":\"$code\"") }
                 ?.let { json.decodeFromString<FaultInfo>(it) }
