@@ -22,13 +22,13 @@ More in [screenshots/](screenshots).
 ## Features
 
 - **Scans:** a quick scan of the engine and a full scan of every module that answers, with freeze frames and readiness monitors.
-- **Clearing codes:** over OBD-II and UDS, with a clear report when the car turns it down.
+- **Clearing codes:** over OBD-II, and over UDS for modules on CAN cars, with a clear report when the car turns it down.
 - **Live data:** cards and charts, templates, recordings to study later and each car's usual values.
 - **Drive tests:** guided checks of fuel trims, oxygen sensors, thermostat, air flow, charging and misfires.
 - **Offline lookup:** more than 9,500 trouble codes with causes, symptoms and repair hints, plus VIN decoding.
 - **Adapters:** ELM327-compatible over Bluetooth, Bluetooth LE, Wi-Fi and USB.
 - **Private by default:** no accounts, no ads and no location permission. Anonymous reports are opt-in and off by default.
-- **17 languages** besides English.
+- **Translated** into 16 languages besides English.
 
 ## Requirements
 
@@ -42,6 +42,7 @@ More in [screenshots/](screenshots).
 | --- | --- |
 | `core` | Plain Kotlin: OBD protocol and diagnostics, unit tested without Android |
 | `transport` | Adapter links: Bluetooth, Bluetooth LE, Wi-Fi and USB |
+| `data` | Room database: profiles, history and the report outbox |
 | `app` | Compose UI, navigation and connection state |
 | `tools/sim` | A simulated vehicle with an ELM327 adapter on the network, see `tools/sim/README.md` |
 
