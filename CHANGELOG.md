@@ -10,3 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Offline fault database with causes, symptoms and repair estimates.
 - Optional anonymous reports to the ObdNex server, off by default.
 - Simulated vehicle in `tools/sim` for testing without a car.
+
+### Changed
+
+- Freeze frames ask only for the PIDs each frame stores, three at a time on CAN, instead of one request per supported PID.
