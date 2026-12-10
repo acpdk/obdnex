@@ -49,8 +49,8 @@ More in [screenshots/](screenshots).
 ## Build
 
 ```bash
-./gradlew :core:test :app:lintDebug :app:assembleDebug
-python3 tools/sim/check.py
+make app        # tests, coverage, lint, debug APK and the simulator check, as in CI
+make ci         # the above plus gitleaks and zizmor, if installed
 ```
 
 Release builds are signed when `keystore.properties` (with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`) exists in the project root. It and the keystore stay out of git.
