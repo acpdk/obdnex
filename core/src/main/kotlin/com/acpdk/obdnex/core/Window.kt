@@ -5,7 +5,8 @@ package com.acpdk.obdnex.core
  *
  * Appending writes into a shared array when nobody has appended after this window yet; otherwise, or when the array
  * is full, the kept items are copied to a new one. A window never sees items added after it, so every window stays
- * the same list for as long as it is held.
+ * the same list for as long as it is held. Reads take no lock: use a window from one thread, or hand it over safely,
+ * as a StateFlow does.
  */
 class Window<T> private constructor(private val store: Store<T>, private val from: Int, private val until: Int, val limit: Int) :
     AbstractList<T>(), RandomAccess {
