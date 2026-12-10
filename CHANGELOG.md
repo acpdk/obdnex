@@ -10,3 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Offline fault database with causes, symptoms and repair estimates.
 - Optional anonymous reports to the ObdNex server, off by default.
 - Simulated vehicle in `tools/sim` for testing without a car.
+
+### Changed
+
+- Live data reads distances, times and energy every 30 cycles instead of every 10, leaving more requests for fast-changing sensors.
