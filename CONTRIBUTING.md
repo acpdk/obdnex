@@ -6,7 +6,7 @@ Thanks for helping. Most of this repository is written by large language models 
 
 - Open an issue first for anything larger than a fix, so we can agree on the approach.
 - Report vulnerabilities privately, as [SECURITY.md](SECURITY.md) explains, never in a public issue.
-- The design lives in [docs/plan.md](docs/plan.md) and the known limits in [docs/debt.md](docs/debt.md).
+- The roadmap and design principles live in [docs/roadmap.md](docs/roadmap.md) and the known limits in [docs/debt.md](docs/debt.md).
 
 ## Pull requests
 
