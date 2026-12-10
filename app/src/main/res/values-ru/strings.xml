@@ -404,8 +404,8 @@
     <string name="supporters_row">Люди, благодаря которым эти приложения бесплатны</string>
     <string name="supporters_title">Бесплатно, без подвоха</string>
     <string name="supporters_intro">Все приложения, которые я создаю и публикую, полностью бесплатны: без рекламы, без платежей, без аккаунта и без продажи данных.</string>
-    <string name="supporters_patreon">Если ObdNex вам помогает, поддержите его на Patreon, и ваше имя появится здесь в каждом обновлении. Это необязательно и ничего не открывает: все функции остаются бесплатными для всех.</string>
-    <string name="support_patreon">Поддержать на Patreon</string>
+    <string name="supporters_sponsors">Если ObdNex вам помогает, поддержите его через GitHub Sponsors, и ваше имя появится здесь в каждом обновлении. Это необязательно и ничего не открывает: все функции остаются бесплатными для всех.</string>
+    <string name="support_sponsors">Поддержать через GitHub Sponsors</string>
     <string name="thanks_to">Спасибо</string>
     <string name="supporters_empty">Пока имён нет. Ваше может стать первым.</string>
     <string name="supporters_hint">Новые имена добавляются с каждым обновлением.</string>

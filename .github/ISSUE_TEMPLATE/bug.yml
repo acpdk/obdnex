@@ -1,0 +1,27 @@
+name: Bug
+description: Something the app does wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead. Do not paste your VIN, location or personal data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version and Android version
+    validations:
+      required: true
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter and car
+      description: Adapter type (Bluetooth, BLE, Wi-Fi, USB) and chip, and the car's make, model and year.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: If it happens on the simulator, the `tools/sim` command you used.
