@@ -30,4 +30,13 @@ class ManufacturerTest {
     fun listsModuleHeadersOfTheMake() {
         assertEquals(listOf("710", "7E0"), moduleHeaders(lines, "Volkswagen"))
     }
+
+    @Test
+    fun makeLinesKeepEverythingBothNeed() {
+        val kept = makeLines(lines, "Volkswagen").asSequence()
+        assertEquals(2, kept.count())
+        assertEquals(manufacturerCommands(lines, "Volkswagen", "Golf", 2015), manufacturerCommands(kept, "Volkswagen", "Golf", 2015))
+        assertEquals(moduleHeaders(lines, "Volkswagen"), moduleHeaders(kept, "Volkswagen"))
+        assertEquals(emptyList(), makeLines(lines, null))
+    }
 }

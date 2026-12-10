@@ -10,3 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Offline fault database with causes, symptoms and repair estimates.
 - Optional anonymous reports to the ObdNex server, off by default.
 - Simulated vehicle in `tools/sim` for testing without a car.
+
+### Changed
+
+- The bundled manufacturer data is read once per car and as soon as it connects, instead of twice per live screen or full scan, so neither waits for the 20 MB file.

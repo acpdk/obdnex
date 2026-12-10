@@ -14,6 +14,7 @@ import com.acpdk.obdnex.core.VehicleGroup
 import com.acpdk.obdnex.core.liveReport
 import com.acpdk.obdnex.core.traceReport
 import com.acpdk.obdnex.core.typeReport
+import com.acpdk.obdnex.core.makeLines
 import com.acpdk.obdnex.core.manufacturerCommands
 import com.acpdk.obdnex.core.moduleHeaders
 import com.acpdk.obdnex.core.pids
@@ -31,6 +32,8 @@ import java.time.Year
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 data class Identity(val make: String, val model: String?, val year: Int?)
@@ -49,6 +52,8 @@ class ObdApplication : Application(), Configuration.Provider {
     val vins by lazy { VinDecoder(asset("vin.json"), asset("vin_types.tsv"), asset("vin_patterns.tsv")) }
     val models by lazy { asset("models.txt").lines().filter(String::isNotBlank) }
     val faults = FaultCatalog { assets.open("faults.jsonl") }
+    private val vehicleLoading = Mutex()
+    @Volatile private var vehicles: VehicleData? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -69,6 +74,7 @@ class ObdApplication : Application(), Configuration.Provider {
                     history.connected(vin)
                     identify(vin)
                 }
+                launch { runCatching { vehicleData() } }
             }
         }
     }
@@ -149,14 +155,24 @@ class ObdApplication : Application(), Configuration.Provider {
         if (sharing.offer(typeReport(VehicleGroup(profile.make, profile.model, profile.year, null, null), vin))) sharing.answer(key)
     }
 
-    suspend fun knownModules(): List<String> = withContext(Dispatchers.IO) {
-        val profile = history.active.value?.let { history.profile(it) } ?: return@withContext emptyList()
-        assets.open(VEHICLES).bufferedReader().useLines { moduleHeaders(it, profile.make.ifBlank { null }) }
-    }
+    suspend fun knownModules(): List<String> = vehicleData()?.modules.orEmpty()
 
-    suspend fun manufacturer(): List<Command> = withContext(Dispatchers.IO) {
-        val profile = history.active.value?.let { history.profile(it) } ?: return@withContext emptyList()
-        assets.open(VEHICLES).bufferedReader().useLines { manufacturerCommands(it, profile.make.ifBlank { null }, profile.model.ifBlank { null }, profile.year) }
+    suspend fun manufacturer(): List<Command> = vehicleData()?.commands.orEmpty()
+
+    /**
+     * What the bundled vehicle data says about the active profile's car. The 20 MB file is read once per make, model
+     * and year, and already when the car connects, so live data and the full scan do not wait for it.
+     */
+    private suspend fun vehicleData(): VehicleData? = withContext(Dispatchers.IO) {
+        val profile = history.active.value?.let { history.profile(it) } ?: return@withContext null
+        val car = Triple(profile.make, profile.model, profile.year)
+        vehicleLoading.withLock {
+            vehicles?.takeIf { it.car == car } ?: run {
+                val make = profile.make.ifBlank { null }
+                val lines = assets.open(VEHICLES).bufferedReader().useLines { makeLines(it, make) }
+                VehicleData(car, manufacturerCommands(lines.asSequence(), make, profile.model.ifBlank { null }, profile.year), moduleHeaders(lines.asSequence(), make))
+            }.also { vehicles = it }
+        }
     }
 
     suspend fun forget() {
@@ -167,6 +183,8 @@ class ObdApplication : Application(), Configuration.Provider {
 
     private fun asset(name: String) = assets.open(name).bufferedReader().use { it.readText() }
 }
+
+private class VehicleData(val car: Triple<String, String, Int?>, val commands: List<Command>, val modules: List<String>)
 
 private const val EXPORTS = "reports"
 private const val VEHICLES = "vehicles.jsonl"
