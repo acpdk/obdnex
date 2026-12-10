@@ -85,6 +85,15 @@ The About screen links to [acpdk.com](https://acpdk.com), the Supporters page an
 
 English is the base language, translated into Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Arabic, Hindi, Indonesian, Japanese, Korean and Chinese (Simplified). Every user-facing text lives in `app/src/main/res/values/strings.xml`; lint fails the build on hardcoded text or a missing translation. Add a language with `values-<code>/strings.xml`. Sensor names and trouble code descriptions come from the bundled data and stay in English.
 
+## Releases
+
+Versions follow [SemVer](https://semver.org/) and are listed in `CHANGELOG.md`. Pushing a tag `vX.Y.Z` that matches `versionName` builds the signed release APK and publishes it on GitHub Releases with `SHA256SUMS` and the signing certificate. To check a download:
+
+```bash
+sha256sum -c SHA256SUMS
+apksigner verify --print-certs obdnex-vX.Y.Z.apk   # compare with signing-certificate.txt
+```
+
 ## License
 
 MIT, see `LICENSE`. Bundled data keeps its own license, see `NOTICE.md`.
