@@ -16,8 +16,9 @@ android {
         applicationId = "com.acpdk.obdnex"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
         versionName = "0.1.0"
+        // MAJOR * 10000 + MINOR * 100 + PATCH, so every release installs over the previous one.
+        versionCode = versionName!!.split('.').map(String::toInt).let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
         buildConfigField("String", "CONTACT", "\"${providers.gradleProperty("obdnex.contact").getOrElse("")}\"")
         buildConfigField("String", "SPONSORS", "\"${providers.gradleProperty("obdnex.sponsors").getOrElse("")}\"")
         buildConfigField("String", "PRIVACY", "\"${providers.gradleProperty("obdnex.privacy").getOrElse("")}\"")
