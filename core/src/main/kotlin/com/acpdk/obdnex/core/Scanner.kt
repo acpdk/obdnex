@@ -53,6 +53,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     private val elm = Elm327(transport)
     private val mutex = Mutex()
     private var batch = CAN_BATCH
+    private var frameBatch = FRAME_BATCH
     private var direct: Boolean? = null
     private var physical = false
     private var counted = false
@@ -62,6 +63,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
 
     suspend fun connect(lastProtocol: Char? = null): Boolean = mutex.withLock {
         batch = CAN_BATCH
+        frameBatch = FRAME_BATCH
         direct = null
         physical = false
         counted = false
@@ -134,11 +136,27 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
                 val number = "%02X".format(frame)
                 val code = elm.request("0202$number").firstOrNull()?.drop(2)?.takeIf { it.size >= 2 }?.let { troubleCode(it[0], it[1]) } ?: break
                 if (any { it.code == code }) break
-                val readings = pids.flatMap { pid -> elm.request("02${pid.code}$number").firstOrNull()?.let { pid.decode(it.drop(2)) }.orEmpty() }
-                add(FreezeFrame(code, readings))
+                val stored = supported("02", number).takeIf { it.isNotEmpty() }
+                add(FreezeFrame(code, frameReadings(pids.filter { stored == null || it.code.toInt(16) in stored }, number)))
             }
         }
     }
+
+    /** A frame's readings, asked [FRAME_BATCH] PIDs at a time on CAN, and one by one once the car answers only the first. */
+    private suspend fun frameReadings(pids: List<Pid>, number: String): List<Reading> =
+        pids.chunked(if (elm.can) frameBatch else 1).flatMap { chunk ->
+            val readings = frameQuery(chunk, number)
+            val missing = chunk.filter { pid -> readings.none { it.sensor in pid.sensors } }
+            if (chunk.size == 1 || missing.isEmpty()) return@flatMap readings
+            readings + missing.flatMap { frameQuery(listOf(it), number) }.also { if (it.isNotEmpty()) frameBatch = 1 }
+        }
+
+    private suspend fun frameQuery(pids: List<Pid>, number: String): List<Reading> =
+        elm.request("02" + pids.joinToString("") { it.code + number })
+            .map { readings(it, pids, number.toInt(16)) }
+            .maxByOrNull { it.size }
+            .orEmpty()
+            .distinctBy { it.sensor }
 
     suspend fun clearCodes(modules: List<Module> = emptyList()): List<ClearReply> = mutex.withLock {
         functional()
@@ -200,15 +218,17 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         .flatten()
         .distinctBy { it.sensor }
 
-    private fun readings(data: List<Int>, pids: List<Pid>): List<Reading> {
+    /** Splits a reply into readings; in a freeze frame reply each PID is followed by its [frame] number. */
+    private fun readings(data: List<Int>, pids: List<Pid>, frame: Int? = null): List<Reading> {
         val readings = mutableListOf<Reading>()
+        val header = if (frame == null) 1 else 2
         var index = 0
         while (index < data.size) {
             val pid = pids.firstOrNull { it.code.toInt(16) == data[index] }
             if (pid == null && data.drop(index).all { it in PADDING }) break
-            val end = index + 1 + (pid?.bytes ?: 0)
-            if (pid == null || end > data.size) return emptyList()
-            readings += pid.decode(data.subList(index + 1, end))
+            val end = index + header + (pid?.bytes ?: 0)
+            if (pid == null || end > data.size || (frame != null && data[index + 1] != frame)) return emptyList()
+            readings += pid.decode(data.subList(index + header, end))
             index = end
         }
         return readings
@@ -314,11 +334,12 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
 
     private fun printable(bytes: List<Int>) = bytes.filter { it in PRINTABLE }.joinToString("") { it.toChar().toString() }.trim()
 
-    private suspend fun supported(mode: String): Set<Int> {
+    /** The PIDs a mode supports; [frame] names the freeze frame in mode 02. */
+    private suspend fun supported(mode: String, frame: String = ""): Set<Int> {
         val codes = mutableSetOf<Int>()
         for (range in 0..LAST_RANGE step RANGE) {
-            val mask = elm.request(mode + "%02X".format(range)).fold(0L) { all, message ->
-                all or message.drop(1).take(4).fold(0L) { bits, byte -> (bits shl 8) or byte.toLong() }
+            val mask = elm.request(mode + "%02X".format(range) + frame).fold(0L) { all, message ->
+                all or message.drop(1 + frame.length / 2).take(4).fold(0L) { bits, byte -> (bits shl 8) or byte.toLong() }
             }
             (1..RANGE).filter { (mask shr (RANGE - it)) and 1L == 1L }.mapTo(codes) { range + it }
             if (range + RANGE !in codes) break
@@ -350,6 +371,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         const val CALIBRATION_INFO = "04"
         const val CALIBRATION_LENGTH = 16
         const val CAN_BATCH = 6
+        const val FRAME_BATCH = 3
         const val ENGINE = "7E0"
         const val FUNCTIONAL = "7DF"
         const val ELEVEN_BIT = "68"
