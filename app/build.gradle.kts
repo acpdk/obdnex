@@ -17,14 +17,12 @@ android {
         applicationId = "com.acpdk.obdnex"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
         versionName = "0.1.0"
+        // MAJOR * 10000 + MINOR * 100 + PATCH, so every release installs over the previous one.
+        versionCode = versionName!!.split('.').map(String::toInt).let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
         buildConfigField("String", "CONTACT", "\"${providers.gradleProperty("obdnex.contact").getOrElse("")}\"")
         buildConfigField("String", "SPONSORS", "\"${providers.gradleProperty("obdnex.sponsors").getOrElse("")}\"")
         buildConfigField("String", "PRIVACY", "\"${providers.gradleProperty("obdnex.privacy").getOrElse("")}\"")
-        check(providers.gradleProperty("obdnex.server").getOrElse("").isBlank() || providers.gradleProperty("obdnex.contact").getOrElse("").isNotBlank()) {
-            "Set obdnex.contact, who answers for the shared data, when obdnex.server is set"
-        }
     }
 
     val keys = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file -> Properties().apply { file.inputStream().use(::load) } }
@@ -41,11 +39,7 @@ android {
     }
 
     buildTypes {
-        debug {
-            buildConfigField("String", "SERVER", "\"${providers.gradleProperty("obdnex.server").getOrElse("http://10.0.2.2:8080")}\"")
-        }
         release {
-            buildConfigField("String", "SERVER", "\"${providers.gradleProperty("obdnex.server").getOrElse("")}\"")
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -110,7 +104,6 @@ dependencies {
     implementation(libs.navigation3.ui)
     implementation(libs.coroutines.core)
     implementation(libs.serialization.json)
-    implementation(libs.work)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))

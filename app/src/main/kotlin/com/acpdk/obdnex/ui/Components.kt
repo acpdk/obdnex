@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acpdk.obdnex.R
+import com.acpdk.obdnex.connection.ConnectionState
 import com.acpdk.obdnex.core.CodeKind
 import com.acpdk.obdnex.core.Progress
 import com.acpdk.obdnex.core.ScanStep
@@ -121,9 +122,13 @@ fun LazyListScope.clearCodes(onClear: () -> Unit) = item {
     var asking by rememberSaveable { mutableStateOf(false) }
     DkButton(stringResource(R.string.clear_codes), { asking = true }, kind = BtnKind.Danger, icon = DkIcons.Trash)
     if (asking) {
+        // The adapter is picked automatically, so name it: nearby Bluetooth LE adapters can belong to another car.
+        val state by app().connection.state.collectAsStateWithLifecycle()
+        val adapter = (state as? ConnectionState.Connected)?.adapter
+        val warning = stringResource(R.string.clear_codes_warning)
         ConfirmSheet(
             stringResource(R.string.clear_codes_title),
-            stringResource(R.string.clear_codes_warning),
+            adapter?.let { warning + "\n\n" + stringResource(R.string.clear_codes_adapter, it) } ?: warning,
             stringResource(R.string.clear_codes),
             onClear,
             { asking = false },
