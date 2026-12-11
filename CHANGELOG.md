@@ -14,3 +14,4 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Freeze frames ask only for the PIDs each frame stores, three at a time on CAN, instead of one request per supported PID.
 - Live data adds each reading without copying the sensor's history, and the card sparklines no longer copy their samples on every redraw.
+- The fault catalog is split at build time into a title index and small files by code prefix, so a search no longer parses the whole 17 MB catalog and opening a code reads about 0.5 MB instead of scanning all of it.
