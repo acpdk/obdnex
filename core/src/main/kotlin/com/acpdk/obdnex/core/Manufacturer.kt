@@ -32,6 +32,12 @@ fun manufacturerCommands(lines: Sequence<String>, make: String?, model: String?,
     return found.filter { year == null || year in it.years }.distinctBy { it.header + it.request }
 }
 
+/** The lines of [make]'s vehicles: all that [manufacturerCommands] and [moduleHeaders] need, so the file is read once for both. */
+fun makeLines(lines: Sequence<String>, make: String?): List<String> {
+    val brand = normal(make ?: return emptyList())
+    return lines.filter { normal(key(it)).startsWith(brand) }.toList()
+}
+
 fun moduleHeaders(lines: Sequence<String>, make: String?): List<String> {
     val brand = normal(make ?: return emptyList())
     return lines.filter { normal(key(it)).startsWith(brand) }

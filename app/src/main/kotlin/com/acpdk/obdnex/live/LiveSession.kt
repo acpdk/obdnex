@@ -25,8 +25,9 @@ import com.acpdk.obdnex.core.encode
 import com.acpdk.obdnex.core.fitted
 import com.acpdk.obdnex.core.gauge
 import com.acpdk.obdnex.core.litres
+import com.acpdk.obdnex.core.period
 import com.acpdk.obdnex.core.readTemplates
-import com.acpdk.obdnex.core.slow
+import com.acpdk.obdnex.core.window
 import com.acpdk.obdnex.data.Analysis
 import com.acpdk.obdnex.data.History
 import kotlinx.coroutines.CoroutineScope
@@ -44,9 +45,9 @@ data class Sample(val seconds: Double, val value: Float)
 data class Track(val samples: List<Sample>, val min: Float, val max: Float) {
     val latest get() = samples.last().value
 
+    /** Adds a sample without copying the ones kept, which matters at ten readings a second per sensor. */
     fun add(sample: Sample): Track {
-        val kept = if (samples.size < MAX_SAMPLES) samples else samples.subList(samples.size - MAX_SAMPLES + 1, samples.size)
-        return Track(ArrayList<Sample>(kept.size + 1).apply { addAll(kept); add(sample) }, minOf(min, sample.value), maxOf(max, sample.value))
+        return Track(samples.window(MAX_SAMPLES) + sample, minOf(min, sample.value), maxOf(max, sample.value))
     }
 }
 
@@ -228,11 +229,12 @@ class LiveSession(
             val state = _state.value
             if (state.available == null) return
             val now = cycle++
-            val everything = now % SLOW_EVERY == 0
             val derived = state.derived.filterKeys { it.sensor in state.selected }
             val inputs = derived.values.flatten().toSet()
+            // Each PID's code shifts its turn, so the slower PIDs do not all fall on the same cycle.
             val pids = state.available.filter { pid ->
-                pid.sensors.any { (it in state.selected || it.id in inputs) && (everything || !it.slow || it.id !in latest) }
+                val turn = now + pid.code.toInt(16)
+                pid.sensors.any { (it in state.selected || it.id in inputs) && (turn % it.period == 0 || it.id !in latest) }
             }
             val commands = state.commands.filter { command ->
                 command.sensors.any { it in state.selected } && (now % (command.seconds * CYCLES_PER_SECOND) == 0 || command.sensors.none { it.id in latest })
@@ -318,7 +320,6 @@ class LiveSession(
         const val RPM = "RPM"
         const val PERIOD = 100L
         const val RETRY = 2000L
-        const val SLOW_EVERY = 10
         const val CYCLES_PER_SECOND = 10
         const val NANOS = 1e9
         const val MILLIS = 1_000_000L

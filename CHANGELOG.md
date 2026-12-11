@@ -10,3 +10,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - Offline fault database with causes, symptoms and repair estimates.
 - Simulated vehicle in `tools/sim` for testing without a car.
 - A `baselineprofile` module that generates a Baseline Profile, and the profile installer, so release builds start faster once a profile is committed.
+
+### Changed
+
+- Freeze frames ask only for the PIDs each frame stores, three at a time on CAN, instead of one request per supported PID.
+- Live data adds each reading without copying the sensor's history, and the card sparklines no longer copy their samples on every redraw.
+- The fault catalog is split at build time into a title index and small files by code prefix, so a search no longer parses the whole 17 MB catalog and opening a code reads about 0.5 MB instead of scanning all of it.
+- The bundled manufacturer data is read once per car and as soon as it connects, instead of twice per live screen or full scan, so neither waits for the 20 MB file.
+- Live data reads distances, times and energy every 30 cycles instead of every 10, and oxygen, NOx, particulate and gear sensors every cycle instead of every 10. Slower PIDs take turns instead of all landing on the same cycle.

@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 
 plugins {
@@ -80,6 +81,14 @@ kotlin {
     jvmToolchain(17)
 }
 
+val splitFaults = tasks.register<SplitFaults>("splitFaults") {
+    catalog = layout.projectDirectory.file("src/data/faults.jsonl")
+}
+
+androidComponents {
+    onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(splitFaults, SplitFaults::output) }
+}
+
 dependencies {
     implementation(project(":transport"))
     implementation(project(":data"))
@@ -108,4 +117,45 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.rule)
     testImplementation(libs.junit)
+}
+
+/**
+ * Splits the fault catalog so the app never reads all of it: `faults/titles.tsv` holds every code and title for
+ * search, and `faults/<first three characters>.jsonl` the full entries. Must match `FaultCatalog` in `core`.
+ */
+@CacheableTask
+abstract class SplitFaults : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val catalog: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun split() {
+        val root = output.get().asFile.resolve("faults")
+        root.deleteRecursively()
+        root.mkdirs()
+        val shards = sortedMapOf<String, StringBuilder>()
+        val titles = StringBuilder()
+        val parser = JsonSlurper()
+        catalog.get().asFile.forEachLine { line ->
+            if (line.isBlank()) return@forEachLine
+            val entry = parser.parseText(line) as Map<*, *>
+            val code = entry["code"] as String
+            check(CODE.matches(code)) { "Unexpected fault code: $code" }
+            val title = (entry["title"] as String).replace(SPACE, " ")
+            titles.append(code).append('\t').append(title).append('\n')
+            shards.getOrPut(code.take(SHARD)) { StringBuilder() }.append(line).append('\n')
+        }
+        root.resolve("titles.tsv").writeText(titles.toString())
+        shards.forEach { (prefix, lines) -> root.resolve("$prefix.jsonl").writeText(lines.toString()) }
+    }
+
+    private companion object {
+        const val SHARD = 3
+        val CODE = Regex("[A-Z0-9]{5}")
+        val SPACE = Regex("\\s")
+    }
 }
