@@ -9,3 +9,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Diagnosis over ELM327 adapters by Bluetooth, Bluetooth LE, Wi-Fi and USB: fault codes, freeze frames, live data, recordings and guided tests.
 - Offline fault database with causes, symptoms and repair estimates.
 - Simulated vehicle in `tools/sim` for testing without a car.
+
+### Changed
+
+- Freeze frames ask only for the PIDs each frame stores, three at a time on CAN, instead of one request per supported PID.

@@ -90,6 +90,50 @@ class ScannerTest {
         assertEquals(listOf(83f), frame.readings.filter { it.sensor.id == "ECT" }.map { it.value })
     }
 
+    private fun recorded(replies: Map<String, String>, sent: MutableList<String>): Scanner {
+        val adapter = FakeAdapter(replies)
+        return Scanner(object : ObdTransport by adapter {
+            override suspend fun send(command: String) = adapter.send(command).also { sent += command }
+        }, catalog).also { assertTrue(runBlocking { it.connect() }) }
+    }
+
+    @Test
+    fun freezeFrameAsksStoredPidsTogether() {
+        val sent = mutableListOf<String>()
+        val replies = CAN_CAR + mapOf("020000" to "42000008100000", "0205000C00" to "4205007B0C001AF8")
+        val frame = runBlocking { recorded(replies, sent).freezeFrames() }.single()
+        assertEquals(mapOf("ECT" to 83f, "RPM" to 1726f), frame.readings.associate { it.sensor.id to it.value })
+        assertTrue("020500" !in sent && "020C00" !in sent)
+    }
+
+    @Test
+    fun freezeFrameSkipsPidsTheFrameDoesNotStore() {
+        val sent = mutableListOf<String>()
+        val replies = CAN_CAR + mapOf("020000" to "42000008000000")
+        val frame = runBlocking { recorded(replies, sent).freezeFrames() }.single()
+        assertEquals(listOf("ECT"), frame.readings.map { it.sensor.id })
+        assertTrue(sent.none { it.startsWith("02") && "0C" in it.drop(2).chunked(2) })
+    }
+
+    @Test
+    fun freezeFrameRejectsReadingsOfAnotherFrame() {
+        val replies = CAN_CAR + mapOf("020000" to "42000008100000", "0205000C00" to "4205037B0C051AF8", "020500" to "4205037B", "020C00" to "420C051AF8")
+        val frame = runBlocking { recorded(replies, mutableListOf()).freezeFrames() }.single()
+        assertEquals(emptyList(), frame.readings)
+    }
+
+    @Test
+    fun freezeFrameFallsBackToOnePidWhenTheCarAnswersOnlyTheFirst() {
+        val sent = mutableListOf<String>()
+        val replies = CAN_CAR + mapOf("0205000C00" to "4205007B")
+        val scanner = recorded(replies, sent)
+        val frame = runBlocking { scanner.freezeFrames() }.single()
+        assertEquals(setOf("ECT", "RPM"), frame.readings.map { it.sensor.id }.toSet())
+        sent.clear()
+        runBlocking { scanner.freezeFrames() }
+        assertTrue("0205000C00" !in sent)
+    }
+
     @Test
     fun clearsCodes() {
         val replies = runBlocking { connected().clearCodes() }
