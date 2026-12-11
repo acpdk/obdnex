@@ -42,7 +42,6 @@ val RELEASES = listOf(
             R.string.change_profiles,
             R.string.change_units,
             R.string.change_adapters,
-            R.string.change_sharing,
         ),
     ),
 )
@@ -61,10 +60,9 @@ private val NOTICES = listOf(
 )
 
 @Composable
-fun AboutScreen(onBack: () -> Unit, onShared: () -> Unit, onSupporters: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onSupporters: () -> Unit) {
     val uri = LocalUriHandler.current
     val resources = LocalResources.current
-    val sharing = app().sharing
     Page(stringResource(R.string.about), onBack) {
         item { Header() }
         RELEASES.forEachIndexed { index, release ->
@@ -93,7 +91,6 @@ fun AboutScreen(onBack: () -> Unit, onShared: () -> Unit, onSupporters: () -> Un
         item {
             Group(stringResource(R.string.privacy)) {
                 if (BuildConfig.PRIVACY.isNotBlank()) linkRow(resources.getString(R.string.privacy_policy)) { uri.openUri(BuildConfig.PRIVACY) }
-                if (sharing.available) linkRow(resources.getString(R.string.shared_data), onClick = onShared)
                 if (BuildConfig.CONTACT.isNotBlank()) row { SettingRow(stringResource(R.string.contact), small = BuildConfig.CONTACT) }
                 row { SettingRow(stringResource(R.string.privacy_summary)) }
             }

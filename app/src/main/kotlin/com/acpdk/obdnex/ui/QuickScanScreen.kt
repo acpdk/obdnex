@@ -13,7 +13,7 @@ fun QuickScanScreen(onBack: () -> Unit, onCode: (String) -> Unit) {
     val app = app()
     val model = readViewModel {
         val scan = quickScan(it)
-        app.record(Analysis.Quick(scan))
+        app.history.record(Analysis.Quick(scan))
         Report(scan, app.faults.titles(scan.codes.map { it.code }))
     }
     var tab by rememberSaveable { mutableStateOf(ScanTab.Faults) }

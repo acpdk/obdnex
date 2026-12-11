@@ -104,7 +104,6 @@ fun ProfileEditScreen(id: Long?, onBack: () -> Unit) {
                         saving = true
                         scope.launch {
                             history.save(profile())
-                            app.learnType(profile())
                             onBack()
                         }
                     },

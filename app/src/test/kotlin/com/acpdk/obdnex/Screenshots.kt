@@ -20,7 +20,6 @@ import com.acpdk.obdnex.core.derived
 import com.acpdk.obdnex.core.models
 import com.acpdk.obdnex.data.Profile
 import com.acpdk.obdnex.ui.ProfileEditScreen
-import com.acpdk.obdnex.ui.SharedDataScreen
 import com.acpdk.obdnex.ui.kit.ChooseSheet
 import kotlinx.coroutines.runBlocking
 import com.acpdk.obdnex.core.CodeKind
@@ -108,7 +107,7 @@ class Screenshots {
     fun home() = shot("01-home") { HomeScreen {} }
 
     @Test
-    fun about() = shot("11-about") { AboutScreen({}, {}) {} }
+    fun about() = shot("11-about") { AboutScreen({}) {} }
 
     @Test
     fun scanProgress() = shot("02-scan-progress") {
@@ -158,9 +157,6 @@ class Screenshots {
     }
 
     @Test
-    fun sharedData() = shot("16-shared-data") { SharedDataScreen {} }
-
-    @Test
     fun liveUsUnits() {
         Display.units = Units.forCountry("US")
         shot("17-live-cards-us-units") { Live(LiveView.Cards) }
@@ -169,7 +165,7 @@ class Screenshots {
 
     @Test
     @Config(qualifiers = "+es")
-    fun settingsSpanish() = shot("18-settings-es") { SettingsScreen({}, {}) {} }
+    fun settingsSpanish() = shot("18-settings-es") { SettingsScreen({}) {} }
 
     @Test
     @Config(qualifiers = "+ar")
