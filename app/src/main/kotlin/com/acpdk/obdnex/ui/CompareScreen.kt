@@ -39,7 +39,7 @@ fun CompareScreen(id: Long, onBack: () -> Unit, onCode: (String) -> Unit) {
     ReadScreen(R.string.compare_previous, state, onBack, failedTitle = R.string.no_previous_scan, failedText = R.string.no_previous_scan_hint) { (before, comparison, titles) ->
         item { Group(stringResource(R.string.compared_with)) { row { SettingRow(before.date()) } } }
         codeGroup(R.string.new_codes, comparison.added, titles, Tone.Danger, onCode)
-        codeGroup(R.string.cleared_codes, comparison.cleared, titles, Tone.Ok, onCode) { code -> WhatFixedIt("$id:$code", code) }
+        codeGroup(R.string.cleared_codes, comparison.cleared, titles, Tone.Ok, onCode)
         codeGroup(R.string.kept_codes, comparison.kept, titles, Tone.Warn, onCode)
         item {
             Group(stringResource(R.string.readiness_changes), hint = stringResource(R.string.no_changes).takeIf { comparison.monitors.isEmpty() }) {
@@ -61,7 +61,6 @@ private fun LazyListScope.codeGroup(
     titles: Map<String, String>,
     tone: Tone,
     onCode: (String) -> Unit,
-    action: @Composable (String) -> Unit = {},
 ) = item {
     Group(stringResource(title), hint = stringResource(R.string.none).takeIf { codes.isEmpty() }) {
         codes.forEach { code ->
@@ -73,7 +72,6 @@ private fun LazyListScope.codeGroup(
                     trailing = { Badge(stringResource(title), tone = tone) },
                     onClick = { onCode(code) },
                 )
-                action(code)
             }
         }
     }

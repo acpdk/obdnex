@@ -49,7 +49,6 @@ fun FaultScreen(code: String, onBack: () -> Unit, onCode: (String) -> Unit) {
                 }
             }
         }
-        knownFixes(fault.code)
         if (fault.causes.isNotEmpty()) {
             item {
                 Group(stringResource(R.string.causes)) {

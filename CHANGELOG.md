@@ -8,7 +8,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Diagnosis over ELM327 adapters by Bluetooth, Bluetooth LE, Wi-Fi and USB: fault codes, freeze frames, live data, recordings and guided tests.
 - Offline fault database with causes, symptoms and repair estimates.
-- Optional anonymous reports to the ObdNex server, off by default.
 - Simulated vehicle in `tools/sim` for testing without a car.
 
 ### Changed

@@ -27,7 +27,7 @@ More in [screenshots/](screenshots).
 - **Drive tests:** guided checks of fuel trims, oxygen sensors, thermostat, air flow, charging and misfires.
 - **Offline lookup:** more than 9,500 trouble codes with causes, symptoms and repair hints, plus VIN decoding.
 - **Adapters:** ELM327-compatible over Bluetooth, Bluetooth LE, Wi-Fi and USB.
-- **Private by default:** no accounts, no ads and no location permission. Anonymous reports are opt-in and off by default.
+- **Private by default:** no accounts, no ads, no location permission and no server: nothing leaves the phone unless you share it.
 - **Translated** into 16 languages besides English.
 
 ## Requirements
@@ -42,7 +42,7 @@ More in [screenshots/](screenshots).
 | --- | --- |
 | `core` | Plain Kotlin: OBD protocol and diagnostics, unit tested without Android |
 | `transport` | Adapter links: Bluetooth, Bluetooth LE, Wi-Fi and USB |
-| `data` | Room database: profiles, history and the report outbox |
+| `data` | Room database: profiles and history |
 | `app` | Compose UI, navigation and connection state |
 | `tools/sim` | A simulated vehicle with an ELM327 adapter on the network, see `tools/sim/README.md` |
 
@@ -58,7 +58,7 @@ Release builds are signed when `keystore.properties` (with `storeFile`, `storePa
 Screenshots of the main screens, drawn on the JVM with sample data and no emulator, are refreshed into `app/build/outputs/roborazzi/`; copy them to `screenshots/` when the UI changes:
 
 ```bash
-./gradlew :app:testDebugUnitTest -Pobdnex.server= --tests 'com.acpdk.obdnex.Screenshots'
+./gradlew :app:testDebugUnitTest --tests 'com.acpdk.obdnex.Screenshots'
 ```
 
 ## Trying it without a car
@@ -71,13 +71,7 @@ Then press Connect in the app on the emulator. On Android 17 the app needs the l
 
 Add `--refuse-clear` to see how the app reports a car that turns down clearing the codes.
 
-## Server
-
-The app talks to the server in [acpdk/obdnex-server](https://github.com/acpdk/obdnex-server): anonymous reports go to `POST /v1/reports` only when the user turns on "Share anonymous data", and `GET /v1/knowledge` brings back what usually fixes each code. The address comes from the Gradle property `obdnex.server`; debug builds default to `http://10.0.2.2:8080`, the host as seen from the emulator, and release builds send nothing unless it is set:
-
-```bash
-./gradlew :app:assembleRelease -Pobdnex.server=https://api.example.com
-```
+## Links
 
 The About screen links to [acpdk.com](https://acpdk.com), the Supporters page and, when `obdnex.privacy` is set, the privacy policy. The Supporters page shows the GitHub Sponsors text and button only when `obdnex.sponsors` is set to a GitHub Sponsors page, such as `https://github.com/sponsors/acpdk` (without it, the page still lists names but does not invite anyone to join); its names come from `app/src/main/assets/supporters.json`, `{"supporters": [{"name": "Ana", "tier": 1}]}`, with tier 1 to 3, and are updated with each release.
 
