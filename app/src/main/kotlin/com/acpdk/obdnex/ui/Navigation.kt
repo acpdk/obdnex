@@ -96,9 +96,6 @@ data class CompareRoute(val id: Long) : NavKey
 data object SettingsRoute : NavKey
 
 @Serializable
-data object SharedDataRoute : NavKey
-
-@Serializable
 data object AboutRoute : NavKey
 
 @Serializable
@@ -159,10 +156,9 @@ fun App() {
                     entry<RecordingRoute> { key -> RecordingScreen(key.id, close(key)) }
                     entry<RecordingsRoute> { key -> RecordingsScreen(close(key)) { id -> backStack.add(RecordingRoute(id)) } }
                     entry<CompareRoute> { key -> CompareScreen(key.id, close(key), openCode) }
-                    entry<SettingsRoute> { key -> SettingsScreen(close(key), { backStack.add(SharedDataRoute) }) { backStack.add(AboutRoute) } }
-                    entry<AboutRoute> { key -> AboutScreen(close(key), { backStack.add(SharedDataRoute) }) { backStack.add(SupportersRoute) } }
+                    entry<SettingsRoute> { key -> SettingsScreen(close(key)) { backStack.add(AboutRoute) } }
+                    entry<AboutRoute> { key -> AboutScreen(close(key)) { backStack.add(SupportersRoute) } }
                     entry<SupportersRoute> { key -> SupportersScreen(close(key)) }
-                    entry<SharedDataRoute> { key -> SharedDataScreen(close(key)) }
                 },
             )
             ToastHost(toast, Modifier.align(Alignment.BottomStart).navigationBarsPadding())

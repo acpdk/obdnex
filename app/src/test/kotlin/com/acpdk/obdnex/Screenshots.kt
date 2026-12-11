@@ -20,7 +20,6 @@ import com.acpdk.obdnex.core.derived
 import com.acpdk.obdnex.core.models
 import com.acpdk.obdnex.data.Profile
 import com.acpdk.obdnex.ui.ProfileEditScreen
-import com.acpdk.obdnex.ui.SharedDataScreen
 import com.acpdk.obdnex.ui.kit.ChooseSheet
 import kotlinx.coroutines.runBlocking
 import com.acpdk.obdnex.core.CodeKind
@@ -156,9 +155,6 @@ class Screenshots {
         ProfileEditScreen(null) {}
         ChooseSheet(stringResource(R.string.model), models(application.models, "Volkswagen").map { it to it }, "Golf", {}, {}, onCustom = {})
     }
-
-    @Test
-    fun sharedData() = shot("16-shared-data") { SharedDataScreen {} }
 
     @Test
     fun liveUsUnits() {
