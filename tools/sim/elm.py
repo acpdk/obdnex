@@ -167,10 +167,15 @@ class Adapter:
         if command.startswith('02'):
             if not codes:
                 return None
-            pid = body[:2]
-            if pid == '02':
-                return '420200' + fault(codes[0])
-            return f'42{pid}00{self.pids[pid](car)}' if pid in self.pids else None
+            answer = ''
+            for pid in (body[index:index + 2] for index in range(0, len(body) - 1, 4)):
+                if pid == '02':
+                    answer += '0200' + fault(codes[0])
+                elif int(pid, 16) % 32 == 0:
+                    answer += pid + '00' + self.supported(int(pid, 16))
+                elif pid in self.pids:
+                    answer += pid + '00' + self.pids[pid](car)
+            return '42' + answer if answer else None
         if len(body) % 2:
             body = body[:-1]
         answer = ''
