@@ -107,7 +107,7 @@ class Screenshots {
     fun home() = shot("01-home") { HomeScreen {} }
 
     @Test
-    fun about() = shot("11-about") { AboutScreen({}, {}) {} }
+    fun about() = shot("11-about") { AboutScreen({}) {} }
 
     @Test
     fun scanProgress() = shot("02-scan-progress") {
@@ -165,7 +165,7 @@ class Screenshots {
 
     @Test
     @Config(qualifiers = "+es")
-    fun settingsSpanish() = shot("18-settings-es") { SettingsScreen({}, {}) {} }
+    fun settingsSpanish() = shot("18-settings-es") { SettingsScreen({}) {} }
 
     @Test
     @Config(qualifiers = "+ar")
