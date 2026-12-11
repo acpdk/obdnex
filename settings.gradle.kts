@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "obdnex"
-include(":core", ":transport", ":data", ":app")
+include(":core", ":transport", ":data", ":app", ":baselineprofile")

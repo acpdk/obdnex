@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -104,6 +105,9 @@ dependencies {
     implementation(libs.navigation3.ui)
     implementation(libs.coroutines.core)
     implementation(libs.serialization.json)
+    // Compose brings it too; named here so sideloaded APKs install the Baseline Profile whatever Compose pulls in.
+    implementation(libs.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))
