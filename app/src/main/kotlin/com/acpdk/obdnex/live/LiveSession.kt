@@ -27,6 +27,7 @@ import com.acpdk.obdnex.core.gauge
 import com.acpdk.obdnex.core.litres
 import com.acpdk.obdnex.core.readTemplates
 import com.acpdk.obdnex.core.slow
+import com.acpdk.obdnex.core.window
 import com.acpdk.obdnex.data.Analysis
 import com.acpdk.obdnex.data.History
 import kotlinx.coroutines.CoroutineScope
@@ -44,9 +45,9 @@ data class Sample(val seconds: Double, val value: Float)
 data class Track(val samples: List<Sample>, val min: Float, val max: Float) {
     val latest get() = samples.last().value
 
+    /** Adds a sample without copying the ones kept, which matters at ten readings a second per sensor. */
     fun add(sample: Sample): Track {
-        val kept = if (samples.size < MAX_SAMPLES) samples else samples.subList(samples.size - MAX_SAMPLES + 1, samples.size)
-        return Track(ArrayList<Sample>(kept.size + 1).apply { addAll(kept); add(sample) }, minOf(min, sample.value), maxOf(max, sample.value))
+        return Track(samples.window(MAX_SAMPLES) + sample, minOf(min, sample.value), maxOf(max, sample.value))
     }
 }
 
