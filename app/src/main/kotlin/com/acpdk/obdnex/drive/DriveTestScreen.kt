@@ -52,7 +52,7 @@ import com.acpdk.obdnex.ui.tone
 @Composable
 fun DriveTestScreen(kind: DriveTestKind, onBack: () -> Unit) {
     val app = app()
-    val model = viewModel { DriveTestViewModel(app.connection, { app.record(it) }, app.catalog, kind) }
+    val model = viewModel { DriveTestViewModel(app.connection, { app.history.record(it) }, app.catalog, kind) }
     val phase by model.phase.collectAsStateWithLifecycle()
     val engine by produceState<String?>(null) { value = app.history.active.value?.let { app.history.profile(it)?.engine } }
     var liters by rememberSaveable(engine) { mutableStateOf(engine?.let { LITERS.find(it)?.value?.replace(',', '.') }.orEmpty()) }
