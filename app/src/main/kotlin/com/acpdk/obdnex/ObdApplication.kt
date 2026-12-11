@@ -39,7 +39,7 @@ class ObdApplication : Application() {
     val settings by lazy { AppSettings(this) }
     val vins by lazy { VinDecoder(asset("vin.json"), asset("vin_types.tsv"), asset("vin_patterns.tsv")) }
     val models by lazy { asset("models.txt").lines().filter(String::isNotBlank) }
-    val faults = FaultCatalog { assets.open("faults.jsonl") }
+    val faults = FaultCatalog { assets.open(it) }
     private val vehicleLoading = Mutex()
     private var vehicles: VehicleData? = null
 
