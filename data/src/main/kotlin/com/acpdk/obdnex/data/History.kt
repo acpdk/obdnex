@@ -102,11 +102,12 @@ class History(private val context: Context) {
         _learning.value++
     }
 
-    suspend fun record(analysis: Analysis): Long = dao.insert(analysis.session(_active.value, System.currentTimeMillis()))
+    suspend fun record(analysis: Analysis): Long =
+        dao.insert(withContext(Dispatchers.Default) { analysis.session(_active.value, System.currentTimeMillis()) })
 
     suspend fun keep(id: Long?, live: Analysis.Live): Long {
         if (id == null) return record(live)
-        dao.updateLive(id, live.session(null, 0).payload)
+        dao.updateLive(id, withContext(Dispatchers.Default) { live.session(null, 0).payload })
         return id
     }
 
@@ -129,8 +130,11 @@ class History(private val context: Context) {
 
     /** Deletes recording files no session points to any more, after a vehicle was deleted or a backup restored. */
     suspend fun prune() {
-        val kept = dao.recordingPayloads().mapNotNullTo(mutableSetOf()) { payload ->
-            runCatching { JSON.decodeFromString(Analysis.serializer(), payload) }.getOrNull().let { it as? Analysis.Live }?.file
+        val payloads = dao.recordingPayloads()
+        val kept = withContext(Dispatchers.Default) {
+            payloads.mapNotNullTo(mutableSetOf()) { payload ->
+                runCatching { JSON.decodeFromString(Analysis.serializer(), payload) }.getOrNull().let { it as? Analysis.Live }?.file
+            }
         }
         val recent = System.currentTimeMillis() - RECENT
         withContext(Dispatchers.IO) { recordings.listFiles()?.filter { it.name !in kept && it.lastModified() < recent }?.forEach { it.delete() } }
@@ -159,14 +163,20 @@ class History(private val context: Context) {
         )
     }
 
-    suspend fun backup() = JSON.encodeToString(Backup.serializer(), Backup(profiles = dao.allProfiles(), sessions = dao.allSessions()))
+    suspend fun backup(): String {
+        val backup = Backup(profiles = dao.allProfiles(), sessions = dao.allSessions())
+        return withContext(Dispatchers.Default) { JSON.encodeToString(Backup.serializer(), backup) }
+    }
 
     suspend fun restore(json: String) {
-        val backup = JSON.decodeFromString(Backup.serializer(), json)
-        require(backup.version == BACKUP_VERSION)
-        backup.sessions.forEach { session ->
-            val file = (JSON.decodeFromString(Analysis.serializer(), session.payload) as? Analysis.Live)?.file
-            require(file == null || RECORDING_NAME.matches(file)) { "Not a recording name: $file" }
+        val backup = withContext(Dispatchers.Default) {
+            JSON.decodeFromString(Backup.serializer(), json).also { backup ->
+                require(backup.version == BACKUP_VERSION)
+                backup.sessions.forEach { session ->
+                    val file = (JSON.decodeFromString(Analysis.serializer(), session.payload) as? Analysis.Live)?.file
+                    require(file == null || RECORDING_NAME.matches(file)) { "Not a recording name: $file" }
+                }
+            }
         }
         dao.replace(backup.profiles, backup.sessions)
         activate(null)
