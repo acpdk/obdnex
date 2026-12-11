@@ -35,13 +35,16 @@ import com.acpdk.obdnex.ui.kit.actionRow
 import com.acpdk.obdnex.ui.kit.linkRow
 import com.acpdk.obdnex.ui.kit.segRow
 import com.acpdk.obdnex.ui.kit.switchRow
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
     val app = app()
     val history = app.history
     val toast = LocalToast.current
@@ -49,8 +52,6 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
     val theme by app.settings.theme.collectAsStateWithLifecycle()
-    val sharing by app.sharing.enabled.collectAsStateWithLifecycle()
-    val traces by app.sharing.traces.collectAsStateWithLifecycle()
     var restoring by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     fun tell(message: Int, error: Boolean = false) = toast.show(resources.getString(message), error)
@@ -136,20 +137,6 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
                 }
             }
         }
-        if (app.sharing.available) {
-            item {
-                val share = stringResource(R.string.share_anonymous)
-                val shareHint = stringResource(R.string.share_anonymous_hint)
-                val shared = stringResource(R.string.shared_data)
-                val traceLabel = stringResource(R.string.share_traces)
-                val traceHint = stringResource(R.string.share_traces_hint)
-                Group(stringResource(R.string.improve), hint = stringResource(R.string.improve_hint)) {
-                    switchRow(share, sharing, app.sharing::enable, shareHint)
-                    if (sharing) switchRow(traceLabel, traces, app.sharing::shareTraces, traceHint)
-                    linkRow(shared, onClick = onShared)
-                }
-            }
-        }
         item {
             Group(stringResource(R.string.your_data), hint = stringResource(R.string.your_data_hint)) {
                 actionRow(resources.getString(R.string.back_up)) { backup.launch(BACKUP_NAME) }
@@ -172,7 +159,7 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
             {
                 scope.launch {
                     runCatching {
-                        val json = withContext(Dispatchers.IO) { resolver.openInputStream(uri.toUri())!!.use { it.reader().readText() } }
+                        val json = withContext(Dispatchers.IO) { resolver.openInputStream(uri.toUri())!!.use { it.readAtMost(MAX_BACKUP).decodeToString() } }
                         history.restore(json)
                     }.fold({ tell(R.string.restore_done) }, { tell(R.string.restore_failed, error = true) })
                 }
@@ -199,3 +186,18 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
 }
 
 private const val BACKUP_NAME = "obdnex-backup.json"
+
+/** Larger than any backup the app writes: the database keeps only shortened recordings. */
+private const val MAX_BACKUP = 32 * 1024 * 1024
+
+/** Reads the whole stream, but refuses one larger than [limit] bytes instead of running out of memory. */
+private fun InputStream.readAtMost(limit: Int): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    while (true) {
+        val count = read(buffer)
+        if (count < 0) return out.toByteArray()
+        if (out.size() + count > limit) throw IOException("Backup is larger than $limit bytes")
+        out.write(buffer, 0, count)
+    }
+}
