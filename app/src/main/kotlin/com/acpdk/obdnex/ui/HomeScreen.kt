@@ -8,20 +8,13 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -35,7 +28,6 @@ import com.acpdk.obdnex.live.RecordingStrip
 import com.acpdk.obdnex.ui.kit.Banner
 import com.acpdk.obdnex.ui.kit.Bar
 import com.acpdk.obdnex.ui.kit.BtnKind
-import com.acpdk.obdnex.ui.kit.BtnSize
 import com.acpdk.obdnex.ui.kit.DkButton
 import com.acpdk.obdnex.ui.kit.DkIcons
 import com.acpdk.obdnex.ui.kit.DkSpace
@@ -44,7 +36,6 @@ import com.acpdk.obdnex.ui.kit.GridGroup
 import com.acpdk.obdnex.ui.kit.Group
 import com.acpdk.obdnex.ui.kit.IconBtn
 import com.acpdk.obdnex.ui.kit.PageBody
-import com.acpdk.obdnex.ui.kit.Panel
 import com.acpdk.obdnex.ui.kit.RowItem
 import com.acpdk.obdnex.ui.kit.Tile
 import com.acpdk.obdnex.ui.kit.Tone
@@ -71,11 +62,8 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
     }
     val active by app.history.active.collectAsStateWithLifecycle()
     val profile by produceState<String?>(null, active) { value = active?.let { app.history.profile(it)?.name } }
-    val invite by app.sharing.invite.collectAsStateWithLifecycle()
     val capture by app.recorder.capture.collectAsStateWithLifecycle()
     val recorded by app.history.recorded.collectAsStateWithLifecycle(emptyList())
-    var asking by rememberSaveable { mutableStateOf(false) }
-    if (asking) ShareSheet({ asking = false })
     Column(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
         Bar(stringResource(R.string.app_name)) {
             IconBtn(DkIcons.History, stringResource(R.string.history), { onOpen(HistoryRoute) })
@@ -118,7 +106,6 @@ fun HomeScreen(onOpen: (NavKey) -> Unit) {
                     }
                 }
             }
-            if (invite) item { ShareInvite { asking = true } }
             item {
                 GridGroup(stringResource(R.string.diagnosis), Feature.entries, hint = stringResource(R.string.connect_first).takeIf { !connected }) { feature, modifier ->
                     Tile(stringResource(feature.title), feature.icon, modifier, sub = stringResource(feature.summary), enabled = connected) { onOpen(feature.route) }
@@ -151,19 +138,3 @@ private fun ConnectionBanner(state: ConnectionState) = when (state) {
     ConnectionState.NotFound -> Banner(stringResource(R.string.adapter_not_found), tone = Tone.Warn)
     ConnectionState.Lost -> Banner(stringResource(R.string.connection_lost), tone = Tone.Danger)
 }
-
-@Composable
-private fun ShareInvite(onMore: () -> Unit) {
-    val sharing = app().sharing
-    Panel {
-        Column(Modifier.padding(DkSpace.s4), verticalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
-            Text(stringResource(R.string.invite_title), style = MaterialTheme.typography.titleMedium, color = DkTheme.colors.text)
-            Text(stringResource(R.string.invite_text), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted)
-            Row(horizontalArrangement = Arrangement.spacedBy(DkSpace.s2)) {
-                DkButton(stringResource(R.string.learn_more), onMore, kind = BtnKind.Secondary, size = BtnSize.Md)
-                DkButton(stringResource(R.string.not_now), sharing::decline, kind = BtnKind.Ghost, size = BtnSize.Md)
-            }
-        }
-    }
-}
-

@@ -39,13 +39,11 @@ jobs:
       # The build runs without the keystore: Gradle plugins and build scripts never see it.
       - name: Prepare build settings
         env:
-          OBDNEX_SERVER: ${{ vars.OBDNEX_SERVER }}
           OBDNEX_CONTACT: ${{ vars.OBDNEX_CONTACT }}
           OBDNEX_PRIVACY: ${{ vars.OBDNEX_PRIVACY }}
         run: |
           mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}"
           {
-            echo "obdnex.server=$OBDNEX_SERVER"
             echo "obdnex.contact=$OBDNEX_CONTACT"
             echo "obdnex.privacy=$OBDNEX_PRIVACY"
           } >> "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"

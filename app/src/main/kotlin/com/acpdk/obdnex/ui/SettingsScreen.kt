@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
     val app = app()
     val history = app.history
     val toast = LocalToast.current
@@ -52,8 +52,6 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
     val theme by app.settings.theme.collectAsStateWithLifecycle()
-    val sharing by app.sharing.enabled.collectAsStateWithLifecycle()
-    val traces by app.sharing.traces.collectAsStateWithLifecycle()
     var restoring by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     fun tell(message: Int, error: Boolean = false) = toast.show(resources.getString(message), error)
@@ -136,20 +134,6 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
                     linkRow(resources.getString(R.string.app_language), value = Locale.getDefault().displayLanguage.replaceFirstChar { it.titlecase() }) {
                         context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
                     }
-                }
-            }
-        }
-        if (app.sharing.available) {
-            item {
-                val share = stringResource(R.string.share_anonymous)
-                val shareHint = stringResource(R.string.share_anonymous_hint)
-                val shared = stringResource(R.string.shared_data)
-                val traceLabel = stringResource(R.string.share_traces)
-                val traceHint = stringResource(R.string.share_traces_hint)
-                Group(stringResource(R.string.improve), hint = stringResource(R.string.improve_hint)) {
-                    switchRow(share, sharing, app.sharing::enable, shareHint)
-                    if (sharing) switchRow(traceLabel, traces, app.sharing::shareTraces, traceHint)
-                    linkRow(shared, onClick = onShared)
                 }
             }
         }
