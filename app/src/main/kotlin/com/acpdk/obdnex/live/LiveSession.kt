@@ -92,7 +92,6 @@ class LiveSession(
     private val store: SharedPreferences,
     private val history: History,
     private val scope: CoroutineScope,
-    private val share: suspend (Analysis) -> Unit,
     private val manufacturer: suspend () -> List<Command>,
     private val recorder: Recorder,
 ) {
@@ -156,13 +155,11 @@ class LiveSession(
         refresh()
     }
 
-    /** The live screen closed: keeps what it showed in the history and shares it, and goes on reading only for a recording. */
+    /** The live screen closed: keeps what it showed in the history and goes on reading only for a recording. */
     fun close() {
         viewers = (viewers - 1).coerceAtLeast(0)
         if (viewers > 0) return
         save()
-        val recording = _state.value.recording
-        if (recording.tracks.isNotEmpty()) scope.launch { share(Analysis.Live(recording)) }
         refresh()
         scope.launch { teach() }
     }
