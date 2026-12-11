@@ -9,7 +9,9 @@ plugins {
 
 android {
     namespace = "com.acpdk.obdnex"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.acpdk.obdnex"
