@@ -19,7 +19,7 @@ fun FullScanScreen(onBack: () -> Unit, onCode: (String) -> Unit) {
     val app = app()
     val model = readViewModel {
         val scan = fullScan(app.knownModules(), it)
-        app.record(Analysis.Full(scan))
+        app.history.record(Analysis.Full(scan))
         Report(scan, app.faults.titles(scan.codes.map { it.code }))
     }
     var tab by rememberSaveable { mutableStateOf(ScanTab.Faults) }
