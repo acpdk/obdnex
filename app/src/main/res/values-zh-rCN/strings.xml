@@ -186,6 +186,7 @@
     <string name="clear_codes_title">清除故障码？</string>
     <string name="clear_codes_warning">这会熄灭发动机故障灯，并清除故障码和冻结帧。就绪监测项会重新开始，因此在行驶一段时间之前，车辆可能无法通过年检。如果故障仍然存在，故障码还会再次出现。</string>
     <string name="clear_codes_understood">我已记下故障码，并了解监测项会被重置</string>
+    <string name="clear_codes_adapter">已通过 %1$s 连接。请确认它是插在这辆车上的适配器。</string>
     <string name="clear_done_title">故障码已清除</string>
     <string name="clear_done_text">车辆已确认清除。</string>
     <string name="clear_partial_title">未全部清除</string>

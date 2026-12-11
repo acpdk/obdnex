@@ -186,6 +186,7 @@
     <string name="clear_codes_title">고장 코드를 지울까요?</string>
     <string name="clear_codes_warning">엔진 경고등이 꺼지고 코드와 프리즈 프레임이 지워져요. 준비 상태 모니터가 처음부터 다시 시작되므로, 한동안 주행하기 전까지는 차량이 검사를 통과하지 못할 수 있어요. 고장이 그대로라면 코드는 다시 나타나요.</string>
     <string name="clear_codes_understood">코드를 기록해 두었고 모니터가 초기화된다는 것을 이해했어요</string>
+    <string name="clear_codes_adapter">%1$s(으)로 연결됨. 이 차량에 꽂힌 어댑터가 맞는지 확인하세요.</string>
     <string name="clear_done_title">코드를 지웠어요</string>
     <string name="clear_done_text">차량이 삭제를 확인했어요.</string>
     <string name="clear_partial_title">일부가 지워지지 않았어요</string>

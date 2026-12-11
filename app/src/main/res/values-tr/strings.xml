@@ -179,6 +179,7 @@
     <string name="clear_codes_title">Arıza kodları silinsin mi?</string>
     <string name="clear_codes_warning">Bu işlem motor arıza lambasını söndürür, kodları ve donmuş kareleri siler. Hazırlık monitörleri baştan başlar; bu yüzden araç bir süre sürülmeden muayeneden geçemeyebilir. Arıza hâlâ duruyorsa kod geri gelir.</string>
     <string name="clear_codes_understood">Kodları not ettim ve monitörlerin sıfırlanacağını anlıyorum</string>
+    <string name="clear_codes_adapter">%1$s üzerinden bağlı. Bunun bu araca takılı adaptör olduğunu kontrol et.</string>
     <string name="clear_done_title">Kodlar silindi</string>
     <string name="clear_done_text">Araç silme işlemini onayladı.</string>
     <string name="clear_partial_title">Her şey silinmedi</string>

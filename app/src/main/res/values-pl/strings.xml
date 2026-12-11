@@ -183,6 +183,7 @@
     <string name="clear_codes_title">Skasować kody błędów?</string>
     <string name="clear_codes_warning">Wyłączy to kontrolkę silnika i usunie kody oraz zamrożone ramki. Monitory gotowości zaczną od nowa, więc pojazd może nie przejść przeglądu, dopóki nie przejedzie pewnego dystansu. Jeśli usterka nadal istnieje, kod wróci.</string>
     <string name="clear_codes_understood">Kody zostały zapisane i wiem, że monitory zostaną zresetowane</string>
+    <string name="clear_codes_adapter">Połączono przez %1$s. Sprawdź, czy to adapter podłączony do tego pojazdu.</string>
     <string name="clear_done_title">Kody skasowane</string>
     <string name="clear_done_text">Pojazd potwierdził kasowanie.</string>
     <string name="clear_partial_title">Nie wszystko zostało skasowane</string>

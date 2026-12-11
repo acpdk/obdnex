@@ -35,6 +35,10 @@ class BleTransport(private val context: Context, private val adapter: BluetoothA
     private var gatt: BluetoothGatt? = null
     private var writer: BluetoothGattCharacteristic? = null
 
+    /** The adapter the scan picked, by name or address, so the user can tell it from one in another car. */
+    var device: String? = null
+        private set
+
     private val callback = object : BluetoothGattCallback() {
 
         override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
@@ -82,6 +86,7 @@ class BleTransport(private val context: Context, private val adapter: BluetoothA
 
     override suspend fun open() {
         val device = scan() ?: throw IOException("No BLE adapter found")
+        this.device = device.name ?: device.address
         gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
         withTimeoutOrNull(RESPONSE_TIMEOUT) { ready.await() } ?: throw IOException("BLE adapter did not respond")
     }

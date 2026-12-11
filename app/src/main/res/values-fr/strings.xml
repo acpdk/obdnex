@@ -190,6 +190,7 @@
     <string name="clear_codes_title">Effacer les codes défaut ?</string>
     <string name="clear_codes_warning">Cela éteint le voyant moteur et efface les codes et les données figées. Les moniteurs de préparation repartent de zéro : le véhicule peut donc ne pas passer le contrôle technique tant qu\'il n\'a pas roulé un moment. Si le défaut est toujours là, le code reviendra.</string>
     <string name="clear_codes_understood">J\'ai noté les codes et je comprends que les moniteurs seront réinitialisés</string>
+    <string name="clear_codes_adapter">Connecté via %1$s. Vérifiez qu\'il s\'agit bien de l\'adaptateur branché sur ce véhicule.</string>
     <string name="clear_done_title">Codes effacés</string>
     <string name="clear_done_text">Le véhicule a confirmé l\'effacement.</string>
     <string name="clear_partial_title">Tout n\'a pas été effacé</string>

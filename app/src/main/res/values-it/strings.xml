@@ -181,6 +181,7 @@
     <string name="clear_codes_title">Cancellare i codici di errore?</string>
     <string name="clear_codes_warning">Questo spegne la spia motore e cancella i codici e i dati di blocco. I monitor di prontezza ripartono da zero, quindi il veicolo potrebbe non superare la revisione finché non ha percorso un po\' di strada. Se il guasto c\'è ancora, il codice tornerà.</string>
     <string name="clear_codes_understood">Ho annotato i codici e so che i monitor verranno azzerati</string>
+    <string name="clear_codes_adapter">Connesso tramite %1$s. Verifica che sia l\'adattatore collegato a questo veicolo.</string>
     <string name="clear_done_title">Codici cancellati</string>
     <string name="clear_done_text">Il veicolo ha confermato la cancellazione.</string>
     <string name="clear_partial_title">Non è stato cancellato tutto</string>
