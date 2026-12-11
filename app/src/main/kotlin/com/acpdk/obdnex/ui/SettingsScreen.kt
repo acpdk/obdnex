@@ -35,6 +35,9 @@ import com.acpdk.obdnex.ui.kit.actionRow
 import com.acpdk.obdnex.ui.kit.linkRow
 import com.acpdk.obdnex.ui.kit.segRow
 import com.acpdk.obdnex.ui.kit.switchRow
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -172,7 +175,7 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
             {
                 scope.launch {
                     runCatching {
-                        val json = withContext(Dispatchers.IO) { resolver.openInputStream(uri.toUri())!!.use { it.reader().readText() } }
+                        val json = withContext(Dispatchers.IO) { resolver.openInputStream(uri.toUri())!!.use { it.readAtMost(MAX_BACKUP).decodeToString() } }
                         history.restore(json)
                     }.fold({ tell(R.string.restore_done) }, { tell(R.string.restore_failed, error = true) })
                 }
@@ -199,3 +202,18 @@ fun SettingsScreen(onBack: () -> Unit, onShared: () -> Unit, onAbout: () -> Unit
 }
 
 private const val BACKUP_NAME = "obdnex-backup.json"
+
+/** Larger than any backup the app writes: the database keeps only shortened recordings. */
+private const val MAX_BACKUP = 32 * 1024 * 1024
+
+/** Reads the whole stream, but refuses one larger than [limit] bytes instead of running out of memory. */
+private fun InputStream.readAtMost(limit: Int): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    while (true) {
+        val count = read(buffer)
+        if (count < 0) return out.toByteArray()
+        if (out.size() + count > limit) throw IOException("Backup is larger than $limit bytes")
+        out.write(buffer, 0, count)
+    }
+}

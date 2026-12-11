@@ -118,12 +118,13 @@ class History(private val context: Context) {
 
     suspend fun delete(session: Session) {
         dao.deleteSession(session.id)
-        session.analysis.let { it as? Analysis.Live }?.file?.let { withContext(Dispatchers.IO) { File(recordings, it).delete() } }
+        session.analysis.let { it as? Analysis.Live }?.file?.let(::recording)?.let { withContext(Dispatchers.IO) { it.delete() } }
     }
 
     /** The whole recording when its file is still there, else the shortened copy kept in the database. */
     suspend fun full(live: Analysis.Live): LiveRecording = live.file
-        ?.let { name -> withContext(Dispatchers.IO) { File(recordings, name).takeIf { it.isFile }?.readText()?.let(::readRecording) } }
+        ?.let(::recording)
+        ?.let { file -> withContext(Dispatchers.IO) { file.takeIf { it.isFile }?.readText()?.let(::readRecording) } }
         ?: live.recording
 
     /** Deletes recording files no session points to any more, after a vehicle was deleted or a backup restored. */
@@ -163,7 +164,10 @@ class History(private val context: Context) {
     suspend fun restore(json: String) {
         val backup = JSON.decodeFromString(Backup.serializer(), json)
         require(backup.version == BACKUP_VERSION)
-        backup.sessions.forEach { JSON.decodeFromString(Analysis.serializer(), it.payload) }
+        backup.sessions.forEach { session ->
+            val file = (JSON.decodeFromString(Analysis.serializer(), session.payload) as? Analysis.Live)?.file
+            require(file == null || RECORDING_NAME.matches(file)) { "Not a recording name: $file" }
+        }
         dao.replace(backup.profiles, backup.sessions)
         activate(null)
     }
@@ -180,7 +184,11 @@ class History(private val context: Context) {
         _learning.value++
     }
 
+    /** The file of a recording, or null when [name] is not one the recorder makes: a backup cannot point outside [recordings]. */
+    private fun recording(name: String) = name.takeIf { RECORDING_NAME.matches(it) }?.let { File(recordings, it) }
+
     private companion object {
+        val RECORDING_NAME = Regex("[0-9]{1,19}\\.csv")
         const val ACTIVE = "active"
         const val NONE = -1L
         const val RECENT = 10 * 60 * 1000L
