@@ -3,6 +3,7 @@ package com.acpdk.obdnex.connection
 import com.acpdk.obdnex.core.ObdTransport
 import com.acpdk.obdnex.core.Pid
 import com.acpdk.obdnex.core.Scanner
+import com.acpdk.obdnex.transport.BleTransport
 import com.acpdk.obdnex.transport.Candidate
 import com.acpdk.obdnex.transport.Transports
 import kotlin.coroutines.cancellation.CancellationException
@@ -99,7 +100,7 @@ class Connection(private val transports: Transports, private val catalog: List<P
         this.scanner = scanner
         current = candidate
         transports.remember(candidate.name, scanner.protocol)
-        return candidate.name
+        return (transport as? BleTransport)?.device?.let { "${candidate.name} · $it" } ?: candidate.name
     }
 
     private fun drop(next: ConnectionState) {

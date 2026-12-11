@@ -188,6 +188,7 @@
     <string name="clear_codes_title">फॉल्ट कोड मिटाएँ?</string>
     <string name="clear_codes_warning">इससे इंजन लाइट बंद हो जाती है और कोड व फ़्रीज़ फ़्रेम मिट जाते हैं। रेडीनेस मॉनिटर फिर से शुरू होते हैं, इसलिए कुछ देर चलाने तक गाड़ी इंस्पेक्शन पास नहीं कर पाएगी। अगर फॉल्ट अब भी है, तो कोड वापस आ जाएगा।</string>
     <string name="clear_codes_understood">मैंने कोड नोट कर लिए हैं और मैं समझता/समझती हूँ कि मॉनिटर रीसेट हो जाएँगे</string>
+    <string name="clear_codes_adapter">%1$s के ज़रिए जुड़ा है। जाँच लें कि यह वही अडैप्टर है जो इस वाहन में लगा है।</string>
     <string name="clear_done_title">कोड मिटा दिए गए</string>
     <string name="clear_done_text">गाड़ी ने मिटाने की पुष्टि की।</string>
     <string name="clear_partial_title">सब कुछ नहीं मिटा</string>
