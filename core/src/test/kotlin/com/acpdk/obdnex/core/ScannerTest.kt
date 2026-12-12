@@ -37,6 +37,17 @@ class ScannerTest {
     }
 
     @Test
+    fun ignoresACloneThatKeepsEchoing() {
+        val adapter = FakeAdapter(CAN_CAR)
+        val scanner = Scanner(object : ObdTransport by adapter {
+            override suspend fun send(command: String) = "$command\r" + adapter.send(command)
+        }, catalog)
+        assertTrue(runBlocking { scanner.connect() })
+        assertEquals('6', scanner.protocol)
+        assertEquals(runBlocking { connected().quickScan() }, runBlocking { scanner.quickScan() })
+    }
+
+    @Test
     fun vehicleInfoJoinsMultiFrameVin() {
         val info = runBlocking { connected().vehicleInfo() }
         assertEquals("WVWZZZ1KZAM690111", info.vin)
