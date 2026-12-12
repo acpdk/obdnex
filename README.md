@@ -54,6 +54,8 @@ make app        # tests, coverage, lint, debug APK and the simulator check, as i
 make ci         # the above plus gitleaks and zizmor, if installed
 ```
 
+Gradle checks every dependency against the SHA-256 checksums in `gradle/verification-metadata.xml`. When a pull request from this repository, Dependabot's included, changes the build, the `Dependency checksums` workflow records the new checksums on its branch; it fails if a checksum already recorded would change. To record them yourself after changing a dependency, run `make verification-metadata`. The file holds the artifacts a Linux build downloads, so a build on another system may need to record its own platform tools (such as `aapt2`) the same way.
+
 Release builds are signed when `keystore.properties` (with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`) exists in the project root. It and the keystore stay out of git.
 
 Screenshots of the main screens, drawn on the JVM with sample data and no emulator, are refreshed into `app/build/outputs/roborazzi/`; copy them to `screenshots/` when the UI changes:
