@@ -32,7 +32,12 @@ class Elm327(private val transport: ObdTransport) {
         protocol = send("ATDPN").trimStart('A').firstOrNull()
     }
 
-    suspend fun send(command: String) = transport.send(command).trim()
+    /** The adapter's answer, without the command when a clone keeps echoing it after `ATE0`; no real answer starts with its command. */
+    suspend fun send(command: String): String {
+        val reply = transport.send(command).trim()
+        val lines = reply.lines()
+        return if (lines.first().trim() == command) lines.drop(1).joinToString("\n").trim() else reply
+    }
 
     suspend fun request(command: String): List<List<Int>> {
         val reply = "%02X".format(command.take(2).toInt(16) + POSITIVE)
