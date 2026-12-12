@@ -7,13 +7,13 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * An ELM327 clone behind a serial link (Bluetooth, Wi-Fi or USB), with the quirks cheap adapters show.
+ * An ELM327 clone behind a stream link (Bluetooth Classic or Wi-Fi), with the quirks cheap adapters show.
  * It answers from [replies] like the core tests' FakeAdapter, keyed `H<command>` while headers are on.
  */
 class CloneAdapter(
     private val replies: Map<String, String>,
     private val quirks: Quirks = Quirks(),
-    override val timeout: Duration = 2.seconds,
+    override val timeout: Duration = 5.seconds,
 ) : StreamTransport() {
 
     data class Quirks(
@@ -42,7 +42,7 @@ class CloneAdapter(
     private val command = StringBuilder()
 
     override val input = object : InputStream() {
-        override fun read(): Int = bytes.take()
+        override fun read(): Int = bytes.take().also { if (it == EOF) bytes.put(EOF) }
 
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
             val first = bytes.take()

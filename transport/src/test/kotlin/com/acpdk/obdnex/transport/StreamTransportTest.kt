@@ -10,7 +10,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 
@@ -50,6 +53,17 @@ class StreamTransportTest {
     }
 
     @Test
+    fun cancellingASendStopsWaitingForASilentAdapter() {
+        val clone = CloneAdapter(CAR, CloneAdapter.Quirks(silent = "010C"), timeout = 1.minutes)
+        val took = measureTime {
+            runBlocking {
+                assertFailsWith<TimeoutCancellationException> { withTimeout(200.milliseconds) { clone.send("010C") } }
+            }
+        }
+        assertTrue(took < 5.seconds, "took $took")
+    }
+
+    @Test
     fun failsWhenTheLinkDropsMidAnswer() {
         val clone = CloneAdapter(CAR, CloneAdapter.Quirks(hangUp = "0902"))
         runBlocking {
@@ -63,7 +77,7 @@ class StreamTransportTest {
         QUIRKY.forEach { quirks -> assertEquals(expected, scan(quirks), "$quirks") }
     }
 
-    /** Property test: any mix of quirks gives the same scan. Each case is reproducible from its seed. */
+    /** Property test over a fixed table of 50 seeds: any mix of quirks gives the same scan. */
     @Test
     fun randomQuirksScanLikeAWellBehavedOne() {
         val expected = scan(CloneAdapter.Quirks())
