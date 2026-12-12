@@ -28,8 +28,7 @@ data class Backup(@EncodeDefault val version: Int = BACKUP_VERSION, val profiles
 
 class History(private val context: Context) {
 
-    private val database = HistoryDatabase.get(context)
-    private val dao = database.dao()
+    private val dao = HistoryDatabase.get(context).dao()
     private val preferences = context.getSharedPreferences("history", Context.MODE_PRIVATE)
     private val _active = MutableStateFlow(preferences.getLong(ACTIVE, NONE).takeIf { it != NONE })
 
@@ -184,7 +183,6 @@ class History(private val context: Context) {
 
     suspend fun deleteAll() {
         dao.replace(emptyList(), emptyList())
-        database.outbox().clear()
         activate(null)
         context.cacheDir.resolve("reports").deleteRecursively()
         withContext(Dispatchers.IO) {

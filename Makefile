@@ -11,6 +11,8 @@ ci: app security
 
 app:
 	./gradlew $(GRADLE_TASKS)
+	@# Room writes the schema while compiling; a schema that is not committed fails, and is printed to copy.
+	@git add -N data/schemas && git diff --exit-code -- data/schemas
 	python3 tools/sim/check.py
 
 security:
