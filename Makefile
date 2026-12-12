@@ -2,7 +2,8 @@
 # Needs JDK 17, the Android SDK and Python 3; `security` also needs gitleaks and zizmor on PATH.
 
 GRADLE_TASKS := :core:test :core:koverVerify :app:testDebugUnitTest \
-	:data:lintDebug :transport:lintDebug :app:lintDebug :app:assembleDebug
+	:data:lintDebug :transport:lintDebug :app:lintDebug :app:assembleDebug \
+	:baselineprofile:compileNonMinifiedReleaseKotlin
 
 .PHONY: ci app security
 
