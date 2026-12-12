@@ -17,8 +17,9 @@ security:
 	zizmor --offline .github
 
 # Records the checksum of every dependency the CI and the release build use in gradle/verification-metadata.xml.
-# Run it after changing a dependency; existing checksums must not change, only new ones may be added.
+# Run it after changing a dependency. A checksum already recorded must not change: Gradle would keep
+# the new one as `also-trust`, so the check below fails on any changed sha256 line or new also-trust.
 verification-metadata:
-	./gradlew --write-verification-metadata sha256 $(GRADLE_TASKS) :app:lintRelease :app:assembleRelease
-	@! git diff -U0 -- gradle/verification-metadata.xml | grep -E '^-[^-]' | grep -q 'sha256' \
+	./gradlew --continue --write-verification-metadata sha256 $(GRADLE_TASKS) :app:lintRelease :app:assembleRelease
+	@! git diff -U0 HEAD -- gradle/verification-metadata.xml | grep -Eq '^-[^-].*sha256|^\+[^+].*also-trust' \
 		|| { echo 'An existing checksum changed; check the dependency before trusting it.'; exit 1; }

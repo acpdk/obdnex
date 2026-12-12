@@ -54,7 +54,9 @@ make app        # tests, coverage, lint, debug APK and the simulator check, as i
 make ci         # the above plus gitleaks and zizmor, if installed
 ```
 
-Gradle checks every dependency against the SHA-256 checksums in `gradle/verification-metadata.xml`. When a pull request from this repository, Dependabot's included, changes the build, the `Dependency checksums` workflow records the new checksums on its branch; it fails if a checksum already recorded would change. To record them yourself after changing a dependency, run `make verification-metadata`. The file holds the artifacts a Linux build downloads, so a build on another system may need to record its own platform tools (such as `aapt2`) the same way.
+Gradle checks every dependency against the SHA-256 checksums in `gradle/verification-metadata.xml`. When a pull request from this repository, Dependabot's included, changes the build, the `Dependency checksums` workflow builds it with a read-only token, then a separate job that runs no build code commits the new checksums to its branch and starts the CI again; it fails if a checksum already on `main` would change. New checksums are trusted on first use, so read the file's diff in every pull request. To record them yourself after changing a dependency, run `make verification-metadata`.
+
+The file covers what the CI and the release build download on Linux. Platform tools for other systems (such as `aapt2`), the emulator dependencies of `:app:generateBaselineProfile` and IDE source downloads are not in it and have to be recorded the same way before they verify; the Gradle distribution and the Android jars Robolectric fetches while testing are outside Gradle's verification.
 
 Release builds are signed when `keystore.properties` (with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`) exists in the project root. It and the keystore stay out of git.
 

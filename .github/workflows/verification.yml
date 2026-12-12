@@ -2,34 +2,38 @@ name: Dependency checksums
 
 # Dependabot bumps versions but cannot update gradle/verification-metadata.xml, so its pull requests
 # would fail verification. When a pull request from this repository (never from a fork) changes the
-# build, this job records the new checksums on its branch, refusing any change to a checksum already
-# recorded, then runs the CI again on the new commit, because a push made with GITHUB_TOKEN starts
-# no workflow by itself.
+# build, `record` runs the build with a read-only token and keeps the checksums it wrote; `commit`,
+# which runs no build code, refuses any change to a checksum already on main, commits the file to
+# the branch and runs the CI on the new commit, because a push made with GITHUB_TOKEN starts no
+# workflow by itself.
 
 on:
   pull_request:
     paths:
       - "**.gradle.kts"
       - gradle/**
+      - gradle.properties
+      - Makefile
       - .github/workflows/verification.yml
   workflow_dispatch:
 
 permissions: {}
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   record:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.ref_name != github.event.repository.default_branch &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    concurrency:
+      group: ${{ github.workflow }}-record-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: true
     permissions:
-      contents: write
-      actions: write
+      contents: read
+    outputs:
+      sha: ${{ steps.head.outputs.sha }}
     env:
       BRANCH: ${{ github.head_ref || github.ref_name }}
     steps:
@@ -43,8 +47,53 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-disabled: true # every checksum comes from a fresh download, never from a cache
+          cache-provider: basic # MIT-licensed cache, no proprietary component
+          cache-read-only: true # only builds of main write the cache
+      - id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - run: make verification-metadata
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-metadata
+          path: gradle/verification-metadata.xml
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    needs: record
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: ${{ github.workflow }}-commit-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: false # a cancelled run could push without starting the CI
+    permissions:
+      contents: write
+      actions: write
+    env:
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.record.outputs.sha }} # a push since then makes the push below fail instead of overwriting it
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verification-metadata
+          path: ${{ runner.temp }}/recorded
+      # Only data crosses from the build: one XML file, checked here with no repository code.
+      - name: Refuse a changed checksum
+        env:
+          RECORDED: ${{ runner.temp }}/recorded/verification-metadata.xml
+        run: |
+          test "$(stat -c %s "$RECORDED")" -lt 10000000
+          base="$(git merge-base origin/main HEAD)"
+          git show "$base:gradle/verification-metadata.xml" > "$RUNNER_TEMP/main.xml" 2>/dev/null || : > "$RUNNER_TEMP/main.xml"
+          if diff -U0 "$RUNNER_TEMP/main.xml" "$RECORDED" | grep -Eq '^-[^-].*sha256|^\+[^+].*also-trust'; then
+            echo "A checksum recorded on main changed; check the dependency before trusting it."
+            exit 1
+          fi
+          cp "$RECORDED" gradle/verification-metadata.xml
       - name: Commit the new checksums and run the CI on them
         env:
           GH_TOKEN: ${{ github.token }}
