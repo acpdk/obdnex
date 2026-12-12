@@ -27,4 +27,5 @@ dependencies {
     implementation(libs.core)
     implementation(libs.coroutines.core)
     implementation(libs.usb.serial)
+    testImplementation(libs.kotlin.test)
 }

@@ -13,7 +13,7 @@ ObdNex is an Android app for OBD-II diagnostics that works without accounts, ads
 ## Next
 
 - The first versioned release, `v0.1.0`.
-- Unit tests for the `transport` and `data` modules.
+- Unit tests for the Bluetooth LE and USB links and the `data` module.
 - A Google Play release, with the closed test Play requires for new personal developer accounts.
 
 ## Later
