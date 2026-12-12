@@ -12,8 +12,6 @@ STALL = 2300.0
 LOCKED = 45.0
 SURFACES = {'tarmac': (1.0, 1.0), 'wet': (0.7, 1.0), 'gravel': (0.6, 2.0), 'snow': (0.3, 1.6)}
 CUT = 1.6
-RUNOFF = 75
-RUNOFF_SPEED = 300 / 3.6
 STOICH = 14.7
 DENSITY = {'petrol': 745.0, 'diesel': 832.0, 'electric': 1.0}
 FILLING = 0.85
@@ -185,49 +183,36 @@ class Drive:
         self.fuel = 65.0
         self.seconds = 0.0
         self.waiting = 0.0
-        self.laps = 0
         self.kilowatts = 0.0
         self.air = 2.5
         self.grams = 0.17
         self.manifold = 35.0
 
     def _lay(self, legs):
-        x = y = height = 0.0
-        heading = 0.0
+        height = 0.0
         self.points = []
         stops = {}
         for leg in legs:
             length = leg.meters if leg.radius == 0 else abs(math.radians(leg.degrees)) * leg.radius
             steps = max(1, round(length / STEP))
-            turn = 0.0 if leg.radius == 0 else math.radians(leg.degrees) / steps
             curve = 0.0 if leg.radius == 0 else math.copysign(1 / leg.radius, leg.degrees)
             limit = leg.limit / 3.6 if leg.radius == 0 else min(leg.limit / 3.6, math.sqrt(self.style.grip * G * leg.radius))
             for _ in range(steps):
-                heading += turn
-                x += math.sin(heading) * length / steps
-                y += math.cos(heading) * length / steps
                 height += leg.climb / steps
-                self.points.append((x, y, height, heading, curve, limit))
+                self.points.append((height, curve, limit))
             if leg.wait:
                 stops[len(self.points) - 1] = leg.wait
         if self.reach:
             self.points = self.points[:max(2, int(self.reach / STEP))]
             stops = {index: wait for index, wait in stops.items() if index < len(self.points) - 1}
-        self.rests = {}
-        if self.shuttle:
-            line = len(self.points) - 1
-            x, y, height, heading, _, _ = self.points[line]
-            self.points += [(x + math.sin(heading) * STEP * step, y + math.cos(heading) * STEP * step, height, heading, 0.0, RUNOFF_SPEED) for step in range(1, RUNOFF + 1)]
-            stops[line] = self.shuttle
-            if not self.hop:
-                out = len(self.points)
-                self.points += [(x, y, height, heading + math.pi, -curve, limit) for x, y, height, heading, curve, limit in reversed(self.points)]
-                self.rests = {out - 1: self.shuttle, 2 * out - 1: self.shuttle}
-                stops.update(self.rests)
-        self.step = STEP
+        if self.shuttle and not self.hop:
+            out = len(self.points)
+            self.points += [(height, -curve, limit) for height, curve, limit in reversed(self.points)]
+            stops.update({out - 1: self.shuttle, 2 * out - 1: self.shuttle})
         self.length = len(self.points) * STEP
         self.stops = stops
-        allowed = [point[5] for point in self.points]
+        self.waits = dict(stops)
+        allowed = [limit for _, _, limit in self.points]
         for index in stops:
             allowed[index] = 0.0
         if not self.closed:
@@ -235,11 +220,16 @@ class Drive:
         passes = 2 if self.closed else 1
         for _ in range(passes):
             for index in range(len(allowed) - 2, -1, -1):
-                used = min(1.0, allowed[index + 1] ** 2 * abs(self.points[index][4]) / G / self.style.grip)
+                used = min(1.0, allowed[index + 1] ** 2 * abs(self.points[index][1]) / G / self.style.grip)
                 allowed[index] = min(allowed[index], math.sqrt(allowed[index + 1] ** 2 + 2 * self.style.brake * G * 0.9 * max(math.sqrt(1 - used ** 2), 0.35) * STEP))
             if self.closed:
                 allowed[-1] = min(allowed[-1], math.sqrt(allowed[0] ** 2 + 2 * self.style.brake * G * STEP))
         self.allowed = allowed
+
+    def _again(self):
+        for spot, wait in self.waits.items():
+            self.stops[spot] = wait
+            self.allowed[spot] = 0.0
 
     def _point(self, at):
         return self.points[min(int(at / STEP), len(self.points) - 1)]
@@ -256,9 +246,9 @@ class Drive:
             if self.rest >= self.shuttle:
                 self.rest = 0.0
                 self.at = 0.0
-                self.laps += 1
                 self.gear = 1
                 self.waiting = self.shuttle
+                self._again()
         index = min(int(self.at / STEP), len(self.points) - 1)
         if self.waiting > 0:
             self.waiting -= seconds
@@ -269,14 +259,14 @@ class Drive:
             if near is not None and self.speed < 0.3:
                 self.waiting = self.stops[near]
                 self.stops[near] = -1
-                self.allowed[near] = self.points[near][5]
+                self.allowed[near] = self.points[near][2]
         ahead = self.allowed[min(index + 1, len(self.allowed) - 1)] if not self.closed else self.allowed[(index + 1) % len(self.allowed)]
         wanted = min(target, ahead) if self.waiting <= 0 else 0.0
         wobble = self.style.wobble * math.sin(self.seconds * 2.2) if self.speed > 8 else 0.0
-        _, _, _, _, curve, _ = self._point(self.at)
+        _, curve, _ = self._point(self.at)
         slope = 0.0
         if index + 1 < len(self.points):
-            slope = (self.points[index + 1][2] - self.points[index][2]) / STEP
+            slope = (self.points[index + 1][0] - self.points[index][0]) / STEP
         resist = car.rolling * G + car.drag * self.speed ** 2 / car.kilograms + slope * G
         self.clutch = max(0.0, self.clutch - seconds)
         if car.electric:
@@ -300,10 +290,7 @@ class Drive:
         if self.at >= self.length:
             if self.closed:
                 self.at -= self.length
-                self.laps += 1
-                for spot, wait in self.rests.items():
-                    self.stops[spot] = wait
-                    self.allowed[spot] = 0.0
+                self._again()
                 self.form = self.random.uniform(0.965, 1.0)
             else:
                 self.at = self.length - 0.01

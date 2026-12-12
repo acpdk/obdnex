@@ -48,4 +48,16 @@ for surface in SURFACES:
         top, use, seconds, worst = run('hatch', 'road', style, surface)
         failed += bool(worst)
         print(f'hatch      road     {style:6} {surface:7} top {top:4.0f} km/h  {use:5.1f} L/100  {seconds:5.0f} s  {"; ".join(worst) or "ok"}')
+for hop in (False, True):
+    drive = Drive('city', 'brisk', VEHICLES['hatch'](), shuttle=5, hop=hop)
+    one_way = Drive('city', 'brisk', VEHICLES['hatch']()).length
+    meters = 0.0
+    while drive.seconds < LONGEST:
+        drive.advance(TICK)
+        meters += drive.speed * TICK
+    worst = [] if meters > 3 * one_way and not drive.finished else [f'drives {meters:.0f} m of {3 * one_way:.0f} m']
+    if not 0 <= drive.load <= 100 or not 0 <= drive.pedal <= 100:
+        worst.append('load or pedal out of range')
+    failed += bool(worst)
+    print(f'hatch      city     shuttle{" hop" if hop else ""}  {meters:7.0f} m in {LONGEST} s  {"; ".join(worst) or "ok"}')
 sys.exit(1 if failed else 0)
