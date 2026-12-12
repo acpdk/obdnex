@@ -17,14 +17,19 @@ abstract class StreamTransport : ObdTransport {
 
     protected abstract val input: InputStream
     protected abstract val output: OutputStream
+
+    /** How long an answer may take before the link is closed. */
+    protected open val timeout = RESPONSE_TIMEOUT
     private val buffer = ByteArray(512)
 
     override suspend fun send(command: String) = coroutineScope {
         val watchdog = launch {
-            delay(RESPONSE_TIMEOUT)
+            delay(timeout)
             close()
         }
         withContext(Dispatchers.IO) {
+            // A late answer to an earlier command would otherwise be read as this one's.
+            input.skip(input.available().toLong())
             output.write("$command\r".toByteArray())
             val response = StringBuilder()
             while ('>' !in response) {
