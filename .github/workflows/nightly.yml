@@ -40,4 +40,6 @@ jobs:
           ./gradlew :core:test --tests '*HostileAdapterTest*' "-Pobdnex.fuzz.from=$from" "-Pobdnex.fuzz.cases=$CASES"
       - name: List the failing seeds
         if: failure()
-        run: grep -rhoE 'Seed [0-9]+' core/build/test-results | sort -u >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          echo "First failing seed of each test (replay one with -Pobdnex.fuzz.from=<seed> -Pobdnex.fuzz.cases=1):" >> "$GITHUB_STEP_SUMMARY"
+          grep -rhoE 'Seed [0-9]+' core/build/test-results | sort -u >> "$GITHUB_STEP_SUMMARY" || true
