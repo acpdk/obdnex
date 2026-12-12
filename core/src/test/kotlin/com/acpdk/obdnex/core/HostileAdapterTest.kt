@@ -27,7 +27,7 @@ class HostileAdapterTest {
 
     @Test
     fun scannerSurvivesAHostileAdapter() {
-        repeat(CASES) { seed ->
+        for (seed in SEEDS) {
             try {
                 runBlocking { withTimeout(CASE_MILLIS) { exercise(Scanner(HostileAdapter(Random(seed)), catalog)) } }
             } catch (expected: IOException) {
@@ -39,7 +39,7 @@ class HostileAdapterTest {
 
     @Test
     fun isoTpReassemblesFramesAmongNoise() {
-        repeat(CASES) { seed ->
+        for (seed in SEEDS) {
             val random = Random(seed)
             val payloads = List(random.nextInt(1, 4)) { "7E%X".format(8 + it) to List(random.nextInt(1, 60)) { random.nextInt(256) } }.toMap()
             val frames = payloads.flatMap { (id, data) -> isoTpFrames(id, data) }
@@ -55,7 +55,7 @@ class HostileAdapterTest {
 
     @Test
     fun isoTpSurvivesRandomLines() {
-        repeat(CASES) { seed ->
+        for (seed in SEEDS) {
             val random = Random(seed)
             val lines = List(random.nextInt(1, 8)) { "7E8" + random.hex(random.nextInt(0, 24)) }
             try {
@@ -141,7 +141,10 @@ class HostileAdapterTest {
     }
 
     private companion object {
-        const val CASES = 500
+        /** 500 seeds from 0 in every build; the nightly fuzz run passes `obdnex.fuzz.from` and `obdnex.fuzz.cases`. */
+        private val FROM = System.getProperty("obdnex.fuzz.from")?.toInt() ?: 0
+        private val CASES = System.getProperty("obdnex.fuzz.cases")?.toInt() ?: 500
+        val SEEDS = FROM until FROM + CASES
         const val CASE_MILLIS = 5_000L
         const val MAX_COMMANDS = 5_000
         const val FRAME_DIGITS = 14
