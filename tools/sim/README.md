@@ -1,9 +1,6 @@
 # Vehicle simulator
 
-A vehicle for the app to connect to, so screens and algorithms can be tried without a car. One model drives a scenario and feeds everything from the same state, so speed, revs, gear, forces and position agree with each other:
-
-- an ELM327 adapter on the network, which the app reaches as a Wi-Fi adapter;
-- for the Android emulator, its GPS position and its accelerometer and gyroscope.
+A vehicle and an ELM327 adapter for the app to connect to, so screens, live data and guided tests can be tried without a car. One model drives a scenario and feeds every sensor from the same state, so speed, revs, gear, load, fuel use and temperatures agree with each other. The adapter listens on the network, and the app reaches it as a Wi-Fi adapter.
 
 It needs Python 3 and nothing else.
 
@@ -11,23 +8,16 @@ It needs Python 3 and nothing else.
 python3 tools/sim city --style clumsy --fault P0301
 ```
 
-Then press Connect in the app. The emulator reaches the computer through its Wi-Fi gateway, so nothing has to be configured. The car waits parked for 20 seconds (`--wait`) before setting off.
+Then press Connect in the app. The Android emulator reaches the computer through its Wi-Fi gateway, so nothing has to be configured. The car waits parked for 20 seconds (`--wait`) before setting off.
 
 ## Scenarios and styles
 
-One scenario for each thing the app does, so every screen has something to react to.
-
 | Scenario | What it is | What it exercises in the app |
 | --- | --- | --- |
-| `city` | Streets at 30 to 50 km/h with right-angle turns and stops | Drive scores, gears, idling, the trip record |
-| `commute` | 9 km of town, road and motorway with traffic lights | The usual trip, fuel use by speed band, the week's summary |
-| `road` | A mountain road with bends, hairpins and a climb | Recording and following a route, bend and slope warnings |
-| `highway` | 12 km at 120 km/h, enough to reach top gear | Top gear, cruising fuel use, drag and weight learning |
-| `track` | A closed circuit, lap after lap; `--laps 3` stops it | Race circuit: laps, sectors, delta, ideal lap. Every lap is driven a little differently |
-| `stage` | A 4 km point-to-point stage with crests and tightening bends | Race stage: reconnaissance, pace notes, splits |
-| `hill` | A 3 km climb at 8 % with hairpins | Race hill climb: gap to the best run, distance to the finish |
-| `raid` | 12 km of open track with changes of heading | Race roadbook: boxes, odometer, heading, speed zones |
-| `tests` | Standing start to 130, stop, 80 to 135, stop, 402 m flat out, stop | Race tests and the road test report: 0–100, 80–120, braking, quarter mile |
+| `city` | Streets at 30 to 50 km/h with turns and stops | Idling, low gears, short bursts of load |
+| `commute` | 9 km of town, road and motorway with traffic lights | A usual trip: warm-up, every speed band, fuel use |
+| `road` | A mountain road with bends, hairpins and a climb | Load and manifold pressure changing with the slope |
+| `highway` | 12 km at 120 km/h, enough to reach top gear | Steady cruising, the long readings some guided tests need |
 
 | Style | Accelerating | Braking | Cornering |
 | --- | --- | --- | --- |
@@ -38,7 +28,7 @@ One scenario for each thing the app does, so every screen has something to react
 
 The vehicle caps every style: a van never corners at 1 g. Braking and cornering share the same grip, so the driver brakes less while turning, and lifting off in gear cuts the fuel as a real engine does.
 
-`--shuttle 30` turns a point-to-point drive into going there and back for as long as it runs, waiting 30 seconds at each end, and with `--hop` the vehicle is put back on the start instead of driving back; `--reach 3000` drives only the first 3 km of a scenario.
+`--shuttle 30` turns a drive into going there and back for as long as it runs, waiting 30 seconds at each end, and with `--hop` the vehicle is put back on the start instead of driving back; `--reach 3000` drives only the first 3 km of a scenario.
 
 `--surface wet`, `gravel` or `snow` lowers the grip and, off tarmac, raises the rolling drag. `--outside 2` sets the air temperature the engine starts from; a cold engine takes longer to warm up.
 
@@ -58,9 +48,7 @@ The vehicle caps every style: a van never corners at 1 g. Braking and cornering 
 | `moto` | 600 cc sport bike, 88 kW, 280 kg with rider, revs to 15,500 | 3.1 s |
 | `adventure` | 1,250 cc twin, 100 kW, 340 kg with rider | about 4 s |
 
-The two motorcycles lean: the phone's sensors are fed as a phone on the handlebar feels them, with no sideways force and the turn rate split by the lean angle.
-
-`--automatic` gives any of them a converter that slips when setting off, `--mass 1650` changes the weight on board, `--gps-noise 3` makes the position wander by that many meters as a phone receiver does, and `--speedo 1.04` makes the vehicle report its speed 4 % high.
+`--automatic` gives any of them a converter that slips when setting off, `--mass 1650` changes the weight on board and `--speedo 1.04` makes the vehicle report its speed 4 % high.
 
 ## Making things go wrong
 
@@ -75,11 +63,11 @@ The two motorcycles lean: the phone's sensors are fed as a phone on the handleba
 
 ## A real phone
 
-Run it with `--no-emulator` and make the computer the phone's Wi-Fi gateway, for example by sharing a hotspot from the computer: the app looks for the adapter at the gateway on port 35000. The phone then uses its own GPS and sensors, so only the vehicle is simulated.
+Make the computer the phone's Wi-Fi gateway, for example by sharing a hotspot from the computer: the app looks for the adapter at the gateway on port 35000.
 
 ## Limits
 
-It checks that the app reacts well to data, not that the app's thresholds are right for a real vehicle: the figures are plausible, not measured from one. The emulator does not report a heading from an injected position, so the compass stays at 0°. Bluetooth LE devices (tire sensors, GPS receivers, heart rate monitors, cameras) are not simulated.
+It checks that the app reacts well to data, not that the app's thresholds are right for a real vehicle: the figures are plausible, not measured from one. It is one well-behaved adapter: it does not imitate the quirks of cheap clones, and Bluetooth and USB links are not simulated.
 
 ## Checking the simulator itself
 
