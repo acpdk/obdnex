@@ -184,7 +184,6 @@ class History(private val context: Context) {
 
     suspend fun deleteAll() {
         dao.replace(emptyList(), emptyList())
-        database.outbox().clear()
         activate(null)
         context.cacheDir.resolve("reports").deleteRecursively()
         withContext(Dispatchers.IO) {
