@@ -29,14 +29,14 @@ body:
     id: adapter
     attributes:
       label: Adapter
-      description: Brand and model as sold, and what the app shows under Adapter in Vehicle information (such as "ELM327 v1.5").
+      description: Brand and model as sold, and what the app shows under Adapter in Vehicle info (such as "ELM327 v1.5").
     validations:
       required: true
   - type: input
     id: protocol
     attributes:
       label: Protocol
-      description: What the app shows under Protocol in Vehicle information, if it connected.
+      description: What the app shows under Protocol in Vehicle info, if it connected.
   - type: input
     id: version
     attributes:
