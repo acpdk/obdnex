@@ -107,7 +107,9 @@ class StreamTransportTest {
         val CAR = mapOf(
             "ATWS" to "ELM327 v1.5",
             "STI" to "?",
+            "ATI" to "ELM327 v1.5",
             "ATDPN" to "A6",
+            "ATDP" to "AUTO, ISO 15765-4 (CAN 11/500)",
             "ATRV" to "12.4V",
             "0100" to "4100BE3FA813",
             "H0100" to "7E8064100BE3FA813",
