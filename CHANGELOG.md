@@ -9,7 +9,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Diagnosis over ELM327 adapters by Bluetooth, Bluetooth LE, Wi-Fi and USB: fault codes, freeze frames, live data, recordings and guided tests.
 - Offline fault database with causes, symptoms and repair estimates.
 - Simulated vehicle in `tools/sim` for testing without a car.
-- A `baselineprofile` module that generates a Baseline Profile, and the profile installer, so release builds start faster once a profile is committed.
+- A `baselineprofile` module that generates a Baseline Profile, the profile installer and the generated profile for launch up to the first screen, so release builds start faster from the first run.
 
 ### Changed
 
