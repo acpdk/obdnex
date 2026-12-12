@@ -5,7 +5,7 @@ GRADLE_TASKS := :core:test :core:koverVerify :app:testDebugUnitTest \
 	:data:lintDebug :transport:lintDebug :app:lintDebug :app:assembleDebug \
 	:baselineprofile:compileNonMinifiedReleaseKotlin
 
-.PHONY: ci app security
+.PHONY: ci app security verification-metadata
 
 ci: app security
 
@@ -18,3 +18,11 @@ app:
 security:
 	gitleaks git --no-banner --redact --log-opts=--all .
 	zizmor --offline .github
+
+# Records the checksum of every dependency the CI and the release build use in gradle/verification-metadata.xml.
+# Run it after changing a dependency. A checksum already recorded must not change: Gradle would keep
+# the new one as `also-trust`, so the check below fails on any changed sha256 line or new also-trust.
+verification-metadata:
+	./gradlew --continue --write-verification-metadata sha256 $(GRADLE_TASKS) :app:lintRelease :app:assembleRelease
+	@! git diff -U0 HEAD -- gradle/verification-metadata.xml | grep -Eq '^-[^-].*sha256|^\+[^+].*also-trust' \
+		|| { echo 'An existing checksum changed; check the dependency before trusting it.'; exit 1; }
