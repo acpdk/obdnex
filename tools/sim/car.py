@@ -19,7 +19,6 @@ DENSITY = {'petrol': 745.0, 'diesel': 832.0, 'electric': 1.0}
 FILLING = 0.85
 GAS = 0.287
 STEP = 2.0
-EARTH = 111_320.0
 
 
 @dataclass
@@ -58,45 +57,23 @@ def bend(radius, degrees, limit=200.0, climb=0.0):
 
 
 SCENARIOS = {
-    'city': (False, [
+    'city': [
         straight(220, 50, wait=12), bend(12, 90), straight(180, 50), bend(12, -90), straight(300, 50, wait=25),
         bend(14, 90), straight(260, 30), bend(12, 90), straight(400, 50, wait=8), bend(15, -90), straight(350, 50, wait=40),
-    ]),
-    'road': (False, [
+    ],
+    'road': [
         straight(600, 90), bend(120, 60, climb=6), straight(250, 90, climb=10), bend(40, -130, climb=8), straight(180, 70, climb=12),
         bend(25, 170, climb=6), straight(220, 70, climb=14), bend(60, -90, climb=8), straight(400, 90, climb=10), bend(30, 150, climb=5),
         straight(300, 80, climb=-6), bend(80, -70, climb=-8), straight(700, 90, climb=-20),
-    ]),
-    'highway': (False, [
+    ],
+    'highway': [
         straight(3000, 120), bend(900, 25, limit=120), straight(4000, 120), bend(700, -30, limit=120), straight(5000, 120),
-    ]),
-    'commute': (False, [
+    ],
+    'commute': [
         straight(180, 30, wait=6), bend(10, 90), straight(420, 50, wait=20), bend(14, -90), straight(650, 50, wait=35), bend(30, 60, limit=70),
         straight(900, 90), bend(200, -40, limit=90), straight(2600, 120), bend(300, 50, limit=100), straight(700, 90, wait=15), bend(15, 90),
         straight(380, 50, wait=25), bend(12, -90), straight(240, 30),
-    ]),
-    'stage': (False, [
-        straight(260, 200), bend(90, 40), straight(140, 200, climb=4), bend(45, -70, climb=3), straight(90, 200), bend(22, 120, climb=-2),
-        straight(320, 200, climb=-6), bend(140, -30), bend(60, 50), straight(180, 200, climb=5), bend(18, -160, climb=4), straight(110, 200, climb=6),
-        bend(35, 90, climb=2), straight(420, 200, climb=-8), bend(70, -60, climb=-3), bend(28, 100), straight(240, 200), bend(110, -45), straight(300, 200),
-    ]),
-    'hill': (False, [
-        straight(300, 200, climb=18), bend(60, 70, climb=8), straight(220, 200, climb=20), bend(16, -175, climb=10), straight(180, 200, climb=18),
-        bend(16, 175, climb=10), straight(260, 200, climb=26), bend(40, -90, climb=10), straight(200, 200, climb=20), bend(14, 170, climb=9),
-        straight(240, 200, climb=24), bend(80, -50, climb=10), straight(350, 200, climb=30),
-    ]),
-    'raid': (False, [
-        straight(1400, 80), bend(30, 70, limit=40), straight(900, 70, climb=12), bend(20, -110, limit=30), straight(1800, 80, climb=-8),
-        bend(60, 40, limit=50), straight(600, 40, climb=20), bend(15, 130, limit=25), straight(2200, 80), bend(40, -60, limit=45),
-        straight(1100, 60, climb=-15), bend(25, 90, limit=35), straight(1500, 80),
-    ]),
-    'tests': (False, [
-        straight(450, 130, wait=8), straight(300, 80), straight(560, 135, wait=6), straight(402, 250), straight(380, 60, wait=4), straight(120, 30),
-    ]),
-    'track': (True, [
-        straight(620, 300), bend(55, 90), straight(180, 300), bend(35, 90), straight(240, 300), bend(28, -60), bend(28, 60),
-        straight(300, 300), bend(70, 90), straight(160, 300), bend(45, 90),
-    ]),
+    ],
 }
 
 
@@ -119,7 +96,6 @@ class Vehicle:
     stop: float = 1.0
     fuel: str = 'petrol'
     burn: float = 255.0
-    rider: bool = False
     automatic: bool = False
     vin: str = 'WVWZZZAUZHW000001'
     calibration: str = 'SIM-04E906-0001'
@@ -164,20 +140,20 @@ VEHICLES = {
     ),
     'moto': lambda: Vehicle(
         ratios=(132.0, 100.0, 84.0, 73.0, 66.0, 61.0), kilograms=280, kilowatts=88, peak=14000, redline=15500, idle=1300, turbo=False, liters=0.6, tank=17,
-        drag=0.21, rolling=0.014, grip=1.2, launch=0.9, stop=1.0, burn=290, rider=True, vin='JYARJ16E4GA000008', calibration='SIM-R6-0008',
+        drag=0.21, rolling=0.014, grip=1.2, launch=0.9, stop=1.0, burn=290, vin='JYARJ16E4GA000008', calibration='SIM-R6-0008',
     ),
     'adventure': lambda: Vehicle(
         ratios=(95.0, 68.0, 53.0, 44.0, 38.0, 33.0), kilograms=340, kilowatts=100, peak=7750, redline=9000, idle=1150, turbo=False, liters=1.25, tank=20,
-        drag=0.36, rolling=0.016, grip=0.95, launch=0.8, stop=0.9, burn=280, rider=True, vin='WB10A1203KZ000009', calibration='SIM-R125-0009',
+        drag=0.36, rolling=0.016, grip=0.95, launch=0.8, stop=0.9, burn=280, vin='WB10A1203KZ000009', calibration='SIM-R125-0009',
     ),
 }
 
 
 class Drive:
 
-    def __init__(self, scenario, style, vehicle, origin=(40.4168, -3.7038), seed=1, noise=0.0, surface='tarmac', outside=18.0, shuttle=0.0, reach=0.0, hop=False):
-        closed, legs = SCENARIOS[scenario]
-        self.shuttle = shuttle if not closed else 0.0
+    def __init__(self, scenario, style, vehicle, seed=1, surface='tarmac', outside=18.0, shuttle=0.0, reach=0.0, hop=False):
+        legs = SCENARIOS[scenario]
+        self.shuttle = shuttle
         self.hop = hop and self.shuttle > 0
         self.rest = 0.0
         self.reach = reach
@@ -191,15 +167,10 @@ class Drive:
         self.outside = outside
         self.form = 1.0
         self.style = Style(base.push, min(base.brake, vehicle.stop), min(base.grip, vehicle.grip), vehicle.redline * 0.93 if base.shift > 6000 else base.shift * vehicle.peak / 5500, base.wobble)
-        self.noise = noise
-        self.drift = [0.0, 0.0]
         self.clutch = 0.0
-        self.lean = 0.0
-        self.roll = 0.0
         self.volts = 14.1
-        self.closed = closed or (self.shuttle > 0 and not self.hop)
+        self.closed = self.shuttle > 0 and not self.hop
         self.random = random.Random(seed)
-        self.origin = origin
         self._lay(legs)
         self.at = 0.0
         self.speed = 0.0
@@ -209,7 +180,6 @@ class Drive:
         self.load = 20.0
         self.forward = 0.0
         self.lateral = 0.0
-        self.yaw = 0.0
         self.coolant = outside + 5
         self.oil = outside + 2
         self.fuel = 65.0
@@ -222,8 +192,6 @@ class Drive:
         self.manifold = 35.0
 
     def _lay(self, legs):
-        if self.closed and not self.shuttle:
-            self._close(legs)
         x = y = height = 0.0
         heading = 0.0
         self.points = []
@@ -273,41 +241,12 @@ class Drive:
                 allowed[-1] = min(allowed[-1], math.sqrt(allowed[0] ** 2 + 2 * self.style.brake * G * STEP))
         self.allowed = allowed
 
-    @staticmethod
-    def _close(legs):
-        x = y = heading = 0.0
-        along = []
-        for leg in legs:
-            if leg.radius == 0:
-                along.append((leg, math.sin(heading), math.cos(heading)))
-                x += math.sin(heading) * leg.meters
-                y += math.cos(heading) * leg.meters
-            else:
-                turn = math.radians(leg.degrees)
-                side = math.copysign(leg.radius, leg.degrees)
-                x += side * (math.cos(heading) - math.cos(heading + turn))
-                y += side * (math.sin(heading + turn) - math.sin(heading))
-                heading += turn
-        east = next(leg for leg in along if abs(leg[1]) > 0.9)
-        north = next(leg for leg in along if abs(leg[2]) > 0.9)
-        east[0].meters -= x * east[1]
-        north[0].meters -= y * north[2]
-
     def _point(self, at):
         return self.points[min(int(at / STEP), len(self.points) - 1)]
 
     @property
     def finished(self):
         return not self.closed and not self.hop and self.at >= self.length - 3 * STEP and self.speed < 0.3
-
-    @property
-    def place(self):
-        x, y, height, heading, _, _ = self._point(self.at)
-        x += self.drift[0]
-        y += self.drift[1]
-        latitude = self.origin[0] + y / EARTH
-        longitude = self.origin[1] + x / (EARTH * math.cos(math.radians(self.origin[0])))
-        return latitude, longitude, 650 + height, math.degrees(heading) % 360
 
     def advance(self, seconds):
         car = self.vehicle
@@ -368,11 +307,7 @@ class Drive:
                 self.form = self.random.uniform(0.965, 1.0)
             else:
                 self.at = self.length - 0.01
-        self.yaw = self.speed * curve
         self.lateral = self.speed * self.speed * curve / G
-        lean = math.atan(self.lateral) if car.rider else 0.0
-        self.roll = (lean - self.lean) / seconds
-        self.lean = lean
         demand = car.kilograms * (max(pull, 0) + resist) * self.speed / 1000 / DRIVELINE
         geared = self.gear
         self._shift()
@@ -411,9 +346,6 @@ class Drive:
         self.oil += (min(hot, self.coolant + 8) - self.oil) * seconds / 90 if self.oil < self.coolant + 8 else (hot - self.oil) * seconds / 120
         self.volts = 14.1 + self.random.uniform(-0.05, 0.05)
         self.fuel = max(0.0, self.fuel - (self.kilowatts / 3600 * seconds / car.tank * 100 if car.electric else self.rate / 3600 * seconds / car.tank * 100))
-        if self.noise:
-            for axis in (0, 1):
-                self.drift[axis] += (self.random.gauss(0, self.noise) - self.drift[axis]) * min(1.0, seconds / 4)
 
     @property
     def rate(self):
