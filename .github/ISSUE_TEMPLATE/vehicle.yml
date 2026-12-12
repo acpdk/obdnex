@@ -1,0 +1,66 @@
+name: Vehicle and adapter report
+description: Tell us how the app worked with your car and adapter, good or bad.
+labels: [vehicle-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every report helps: the app has been tried on few cars, and cheap adapters differ a lot. A report that says "everything worked" is as useful as one that says what failed.
+        Do not paste your VIN, licence plate, location or other personal data.
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      description: Make, model, year, engine and fuel, as in "Volkswagen Golf 2017, 1.6 TDI, diesel".
+    validations:
+      required: true
+  - type: dropdown
+    id: link
+    attributes:
+      label: How the adapter connects
+      options:
+        - Bluetooth
+        - Bluetooth LE
+        - Wi-Fi
+        - USB cable
+    validations:
+      required: true
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter
+      description: Brand and model as sold, and what the app shows under Adapter in Vehicle information (such as "ELM327 v1.5").
+    validations:
+      required: true
+  - type: input
+    id: protocol
+    attributes:
+      label: Protocol
+      description: What the app shows under Protocol in Vehicle information, if it connected.
+  - type: input
+    id: version
+    attributes:
+      label: App version, phone and Android version
+      description: As in "0.1.0, Pixel 7, Android 16".
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked
+      description: Tick what you tried and worked as expected.
+      options:
+        - label: Connecting
+        - label: Quick scan
+        - label: Full scan, including other modules
+        - label: Reading fault codes
+        - label: Clearing fault codes
+        - label: Freeze frames
+        - label: Live data
+        - label: Guided tests
+        - label: Vehicle information
+  - type: textarea
+    id: problems
+    attributes:
+      label: What did not work
+      description: What you did, what you expected and what happened. Wrong readings are worth reporting too, with the value the app showed and the one you expected.
