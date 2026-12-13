@@ -82,6 +82,10 @@ Then press Connect in the app on the emulator. On Android 17 the app needs the l
 
 Add `--refuse-clear` to see how the app reports a car that turns down clearing the codes.
 
+## Report your car
+
+The app has been tried on few cars, and cheap adapters differ a lot. If you try it, please open a [vehicle and adapter report](https://github.com/acpdk/obdnex/issues/new?template=vehicle.yml) saying what worked and what did not, even if everything did.
+
 ## Links
 
 The About screen links to [acpdk.com](https://acpdk.com), the Supporters page and, when `obdnex.privacy` is set, the privacy policy. The Supporters page shows the GitHub Sponsors text and button only when `obdnex.sponsors` is set to a GitHub Sponsors page, such as `https://github.com/sponsors/acpdk` (without it, the page still lists names but does not invite anyone to join); its names come from `app/src/main/assets/supporters.json`, `{"supporters": [{"name": "Ana", "tier": 1}]}`, with tier 1 to 3, and are updated with each release.
