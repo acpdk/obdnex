@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-12
+## [0.1.0] - 2026-12-13
 
 First release.
 
@@ -13,7 +13,7 @@ First release.
 - Diagnosis over ELM327 adapters by Bluetooth, Bluetooth LE, Wi-Fi and USB: fault codes, freeze frames, live data, recordings and guided tests.
 - Offline fault database with causes, symptoms and repair estimates.
 - Simulated vehicle in `tools/sim` for testing without a car.
-- Tolerance of misbehaving adapter clones: commands echoed after `ATE0`, late duplicate answers, answers split into tiny packets or padded with NUL bytes, and adapters that go silent, all covered by tests.
+- Tolerance of misbehaving adapter clones: commands echoed after `ATE0` on every link, and on Bluetooth and Wi-Fi also late duplicate answers, answers split into tiny packets or padded with NUL bytes, and adapters that go silent, all covered by tests.
 - Gradle checks every dependency artifact against recorded SHA-256 checksums, and a nightly job fuzzes the scanner with new seeds.
 - A form to report how the app works with a car and an adapter.
 - A `baselineprofile` module that generates a Baseline Profile, the profile installer and the generated profile for launch up to the first screen, so release builds start faster from the first run.
