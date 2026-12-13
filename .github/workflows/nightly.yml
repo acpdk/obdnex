@@ -1,0 +1,45 @@
+name: Nightly fuzz
+
+# Runs HostileAdapterTest over 20,000 new seeds each night; every build only runs seeds 0 to 499.
+# The range moves by day, so a failing seed shown in the summary can be replayed with the same properties.
+
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  hostile-adapter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic # MIT-licensed cache, no proprietary component
+          cache-read-only: true
+      - name: Fuzz the scanner with today's seeds
+        env:
+          CASES: 20000
+        run: |
+          from=$(( ($(date -u +%s) / 86400 % 50000) * CASES + 500 ))
+          echo "Seeds $from to $(( from + CASES - 1 )). Replay: ./gradlew :core:test --tests '*HostileAdapterTest*' -Pobdnex.fuzz.from=$from -Pobdnex.fuzz.cases=$CASES" >> "$GITHUB_STEP_SUMMARY"
+          ./gradlew :core:test --tests '*HostileAdapterTest*' "-Pobdnex.fuzz.from=$from" "-Pobdnex.fuzz.cases=$CASES"
+      - name: List the failing seeds
+        if: failure()
+        run: |
+          echo "First failing seed of each test (replay one with -Pobdnex.fuzz.from=<seed> -Pobdnex.fuzz.cases=1):" >> "$GITHUB_STEP_SUMMARY"
+          grep -rhoE 'Seed [0-9]+' core/build/test-results | sort -u >> "$GITHUB_STEP_SUMMARY" || true
