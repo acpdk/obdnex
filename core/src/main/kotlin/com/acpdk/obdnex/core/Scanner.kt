@@ -55,7 +55,8 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     private var batch = CAN_BATCH
     private var frameBatch = FRAME_BATCH
     private var direct: Boolean? = null
-    private var physical = false
+    /** The header requests go out with between reads, or null while a change is under way and it is not known. */
+    private var header: String? = FUNCTIONAL
     private var counted = false
 
     val protocol get() = elm.protocol
@@ -65,7 +66,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         batch = CAN_BATCH
         frameBatch = FRAME_BATCH
         direct = null
-        physical = false
+        header = FUNCTIONAL
         counted = false
         elm.init(lastProtocol)
         val found = answers() || elm.search(::answers)
@@ -105,10 +106,14 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
 
     suspend fun battery() = mutex.withLock { voltage() }
 
-    suspend fun fuel() = mutex.withLock { elm.request("0151").firstOrNull()?.getOrNull(1)?.let(::fuelType) }
+    suspend fun fuel() = mutex.withLock {
+        functional()
+        elm.request("0151").firstOrNull()?.getOrNull(1)?.let(::fuelType)
+    }
 
     suspend fun misfires(): Map<Int, Int>? = mutex.withLock {
         if (!elm.can) return null
+        functional()
         val cylinders = supported("06").filter { it in MISFIRE_CYLINDERS }
         if (cylinders.isEmpty()) return null
         cylinders.associate { monitor ->
@@ -117,7 +122,10 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
         }
     }
 
-    suspend fun liveSensors() = mutex.withLock { supportedPids() }
+    suspend fun liveSensors() = mutex.withLock {
+        functional()
+        supportedPids()
+    }
 
     suspend fun read(pids: List<Pid>): List<Reading> = mutex.withLock {
         engineOnly()
@@ -130,6 +138,7 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
     }
 
     suspend fun freezeFrames(): List<FreezeFrame> = mutex.withLock {
+        functional()
         val pids = supportedPids()
         buildList {
             for (frame in 0 until MAX_FRAMES) {
@@ -171,48 +180,60 @@ class Scanner(transport: ObdTransport, private val catalog: List<Pid> = emptyLis
 
     suspend fun readCommands(commands: List<Command>): List<Reading> = mutex.withLock {
         if (elm.protocol?.let { it in ELEVEN_BIT } != true) return emptyList()
-        physical = false
+        var flowing = false
         try {
             commands.groupBy { Triple(it.header, it.reply, it.flow) }.flatMap { (route, group) ->
-                val (header, reply, flow) = route
-                elm.send("ATSH$header")
+                val (request, reply, flow) = route
+                address(request)
                 elm.send("ATCRA$reply")
-                if (flow) listOf("ATFCSH$header", "ATFCSD300000", "ATFCSM1").forEach { elm.send(it) }
+                if (flow) {
+                    flowing = true
+                    listOf("ATFCSH$request", "ATFCSD300000", "ATFCSM1").forEach { elm.send(it) }
+                }
                 group.flatMap { command -> elm.request(command.request).firstOrNull()?.let(command::decode).orEmpty() }
-                    .also { if (flow) elm.send("ATFCSM0") }
+                    .also {
+                        if (flow) elm.send("ATFCSM0")
+                        flowing = false
+                    }
             }
         } finally {
-            withContext(NonCancellable) { runCatching { elm.send("ATAR") } }
+            withContext(NonCancellable) {
+                runCatching {
+                    set("ATAR")
+                    if (flowing) elm.send("ATFCSM0")
+                }
+            }
         }
     }
 
     private suspend fun engineOnly() {
-        if (physical || direct == false || elm.protocol?.let { it in ELEVEN_BIT } != true) return
-        if (direct == true) {
-            elm.send("ATSH$ENGINE")
-            physical = true
-            return
+        if (elm.protocol?.let { it in ELEVEN_BIT } != true) return
+        if (direct == null) {
+            address(ENGINE)
+            direct = elm.request("0100").isNotEmpty()
+            counted = direct == true && elm.request("01001").isNotEmpty()
         }
-        elm.send("ATSH$ENGINE")
-        if (elm.request("0100").isEmpty()) {
-            elm.send("ATSH$FUNCTIONAL")
-            direct = false
-            return
-        }
-        direct = true
-        physical = true
-        counted = elm.request("01001").isNotEmpty()
+        address(if (direct == true) ENGINE else FUNCTIONAL)
     }
 
-    private suspend fun functional() {
-        if (!physical) return
-        elm.send("ATSH$FUNCTIONAL")
-        physical = false
+    private suspend fun functional() = address(FUNCTIONAL)
+
+    /** Points the adapter's requests at [target], whatever the last read left it at. */
+    private suspend fun address(target: String) {
+        if (header == target) return
+        header = null
+        set("ATSH$target")
+        header = target
+    }
+
+    /** Sends a setting, again when it only interrupted a request that was left unfinished: the adapter answers STOPPED and drops it. */
+    private suspend fun set(command: String) {
+        if ("STOPPED" in elm.send(command)) elm.send(command)
     }
 
     private suspend fun supportedPids() = supported("01").let { codes -> catalog.filter { it.code.toInt(16) in codes && it.code !in STATUS_PIDS } }
 
-    private suspend fun query(pids: List<Pid>): List<Reading> = elm.request("01" + pids.joinToString("") { it.code } + if (physical && counted) "1" else "")
+    private suspend fun query(pids: List<Pid>): List<Reading> = elm.request("01" + pids.joinToString("") { it.code } + if (header == ENGINE && counted) "1" else "")
         .map { readings(it, pids) }
         .sortedByDescending { it.size }
         .flatten()
