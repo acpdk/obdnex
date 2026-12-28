@@ -91,25 +91,42 @@ class Elm327(private val transport: ObdTransport) {
 }
 
 private val HEX = Regex("[0-9A-F]+")
+private const val FRAME_BYTES = 8
 
+/**
+ * Joins the frames of each sender's reply. The frames of a reply are numbered, and all but the last are full: from the
+ * first one that is missing, out of turn or cut short the rest is dropped, because data joined across the gap would be read as fault codes the car does not have.
+ * A reply cut short stays odd or even as announced, which is how [troubleCodes] tells whether a count precedes the codes.
+ */
 fun isoTp(lines: List<String>, idLength: Int): Map<String, List<Int>> {
     val payloads = linkedMapOf<String, List<Int>>()
     val lengths = mutableMapOf<String, Int>()
+    val next = mutableMapOf<String, Int>()
     for (line in lines) {
         if (line.length < idLength + 4 || !HEX.matches(line)) continue
         val id = line.take(idLength)
-        val bytes = line.drop(idLength).chunked(2).map { it.toInt(16) }
+        val bytes = line.drop(idLength).take(FRAME_BYTES * 2).chunked(2).filter { it.length == 2 }.map { it.toInt(16) }
         when (bytes[0] shr 4) {
             0 -> {
                 lengths[id] = bytes[0]
                 payloads[id] = bytes.drop(1)
+                next -= id
             }
             1 -> {
                 lengths[id] = ((bytes[0] and 0x0F) shl 8) or bytes[1]
                 payloads[id] = bytes.drop(2)
+                if (bytes.size == FRAME_BYTES) next[id] = 1 else next -= id
             }
-            2 -> payloads[id] = payloads[id].orEmpty() + bytes.drop(1)
+            2 -> if (next[id] == (bytes[0] and 0x0F)) {
+                payloads[id] = payloads[id].orEmpty() + bytes.drop(1)
+                if (bytes.size == FRAME_BYTES) next[id] = (bytes[0] + 1) and 0x0F else next -= id
+            } else {
+                next -= id
+            }
         }
     }
-    return payloads.filterKeys(lengths::containsKey).mapValues { (id, data) -> data.take(lengths.getValue(id)) }
+    return payloads.mapValues { (id, data) ->
+        val missing = (lengths.getValue(id) - data.size).coerceAtLeast(0)
+        data.take(lengths.getValue(id)).dropLast(missing % 2)
+    }
 }
