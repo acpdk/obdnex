@@ -54,6 +54,19 @@ class HostileAdapterTest {
     }
 
     @Test
+    fun isoTpKeepsOnlyWhatCameBeforeALostFrame() {
+        for (seed in SEEDS) {
+            val random = Random(seed)
+            val data = List(random.nextInt(14, 200)) { random.nextInt(256) }
+            val frames = isoTpFrames("7E8", data)
+            val lost = random.nextInt(1, frames.size)
+            val decoded = isoTp(frames.filterIndexed { index, _ -> index != lost }, idLength = 3)
+            val before = FIRST_FRAME + CONSECUTIVE_FRAME * (lost - 1)
+            assertEquals(mapOf("7E8" to data.take(before - (data.size - before) % 2)), decoded, "Seed $seed, lost $lost")
+        }
+    }
+
+    @Test
     fun isoTpSurvivesRandomLines() {
         for (seed in SEEDS) {
             val random = Random(seed)

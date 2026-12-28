@@ -39,6 +39,23 @@ class ScannerTest {
     }
 
     @Test
+    fun aLostFrameDoesNotInventCodes() {
+        val lines = listOf("7E81010430703010420", "7E82101710113029904", "7E822420128AAAAAAAA")
+        fun codes(reply: List<String>) = runBlocking { connected(CAN_CAR + ("H03" to reply.joinToString("\n"))).quickScan() }.codes.map { it.code }
+        val all = codes(lines)
+        assertEquals(listOf("P0301", "P0420", "P0171", "P0113", "P0299", "P0442", "P0128"), all)
+        assertEquals(all.take(2), codes(lines - lines[1]))
+        assertEquals(all.take(5), codes(lines - lines[2]))
+        val damaged = listOf(
+            listOf("7E810104307030104", lines[1], lines[2]),
+            listOf(lines[0], "7E821017101130299", lines[2]),
+            listOf(lines[0], "7E8210171011302990", lines[2]),
+            listOf(lines[0], lines[1] + lines[2]),
+        )
+        damaged.forEach { reply -> assertEquals(emptyList(), codes(reply) - all.toSet(), "$reply") }
+    }
+
+    @Test
     fun ignoresACloneThatKeepsEchoing() {
         val adapter = FakeAdapter(CAN_CAR)
         val scanner = Scanner(object : ObdTransport by adapter {
