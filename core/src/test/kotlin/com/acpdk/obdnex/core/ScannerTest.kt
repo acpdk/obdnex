@@ -1,7 +1,9 @@
 package com.acpdk.obdnex.core
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
@@ -34,6 +36,23 @@ class ScannerTest {
         assertEquals(listOf(TroubleCode("P0301", CodeKind.Stored, Module("7E8", ModuleRole.Engine))), scan.codes)
         assertEquals(12.4f, scan.battery)
         assertEquals(Verdict.Fault, scan.verdict)
+    }
+
+    @Test
+    fun aLostFrameDoesNotInventCodes() {
+        val lines = listOf("7E81010430703010420", "7E82101710113029904", "7E822420128AAAAAAAA")
+        fun codes(reply: List<String>) = runBlocking { connected(CAN_CAR + ("H03" to reply.joinToString("\n"))).quickScan() }.codes.map { it.code }
+        val all = codes(lines)
+        assertEquals(listOf("P0301", "P0420", "P0171", "P0113", "P0299", "P0442", "P0128"), all)
+        assertEquals(all.take(2), codes(lines - lines[1]))
+        assertEquals(all.take(5), codes(lines - lines[2]))
+        val damaged = listOf(
+            listOf("7E810104307030104", lines[1], lines[2]),
+            listOf(lines[0], "7E821017101130299", lines[2]),
+            listOf(lines[0], "7E8210171011302990", lines[2]),
+            listOf(lines[0], lines[1] + lines[2]),
+        )
+        damaged.forEach { reply -> assertEquals(emptyList(), codes(reply) - all.toSet(), "$reply") }
     }
 
     @Test
@@ -106,6 +125,114 @@ class ScannerTest {
         return Scanner(object : ObdTransport by adapter {
             override suspend fun send(command: String) = adapter.send(command).also { sent += command }
         }, catalog).also { assertTrue(runBlocking { it.connect() }) }
+    }
+
+    /** The header each request went out with, followed by the request. */
+    private fun addressed(sent: List<String>): List<String> {
+        var header = "7DF"
+        return sent.mapNotNull { command ->
+            if (command.startsWith("ATSH")) header = command.removePrefix("ATSH")
+            "$header $command".takeIf { !command.startsWith("AT") }
+        }
+    }
+
+    private val battery = Command(
+        header = "7E4", reply = "7EC", request = "220101", seconds = 1, flow = true, years = 2000..2030,
+        sensors = listOf(Sensor("220101", 1, "M_SOC", "Charge", "%")),
+    )
+
+    @Test
+    fun asksEveryModuleAgainAfterAManufacturerCommand() {
+        val reads = mapOf<String, suspend (Scanner) -> Any?>(
+            "0101" to { it.quickScan() },
+            "0902" to { it.vin() },
+            "0151" to { it.fuel() },
+            "0100" to { it.liveSensors() },
+            "020200" to { it.freezeFrames() },
+            "0600" to { it.misfires() },
+            "04" to { it.clearCodes() },
+        )
+        for ((request, read) in reads) {
+            val sent = mutableListOf<String>()
+            val scanner = recorded(CAN_CAR + ("220101" to "62010150"), sent)
+            runBlocking {
+                assertEquals(80f, scanner.readCommands(listOf(battery)).single().value)
+                sent.clear()
+                sent += "ATSH7E4"
+                read(scanner)
+            }
+            val asked = addressed(sent)
+            assertTrue("7DF $request" in asked, "$request: $asked")
+            assertTrue(asked.none { it.startsWith("7E4") }, "$request: $asked")
+        }
+    }
+
+    @Test
+    fun liveDataLeavesTheManufacturerHeaderWhenTheEngineIsNotAskedDirectly() {
+        val sent = mutableListOf<String>()
+        val adapter = FakeAdapter(CAN_CAR + ("220101" to "62010150"))
+        var header = "7DF"
+        val scanner = Scanner(object : ObdTransport by adapter {
+            override suspend fun send(command: String): String {
+                sent += command
+                if (command.startsWith("ATSH")) header = command.removePrefix("ATSH")
+                return if (header == "7E0" && !command.startsWith("AT")) "NO DATA" else adapter.send(command)
+            }
+        }, catalog)
+        runBlocking {
+            scanner.connect()
+            scanner.read(catalog)
+            scanner.readCommands(listOf(battery))
+            scanner.read(catalog)
+        }
+        assertEquals("7DF 01050C", addressed(sent).last())
+    }
+
+    @Test
+    fun restoresFlowControlWhenAManufacturerCommandIsCutShort() {
+        val sent = mutableListOf<String>()
+        val adapter = FakeAdapter(CAN_CAR)
+        val scanner = Scanner(object : ObdTransport by adapter {
+            override suspend fun send(command: String): String {
+                sent += command
+                if (command == "220101") throw CancellationException("The live screen closed")
+                return adapter.send(command)
+            }
+        }, catalog)
+        runBlocking {
+            scanner.connect()
+            assertFailsWith<CancellationException> { scanner.readCommands(listOf(battery)) }
+        }
+        assertTrue(sent.lastIndexOf("ATFCSM0") > sent.lastIndexOf("ATFCSM1"))
+    }
+
+    @Test
+    fun sendsAgainASettingThatOnlyInterruptedTheAdapter() {
+        val applied = mutableListOf<String>()
+        val adapter = FakeAdapter(CAN_CAR)
+        var pending = false
+        val scanner = Scanner(object : ObdTransport by adapter {
+            override suspend fun send(command: String): String {
+                if (pending) {
+                    pending = false
+                    return "STOPPED"
+                }
+                if (command == "220101" || command == "01050C") {
+                    pending = true
+                    throw CancellationException("The live screen closed")
+                }
+                applied += command
+                return adapter.send(command)
+            }
+        }, catalog)
+        runBlocking {
+            scanner.connect()
+            assertFailsWith<CancellationException> { scanner.readCommands(listOf(battery)) }
+            assertTrue(applied.lastIndexOf("ATAR") > applied.lastIndexOf("ATCRA7EC"))
+            assertFailsWith<CancellationException> { scanner.read(catalog) }
+            scanner.quickScan()
+        }
+        assertEquals("ATSH7DF", applied.last { it.startsWith("ATSH") })
     }
 
     @Test
